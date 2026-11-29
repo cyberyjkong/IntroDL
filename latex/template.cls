@@ -23,6 +23,7 @@
 \RequirePackage{xeCJKfntef}             % CJK 字体特效支持
 \RequirePackage[normalem]{ulem}         % 下划线与删除线支持 (normalem 避免修改默认emph)
 \RequirePackage{fvextra}                % 增强型逐字环境 (支持自动换行)
+\RequirePackage{changepage}
 
 % --- 页面布局与装饰 ---
 \RequirePackage{geometry}               % 页面尺寸与边距设置

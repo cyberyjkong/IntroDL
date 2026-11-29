@@ -1,0 +1,157 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{neuFill}{RGB}{230,230,230}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.2mm, width=1.8mm]}, line width=.7pt},
+    cell/.style={rounded corners=4pt, line width=.8pt, draw=hidLine, fill=hidFill, fill opacity=.25, minimum width=1.3cm, minimum height=1.3cm},
+    ctx/.style={rounded corners=4pt, line width=1.0pt, draw=orLine, fill=orFill, fill opacity=.5, minimum width=1.2cm, minimum height=1.2cm}
+  ]
+
+  % ########## 上路：短句（3个词）##########
+  \node[font=\small\bfseries, text=neuLine, anchor=west] at (0.5, 6.4) {Short sentence (3 words)};
+
+  % 初始状态 h_0
+  \draw[arr, draw=hidLine] (0.5, 5.2) -- (1.4, 5.2);
+  \node[font=\footnotesize, text=hidLine] at (0.95, 5.45) {$h_0$};
+
+  % Cell 1
+  \node[cell] (c1) at (2.05, 5.2) {};
+  \node[font=\scriptsize, text=hidLine] at (2.05, 5.2) {RNN\\[3pt]Cell};
+  \draw[line width=.8pt, draw=inLine, fill=inFill] (2.05, 3.4) circle (0.45);
+  \node[font=\footnotesize, text=inLine] at (2.05, 3.4) {$x_1$};
+  \draw[arr, draw=inLine] (2.05, 3.85) -- (2.05, 4.55);
+
+  % 状态传递 h_1
+  \draw[arr, draw=hidLine] (2.7, 5.2) -- (3.6, 5.2);
+  \node[font=\footnotesize, text=hidLine] at (3.15, 5.45) {$h_1$};
+
+  % Cell 2
+  \node[cell] (c2) at (4.25, 5.2) {};
+  \node[font=\scriptsize, text=hidLine] at (4.25, 5.2) {RNN\\[3pt]Cell};
+  \draw[line width=.8pt, draw=inLine, fill=inFill] (4.25, 3.4) circle (0.45);
+  \node[font=\footnotesize, text=inLine] at (4.25, 3.4) {$x_2$};
+  \draw[arr, draw=inLine] (4.25, 3.85) -- (4.25, 4.55);
+
+  % 状态传递 h_2
+  \draw[arr, draw=hidLine] (4.9, 5.2) -- (5.8, 5.2);
+  \node[font=\footnotesize, text=hidLine] at (5.35, 5.45) {$h_2$};
+
+  % Cell 3
+  \node[cell] (c3) at (6.45, 5.2) {};
+  \node[font=\scriptsize, text=hidLine] at (6.45, 5.2) {RNN\\[3pt]Cell};
+  \draw[line width=.8pt, draw=inLine, fill=inFill] (6.45, 3.4) circle (0.45);
+  \node[font=\footnotesize, text=inLine] at (6.45, 3.4) {$x_3$};
+  \draw[arr, draw=inLine] (6.45, 3.85) -- (6.45, 4.55);
+
+  % 输出上下文向量 c
+  \draw[arr, draw=hidLine, line width=.9pt] (7.1, 5.2) -- (8.3, 5.2);
+  \node[font=\footnotesize, text=hidLine] at (7.7, 5.45) {$h_3$};
+  \node[ctx] (ctx1) at (8.9, 5.2) {};
+  \node[font=\small\bfseries, text=orLine] at (8.9, 5.2) {$c$};
+
+  % 维度标尺
+  \draw[{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}, line width=.8pt, draw=neuLine] (9.8, 4.6) -- (9.8, 5.8);
+  \node[font=\footnotesize, text=neuLine, anchor=west] at (10.0, 5.2) {$n$};
+
+
+  % ########## 下路：长句（T个词）##########
+  \node[font=\small\bfseries, text=neuLine, anchor=west] at (0.5, 2.0) {Long sentence ($T$ words)};
+
+  % 初始状态 h_0
+  \draw[arr, draw=hidLine] (0.5, 0.8) -- (1.4, 0.8);
+  \node[font=\footnotesize, text=hidLine] at (0.95, 1.05) {$h_0$};
+
+  % Cell 1
+  \node[cell] (b1) at (2.05, 0.8) {};
+  \node[font=\scriptsize, text=hidLine] at (2.05, 0.8) {RNN\\[3pt]Cell};
+  \draw[line width=.8pt, draw=inLine, fill=inFill] (2.05, -1.0) circle (0.45);
+  \node[font=\footnotesize, text=inLine] at (2.05, -1.0) {$x_1$};
+  \draw[arr, draw=inLine] (2.05, -0.55) -- (2.05, 0.15);
+
+  % 状态传递 h_1
+  \draw[arr, draw=hidLine] (2.7, 0.8) -- (3.6, 0.8);
+  \node[font=\footnotesize, text=hidLine] at (3.15, 1.05) {$h_1$};
+
+  % Cell 2
+  \node[cell] (b2) at (4.25, 0.8) {};
+  \node[font=\scriptsize, text=hidLine] at (4.25, 0.8) {RNN\\[3pt]Cell};
+  \draw[line width=.8pt, draw=inLine, fill=inFill] (4.25, -1.0) circle (0.45);
+  \node[font=\footnotesize, text=inLine] at (4.25, -1.0) {$x_2$};
+  \draw[arr, draw=inLine] (4.25, -0.55) -- (4.25, 0.15);
+
+  % 状态传递 h_2
+  \draw[arr, draw=hidLine] (4.9, 0.8) -- (5.8, 0.8);
+  \node[font=\footnotesize, text=hidLine] at (5.35, 1.05) {$h_2$};
+
+  % Cell 3
+  \node[cell] (b3) at (6.45, 0.8) {};
+  \node[font=\scriptsize, text=hidLine] at (6.45, 0.8) {RNN\\[3pt]Cell};
+  \draw[line width=.8pt, draw=inLine, fill=inFill] (6.45, -1.0) circle (0.45);
+  \node[font=\footnotesize, text=inLine] at (6.45, -1.0) {$x_3$};
+  \draw[arr, draw=inLine] (6.45, -0.55) -- (6.45, 0.15);
+
+  % 省略号 1 (x3 -> xt)
+  \draw[arr, draw=hidLine] (7.1, 0.8) -- (7.7, 0.8);
+  \node[font=\footnotesize, text=hidLine] at (7.4, 1.05) {$h_3$};
+  \node[font=\footnotesize] at (8.1, 0.8) {$\cdots$};
+  \draw[arr, draw=hidLine] (8.5, 0.8) -- (9.1, 0.8);
+  \node[font=\footnotesize, text=hidLine] at (8.7, 1.05) {$h_{t-1}$};
+  \node[font=\footnotesize] at (8.1, -1.0) {$\cdots$};
+
+  % Cell t
+  \node[cell] (bt) at (9.75, 0.8) {};
+  \node[font=\scriptsize, text=hidLine] at (9.75, 0.8) {RNN\\[3pt]Cell};
+  \draw[line width=.8pt, draw=inLine, fill=inFill] (9.75, -1.0) circle (0.45);
+  \node[font=\footnotesize, text=inLine] at (9.75, -1.0) {$x_t$};
+  \draw[arr, draw=inLine] (9.75, -0.55) -- (9.75, 0.15);
+
+  % 省略号 2 (xt -> xT)
+  \draw[arr, draw=hidLine] (10.4, 0.8) -- (11.0, 0.8);
+  \node[font=\footnotesize, text=hidLine] at (10.7, 1.05) {$h_t$};
+  \node[font=\footnotesize] at (11.4, 0.8) {$\cdots$};
+  \draw[arr, draw=hidLine] (11.8, 0.8) -- (12.4, 0.8);
+  \node[font=\footnotesize, text=hidLine] at (12.0, 1.05) {$h_{T-1}$};
+  \node[font=\footnotesize] at (11.4, -1.0) {$\cdots$};
+
+  % Cell T
+  \node[cell] (bT) at (13.05, 0.8) {};
+  \node[font=\scriptsize, text=hidLine] at (13.05, 0.8) {RNN\\[3pt]Cell};
+  \draw[line width=.8pt, draw=inLine, fill=inFill] (13.05, -1.0) circle (0.45);
+  \node[font=\footnotesize, text=inLine] at (13.05, -1.0) {$x_T$};
+  \draw[arr, draw=inLine] (13.05, -0.55) -- (13.05, 0.15);
+
+  % 输出上下文向量 c
+  \draw[arr, draw=hidLine, line width=.9pt] (13.7, 0.8) -- (14.9, 0.8);
+  \node[font=\footnotesize, text=hidLine] at (14.3, 1.05) {$h_T$};
+  \node[ctx] (ctx2) at (15.5, 0.8) {};
+  \node[font=\small\bfseries, text=orLine] at (15.5, 0.8) {$c$};
+
+  % 维度标尺
+  \draw[{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}, line width=.8pt, draw=neuLine] (16.4, 0.2) -- (16.4, 1.4);
+  \node[font=\footnotesize, text=neuLine, anchor=west] at (16.6, 0.8) {$n$};
+
+  % 对比连线 / 说明（严格按图示：由上路标尺右侧起笔，向右上方拱起后平滑降落至下路 c 方框上方）
+  \draw[{Stealth[length=2mm]}-{Stealth[length=2mm]}, dashed, line width=.8pt, draw=orLine] 
+    (10.8, 5.2) to[out=0, in=90] 
+    node[pos=0.55, fill=white, inner sep=3pt, font=\footnotesize\bfseries, text=orLine] {Same size ($n$)} 
+    (15.5, 1.6);
+
+\end{tikzpicture}
+\end{document}

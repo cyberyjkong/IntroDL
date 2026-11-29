@@ -1,0 +1,159 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色方案（经典统一调色板）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+
+% 优化后的现代冷调灰（更通透清爽）
+\definecolor{neuFill}{RGB}{240,243,246}
+\definecolor{neuLine}{RGB}{115,128,142}
+
+% ========== 小工具 ==========
+\newcommand{\chip}[5]{%
+  \draw[rounded corners=2pt, line width=.6pt, #5] (#1,#2) rectangle ++(#3,0.6);
+  \node[font=\footnotesize] at ({#1+#3/2},{#2+0.3}) {#4};
+}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.4mm, width=1.9mm]}, line width=.8pt},
+    stage/.style={font=\footnotesize, text=neuLine},
+    panel/.style={rounded corners=5pt, line width=.6pt, fill opacity=.35}
+  ]
+
+  % 上半部分：训练样本对构建与二分类预测
+  \begin{scope}[yshift=0.4cm]
+
+    % ---------- 顶部：真实句子（正样本来源）----------
+    \chip{0.8}{8.6}{0.8}{I}{draw=neuLine, fill=white}
+    \chip{1.7}{8.6}{0.8}{like}{draw=neuLine, fill=white}
+    \chip{2.6}{8.6}{1.0}{eating}{draw=inLine, fill=inFill}
+    \chip{3.7}{8.6}{1.0}{apples}{draw=inLine, fill=inFill}
+    \node[font=\footnotesize\bfseries, text=inLine] at (3.0, 9.45) {center};
+    \node[font=\footnotesize\bfseries, text=inLine] at (4.5, 9.45) {true context};
+
+    % 真实上下文关联流线
+    \draw[arr, inLine, line width=.75pt] (4.2, 8.6) -- (5.8, 7.25);
+    \node[stage, font=\scriptsize, text=inLine] at (4.5, 7.8) {positive};
+
+    % ---------- 顶部：整个词表（负样本来源，含 book 与 stone）----------
+    \draw[panel, draw=neuLine, fill=neuFill] (5.6, 8.35) rectangle (16.2, 9.55);
+    \node[font=\footnotesize, text=neuLine] at (6.2, 8.95) {$\cdots$};
+    \node[font=\footnotesize, text=neuLine] at (7.0, 8.95) {I};
+    \node[font=\footnotesize, text=neuLine] at (7.7, 8.95) {like};
+    \chip{8.5}{8.65}{0.9}{book}{draw=orLine, fill=orFill}
+    \chip{9.7}{8.65}{0.9}{stone}{draw=orLine, fill=orFill}
+    \node[font=\footnotesize, text=neuLine] at (11.0, 8.95) {$\cdots$};
+    \node[font=\footnotesize, text=orLine] at (13.6, 8.95) {randomly sampled $\rightarrow$ negatives};
+
+    % 负采样流向虚线指示
+    \draw[arr, dashed, orLine, line width=.65pt] (8.95, 8.65) to[out=-90, in=45] (6.8, 5.85);
+    \draw[arr, dashed, orLine, line width=.65pt] (10.15, 8.65) to[out=-90, in=35] (6.8, 4.45);
+
+    % ---------- 中部行 1：Positive Pair (eating, apples) ----------
+    \node[stage, anchor=west] at (0.8, 7.42) {positive pair: real context};
+    \draw[rounded corners=3pt, dashed, line width=.6pt, neuLine] (0.6, 6.35) rectangle (7.0, 7.25);
+    \chip{0.8}{6.5}{1.3}{eating}{draw=inLine, fill=inFill}
+    \node[font=\footnotesize, text=neuLine] at (3.5, 6.8) {$\mathbf{v}^\top \mathbf{u}$};
+    \chip{5.5}{6.5}{1.3}{apples}{draw=inLine, fill=inFill}
+
+    \draw[arr] (7.0, 6.8) -- (7.4, 6.8);
+    \draw[rounded corners=2pt, draw=hidLine, fill=hidFill, line width=.6pt] (7.4, 6.5) rectangle ++(0.8, 0.6);
+    \node[font=\footnotesize\bfseries, text=hidLine] at (7.8, 6.8) {$\sigma$};
+    \draw[arr] (8.2, 6.8) -- (8.7, 6.8);
+    \node[font=\footnotesize\bfseries, text=inLine, anchor=west] at (8.9, 6.8) {0.98};
+    \chip{9.9}{6.52}{0.56}{1}{draw=inLine, fill=inFill}
+    \draw[line width=1.6pt, inLine] (10.85, 6.8) -- (11.05, 6.55) -- (11.5, 7.15);
+
+    % ---------- 中部行 2：Negative Pair 1 (eating, book，中心 y = 5.4) ----------
+    \node[stage, anchor=west] at (0.8, 6.02) {negative pair: random words};
+    \draw[rounded corners=3pt, dashed, line width=.6pt, neuLine] (0.6, 4.95) rectangle (7.0, 5.85);
+    \chip{0.8}{5.1}{1.3}{eating}{draw=inLine, fill=inFill}
+    \node[font=\footnotesize, text=neuLine] at (3.5, 5.4) {$\mathbf{v}^\top \mathbf{u}$};
+    \chip{5.5}{5.1}{1.3}{book}{draw=orLine, fill=orFill}
+
+    \draw[arr] (7.0, 5.4) -- (7.4, 5.4);
+    \draw[rounded corners=2pt, draw=hidLine, fill=hidFill, line width=.6pt] (7.4, 5.1) rectangle ++(0.8, 0.6);
+    \node[font=\footnotesize\bfseries, text=hidLine] at (7.8, 5.4) {$\sigma$};
+    \draw[arr] (8.2, 5.4) -- (8.7, 5.4);
+    \node[font=\footnotesize, text=neuLine, anchor=west] at (8.9, 5.4) {0.04};
+    \chip{9.9}{5.12}{0.56}{0}{draw=outLine, fill=outFill}
+    \draw[line width=1.6pt, outLine] (10.9, 5.15) -- (11.4, 5.65);
+    \draw[line width=1.6pt, outLine] (11.4, 5.15) -- (10.9, 5.65);
+
+    % ---------- 中部行 3：Negative Pair 2 (eating, stone) ----------
+    \node[stage, anchor=west] at (0.8, 4.62) {negative pair: random words};
+    \draw[rounded corners=3pt, dashed, line width=.6pt, neuLine] (0.6, 3.55) rectangle (7.0, 4.45);
+    \chip{0.8}{3.7}{1.3}{eating}{draw=inLine, fill=inFill}
+    \node[font=\footnotesize, text=neuLine] at (3.5, 4.0) {$\mathbf{v}^\top \mathbf{u}$};
+    \chip{5.5}{3.7}{1.3}{stone}{draw=orLine, fill=orFill}
+
+    \draw[arr] (7.0, 4.0) -- (7.4, 4.0);
+    \draw[rounded corners=2pt, draw=hidLine, fill=hidFill, line width=.6pt] (7.4, 3.7) rectangle ++(0.8, 0.6);
+    \node[font=\footnotesize\bfseries, text=hidLine] at (7.8, 4.0) {$\sigma$};
+    \draw[arr] (8.2, 4.0) -- (8.7, 4.0);
+    \node[font=\footnotesize, text=neuLine, anchor=west] at (8.9, 4.0) {0.02};
+    \chip{9.9}{3.72}{0.56}{0}{draw=outLine, fill=outFill}
+    \draw[line width=1.6pt, outLine] (10.9, 3.75) -- (11.4, 4.25);
+    \draw[line width=1.6pt, outLine] (11.4, 3.75) -- (10.9, 4.25);
+
+    % ---------- 右侧：对比说明面板（中心严格对齐 y = 5.4）----------
+    \draw[panel, draw=neuLine, fill=neuFill] (11.9, 3.95) rectangle (16.2, 6.85);
+    \node[font=\footnotesize, text=neuLine] at (14.05, 6.25) {softmax over $|V|$ classes};
+    \draw[line width=1.1pt, outLine] (12.35, 6.23) -- (15.75, 6.23);
+    \node[font=\footnotesize\bfseries, text=inLine] at (14.05, 5.4) {$K$ binary decisions\\($K \ll |V|$)};
+    \node[font=\footnotesize, text=neuLine!80!black] at (14.05, 4.55) {each pair: ``real or random?''};
+
+  \end{scope}
+
+  % 底部：Embedding Table 稀疏更新对比
+  \draw[panel, draw=neuLine, fill=neuFill] (0.5, 0.5) rectangle (16.2, 3.6);
+  \node[font=\small\bfseries, text=neuLine!90!black, anchor=west] at (0.9, 3.2) {embedding table};
+
+  % 左侧：参与当前对更新的 4 行 (eating, apples, book, stone)
+  \foreach \y/\w/\c in {2.25/eating/in, 1.80/apples/in, 1.35/book/or, 0.90/stone/or}{%
+    \node[font=\footnotesize, anchor=east] at (2.35, {\y+0.22}) {\w};
+    \foreach \i in {0,...,3}{%
+      \pgfmathtruncatemacro{\k}{mod(\i,2)}%
+      \ifnum\k=0
+        \fill[\c Fill, draw=\c Line, line width=.5pt] ({2.5+0.45*\i},\y) rectangle ++(0.45,0.45);
+      \else
+        \fill[\c Line, fill opacity=.45, draw=\c Line, line width=.5pt] ({2.5+0.45*\i},\y) rectangle ++(0.45,0.45);
+      \fi
+    }%
+    \node[font=\footnotesize\bfseries, text=\c Line] at (4.65, {\y+0.22}) {$\Delta$};
+  }
+
+  % 中间：说明卡片
+  \fill[white, draw=neuLine!60, line width=.5pt, rounded corners=3pt] (5.5, 1.05) rectangle (11.3, 2.75);
+  \node[font=\footnotesize\bfseries, text=neuLine!90!black] at (8.4, 2.38) {sparse gradient update};
+  \node[font=\footnotesize, text=neuLine!90!black] at (8.4, 1.98) {updates only the few rows in pairs};
+  \node[font=\footnotesize, text=neuLine] at (8.4, 1.48) {other $|V|-4$ rows: untouched};
+
+  % 指向对应表格的双向箭头
+  \draw[arr, neuLine] (5.5, 2.15) -- (4.95, 2.15);
+  \draw[arr, neuLine] (11.3, 1.48) -- (11.9, 1.48);
+
+  % 右侧：未被更新的大多数行 (灰色)
+  \foreach \y/\w in {2.25/I, 1.80/like, 1.35/banana}{%
+    \node[font=\footnotesize, text=neuLine, anchor=east] at (13.1, {\y+0.22}) {\w};
+    \foreach \i in {0,...,3}{%
+      \fill[neuFill!80!white, draw=neuLine!60, line width=.45pt] ({13.3+0.45*\i},\y) rectangle ++(0.45,0.45);
+    }%
+  }
+  \node[font=\footnotesize, text=neuLine] at (12.75, 1.1) {$\vdots$};
+  \node[font=\footnotesize, text=neuLine] at (14.2, 1.1) {$\vdots$};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,93 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta, positioning}
+
+% ========== 配色（全书统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{neuFill}{RGB}{230,230,230}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.2mm, width=1.8mm]}, line width=.7pt},
+    % 采用实色填充，确保文字 100% 纯黑实心
+    hnode/.style={circle, line width=.8pt, draw=hidLine, fill=hidFill, minimum size=0.9cm, text=black, text opacity=1},
+    scorenode/.style={circle, line width=.7pt, draw=neuLine, fill=neuFill!40, minimum size=0.88cm, text=black, text opacity=1, font=\bfseries\footnotesize},
+    topscorenode/.style={circle, line width=1.1pt, draw=orLine, fill=orFill!80!white, minimum size=0.88cm, text=black, text opacity=1, font=\bfseries\footnotesize}
+  ]
+
+  % ========== 顶部：编码器隐藏状态 (h1, h2, h3, ..., ht, ..., hT) ==========
+  \node[hnode] (h1) at (3.2, 3.8) {$h_1$};
+  \node[hnode] (h2) at (5.4, 3.8) {$h_2$};
+  \node[hnode] (h3) at (7.6, 3.8) {$h_3$};
+  \node[font=\footnotesize, text=black] (dots1) at (8.9, 3.8) {$\cdots$};
+  \node[hnode] (ht) at (10.2, 3.8) {$h_t$};
+  \node[font=\footnotesize, text=black] (dots2) at (11.5, 3.8) {$\cdots$};
+  \node[hnode] (hT) at (12.8, 3.8) {$h_T$};
+
+  % 状态转移水平箭头
+  \draw[arr, draw=hidLine] (h1) -- (h2);
+  \draw[arr, draw=hidLine] (h2) -- (h3);
+  \draw[arr, draw=hidLine] (h3) -- (dots1);
+  \draw[arr, draw=hidLine] (dots1) -- (ht);
+  \draw[arr, draw=hidLine] (ht) -- (dots2);
+  \draw[arr, draw=hidLine] (dots2) -- (hT);
+
+  % ========== 中部：分数圆球（数值）==========
+  \node[scorenode] (s1) at (3.2, 2.0) {2.1};
+  \node[topscorenode] (s2) at (5.4, 2.0) {7.5};
+  \node[scorenode] (s3) at (7.6, 2.0) {1.8};
+  \node[font=\footnotesize, text=black] at (8.9, 2.0) {$\cdots$};
+  \node[scorenode] (st) at (10.2, 2.0) {0.2};
+  \node[font=\footnotesize, text=black] at (11.5, 2.0) {$\cdots$};
+  \node[scorenode] (sT) at (12.8, 2.0) {-1.4};
+
+  % h_i 向下传入对应分数圆球
+  \draw[arr, draw=hidLine] (h1) -- (s1);
+  \draw[arr, draw=hidLine, line width=1.0pt] (h2) -- (s2);
+  \draw[arr, draw=hidLine] (h3) -- (s3);
+  \draw[arr, draw=hidLine] (ht) -- (st);
+  \draw[arr, draw=hidLine] (hT) -- (sT);
+
+  % ========== 正左侧：当前解码步节点 ==========
+  \node[font=\normalsize\bfseries, text=outLine] (dec) at (0.8, 2.0) {Decoding $y_t$};
+
+  % 箭头统一出发点：严格在 Decoding y_t 正下方
+  \coordinate (start) at (0.8, 1.75);
+
+  % ========== 下方发散弯曲箭头（粗细与分数值正比）==========
+
+  % 1. 指向 2.1 (线宽 1.25pt)
+  \draw[-{Stealth[length=2.4mm, width=1.9mm]}, line width=1.25pt, draw=orLine]
+    (start) .. controls (1.5, 0.85) and (2.4, 0.85) .. (s1.south);
+
+  % 2. 指向 7.5 (最高分，最粗 2.6pt，文字在箭头下方偏右)
+  \draw[-{Stealth[length=3.6mm, width=2.8mm]}, line width=2.6pt, draw=orLine]
+    (start) .. controls (1.8, 0.25) and (4.0, 0.25) .. (s2.south)
+    node[pos=0.62, below=3pt, xshift=12pt, font=\footnotesize\bfseries, text=orLine] {most important};
+
+  % 3. 指向 1.8 (线宽 1.05pt)
+  \draw[-{Stealth[length=2.2mm, width=1.7mm]}, line width=1.05pt, draw=orLine]
+    (start) .. controls (2.0, -0.3) and (6.0, -0.3) .. (s3.south);
+
+  % 4. 指向 1.4 (线宽 0.85pt)
+  \draw[-{Stealth[length=2.0mm, width=1.5mm]}, line width=0.85pt, draw=orLine]
+    (start) .. controls (2.3, -0.8) and (8.2, -0.8) .. (st.south);
+
+  % 5. 指向 0.2 (最低分，最细 0.45pt，文字在箭头下方偏右)
+  \draw[-{Stealth[length=1.6mm, width=1.2mm]}, line width=0.45pt, draw=orLine]
+    (start) .. controls (2.6, -1.35) and (10.5, -1.35) .. (sT.south)
+    node[pos=0.62, below=4pt, xshift=14pt, font=\scriptsize, text=orLine] {least important};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,121 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{neuFill}{RGB}{230,230,230}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.4mm, width=1.9mm]}, line width=.8pt},
+    stage/.style={font=\footnotesize, text=gray},
+    neuron/.style={line width=.8pt}
+  ]
+
+  % ##################################################
+  % ########## 左面板：普通 RNN cell（参考样式，原样复刻）##########
+  % ##################################################
+  \node[font=\footnotesize\bfseries] at (5.4,7.2) {RNN Cell};
+
+  % 水平主线：x_t -> (x) -> (+) -> activate -> h_t
+  \draw[neuron, draw=inLine, fill=inFill] (1.2,3.0) circle (0.6);
+  \node at (1.2,3.0) {$x_t$};
+  \node[stage] at (1.2,2.15) {current word};
+
+  \draw[arr] (1.8,3.0) -- (2.78,3.0);
+  \draw[neuron, draw=inLine, fill=white] (3.2,3.0) circle (0.4);
+  \node[font=\footnotesize\bfseries, text=inLine] at (3.2,3.0) {$\times$};
+  \draw[neuron, draw=inLine, fill=inFill] (3.2,1.55) circle (0.55);
+  \node[font=\footnotesize, text=inLine] at (3.2,1.55) {$W_{xh}$};
+  \draw[arr] (3.2,2.12) -- (3.2,2.58);
+
+  \draw[arr] (3.62,3.0) -- (4.97,3.0);
+  \draw[neuron, draw=orLine, fill=white] (5.4,3.0) circle (0.4);
+  \node[font=\footnotesize\bfseries, text=orLine] at (5.4,3.0) {$+$};
+
+  \draw[arr] (5.8,3.0) -- (6.58,3.0);
+  \draw[neuron, draw=orLine, fill=orFill] (7.3,3.0) circle (0.7);
+  \node[font=\footnotesize, text=orLine] at (7.3,3.0) {$\mathrm{activate}$};
+
+  \draw[arr] (8.02,3.0) -- (8.67,3.0);
+  \draw[neuron, draw=hidLine, fill=hidFill] (9.3,3.0) circle (0.6);
+  \node at (9.3,3.0) {$h_t$};
+
+  % 竖直上支：h_{t-1} -> (x) -> 进 (+) 顶部
+  \draw[neuron, draw=hidLine, fill=hidFill] (5.4,6.2) circle (0.6);
+  \node at (5.4,6.2) {$h_{t-1}$};
+  \node[stage, anchor=west] at (2.95,6.2) {history so far};
+
+  \draw[arr] (5.4,5.58) -- (5.4,5.12);
+  \draw[neuron, draw=hidLine, fill=white] (5.4,4.7) circle (0.4);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (5.4,4.7) {$\times$};
+  \draw[neuron, draw=hidLine, fill=hidFill] (6.9,4.7) circle (0.55);
+  \node[font=\footnotesize, text=hidLine] at (6.9,4.7) {$W_{hh}$};
+  \draw[arr] (6.33,4.7) -- (5.82,4.7);
+  \draw[arr] (5.4,4.28) -- (5.4,3.42);
+
+  % 竖直下支：b -> 进 (+) 底部
+  \draw[neuron, draw=neuLine, fill=neuFill] (5.4,1.5) circle (0.4);
+  \node[font=\footnotesize] at (5.4,1.5) {$b$};
+  \draw[arr] (5.4,1.92) -- (5.4,2.58);
+
+  % 回环：h_t 下一步变成 h_{t-1}
+  \draw[arr, dashed, draw=gray, line width=.7pt]
+    (9.6,3.45) .. controls (10.5,5.6) and (8.2,6.9) .. (6.1,6.5);
+  \node[stage] at (9.0,6.3) {at the next step, $h_t$ becomes $h_{t-1}$};
+
+  % ##################################################
+  % ########## 右面板：门控加法 cell（同一套视觉语言）##########
+  % ########## h_t = g_t ⊙ h_{t-1} + Δ_t，旧记忆走主线 ##########
+  % ##################################################
+  \node[font=\footnotesize\bfseries] at (15.4,7.2) {Gated Addition Cell};
+
+  % 水平主线：h_{t-1} -> (⊙) -> (+) -> h_t（记忆专用通道）
+  \draw[neuron, draw=hidLine, fill=hidFill] (12.5,3.0) circle (0.6);
+  \node at (12.5,3.0) {$h_{t-1}$};
+  \node[stage] at (12.5,2.15) {history so far};
+
+  \draw[arr] (13.1,3.0) -- (14.08,3.0);
+  \node[stage] at (14.6,4.15) {memory highway};
+
+  % 门控缩放：g_t 从下送入 ⊙
+  \draw[neuron, draw=orLine, fill=white] (14.5,3.0) circle (0.4);
+  \node[font=\footnotesize\bfseries, text=orLine] at (14.5,3.0) {$\odot$};
+  \draw[neuron, draw=orLine, fill=orFill] (14.5,1.55) circle (0.55);
+  \node[font=\footnotesize, text=orLine] at (14.5,1.55) {$g_t$};
+  \draw[arr] (14.5,2.12) -- (14.5,2.58);
+  \node[stage, anchor=west] at (13.25,1.5) {gate};
+
+  \draw[arr] (14.92,3.0) -- (15.88,3.0);
+
+  % 门控加法：Δ_t 从下送入 +
+  \draw[neuron, draw=orLine, fill=white] (16.3,3.0) circle (0.4);
+  \node[font=\footnotesize\bfseries, text=orLine] at (16.3,3.0) {$+$};
+  \draw[neuron, draw=inLine, fill=inFill] (16.3,1.55) circle (0.55);
+  \node[font=\footnotesize, text=inLine] at (16.3,1.55) {$\Delta_t$};
+  \draw[arr] (16.3,2.12) -- (16.3,2.58);
+  \node[stage, anchor=west] at (17.0,1.55) {new info};
+
+  \draw[arr] (16.72,3.0) -- (17.68,3.0);
+  \draw[neuron, draw=hidLine, fill=hidFill] (18.3,3.0) circle (0.6);
+  \node at (18.3,3.0) {$h_t$};
+
+  % 回环：h_t 下一步变成 h_{t-1}
+  \draw[arr, dashed, draw=gray, line width=.7pt]
+    (18.6,3.45) .. controls (19.6,5.8) and (15.0,7.0) .. (12.85,3.6);
+  \node[stage] at (16.6,6.1) {at the next step, $h_t$ becomes $h_{t-1}$};
+
+\end{tikzpicture}
+\end{document}

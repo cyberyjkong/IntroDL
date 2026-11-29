@@ -1,0 +1,127 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内统一，保持原样）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{neuFill}{RGB}{230,230,230}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+% ========== 小工具 ==========
+% One-Hot 行：#1 y坐标, #2 颜色名, #3 热位置索引(0到6), #4 词
+\newcommand{\onehotrow}[4]{%
+  \node[font=\small\upshape, text=black, anchor=east] at (1.00,#1) {#4};
+  \foreach \i in {0,...,6}{%
+    \ifnum\i=#3\relax
+      \fill[#2Fill, draw=#2Line, line width=.6pt]
+        ({1.15+0.42*\i},{#1-0.21}) rectangle ++(0.42,0.42);
+      \node[font=\footnotesize, text=#2Line] at ({1.15+0.42*\i+0.21},{#1}) {1};
+    \else
+      \draw[gray!70, line width=.5pt, fill=white]
+        ({1.15+0.42*\i},{#1-0.21}) rectangle ++(0.42,0.42);
+      \node[font=\footnotesize, text=gray!60] at ({1.15+0.42*\i+0.21},{#1}) {0};
+    \fi
+  }%
+}
+
+% 随机点云宏
+\newcommand{\cloud}[7]{%
+  \pgfmathsetmacro{\ct}{cos(#3)}%
+  \pgfmathsetmacro{\st}{sin(#3)}%
+  \foreach \i in {1,...,#7}{%
+    \pgfmathsetmacro{\th}{rand*180}%
+    \pgfmathsetmacro{\r}{0.93*sqrt(rnd)}%
+    \pgfmathsetmacro{\fx}{\r*cos(\th)}%
+    \pgfmathsetmacro{\fy}{\r*sin(\th)}%
+    \pgfmathsetmacro{\X}{#1+#4*\fx*\ct-#5*\fy*\st}%
+    \pgfmathsetmacro{\Y}{#2+#4*\fx*\st+#5*\fy*\ct}%
+    \pgfmathsetmacro{\s}{1.05+0.35*rand}%
+    \fill[#6, fill opacity=.5] (\X,\Y) circle (\s pt);%
+  }%
+}
+
+% 词向量核心高亮散点
+\newcommand{\worddot}[3]{%
+  \fill[#1, draw=white, line width=.7pt] (#2,#3) circle (2.4pt);%
+}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.8mm, width=2.2mm]}, line width=.8pt},
+    title/.style={font=\small\bfseries, text=black},
+    region/.style={line width=.7pt, fill opacity=.5}
+  ]
+
+  \pgfmathsetseed{2024}
+
+  % 左：One-Hot 编码 (|V| = 7)
+  \node[title] at (2.62,6.30) {One-Hot};
+
+  % 维度说明（长 7 * 0.42 = 2.94cm）
+  \draw[{Stealth[length=2mm]}-{Stealth[length=2mm]}, gray, line width=.6pt]
+    (1.15,5.35) -- (4.09,5.35);
+  \node[font=\footnotesize, text=gray] at (2.62,5.55) {dim \(=|V|\)};
+
+  % 三个词的 One-Hot 稀疏向量（索引对应给定语料词表）
+  \onehotrow{4.50}{in}{2}{apple}
+  \onehotrow{3.50}{in}{4}{banana}
+  \onehotrow{2.50}{or}{6}{book}
+
+  % 性质注记（英文表述，避免编码问题）
+  \node[font=\footnotesize, text=gray!80!black] at (2.62,1.50)
+    {\(\langle \mathbf{v}_i, \mathbf{v}_j\rangle = 0\)};
+
+  % 中间：转变箭头
+  \node[font=\Large, text=gray] at (6.00,3.20) {\(\Rightarrow\)};
+
+  % 右：分布式表示
+  \node[title] at (10.90,6.30) {Word Embedding};
+
+  % 坐标轴
+  \draw[arr] (8.00,0.60) -- (13.80,0.60);
+  \node[anchor=west] at (13.90,0.60) {\(x_1\)};
+  \draw[arr] (8.00,0.60) -- (8.00,6.00);
+  \node[anchor=south] at (8.00,6.10) {\(x_2\)};
+
+  % 语义簇：水果 (apples, bananas) / 书籍 (books) / 其他
+  \draw[region, draw=inLine, fill=inFill, rotate around={-35:(11.90,4.20)}]
+    (11.90,4.20) ellipse (1.45 and 0.90);
+  \draw[region, draw=orLine, fill=orFill, rotate around={15:(9.40,2.60)}]
+    (9.40,2.60) ellipse (1.05 and 0.70);
+  \draw[region, draw=neuLine, fill=neuFill, rotate around={-10:(11.60,1.60)}]
+    (11.60,1.60) ellipse (1.00 and 0.60);
+
+  \cloud{11.90}{4.20}{-35}{1.45}{0.90}{inLine}{26}
+  \cloud{9.40}{2.60}{15}{1.05}{0.70}{orLine}{18}
+  \cloud{11.60}{1.60}{-10}{1.00}{0.60}{neuLine}{16}
+
+  % apples 与 bananas 距离较近（虚线相连）
+  \draw[dashed, line width=.7pt, draw=inLine, opacity=.85]
+    (11.60,4.50) -- (12.20,3.90);
+
+  % 关键词向量点
+  \worddot{inLine}{11.60}{4.50}  % apples
+  \worddot{inLine}{12.20}{3.90}  % bananas
+  \worddot{orLine}{9.45}{2.65}   % books
+
+  % 标签与指示箭头
+  \node[font=\small\upshape, text=black, anchor=south] (al) at (11.00,5.60) {apple};
+  \node[font=\small\upshape, text=black, anchor=south] (bl) at (12.70,5.30) {banana};
+  \node[font=\small\upshape, text=black, anchor=south] (kl) at (8.70,3.90) {book};
+
+  \draw[arr, shorten >=5pt] (al.south) -- (11.60,4.50);
+  \draw[arr, shorten >=5pt] (bl.south) -- (12.20,3.90);
+  \draw[arr, shorten >=5pt] (kl.south) -- (9.45,2.65);
+
+\end{tikzpicture}
+\end{document}

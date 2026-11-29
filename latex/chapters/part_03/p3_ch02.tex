@@ -1,0 +1,316 @@
+% !TEX root = ../../main.tex*
+
+\chapter{文本的向量表示}
+
+经过文本分词，我们已经能够将原始文本划分成一系列Token，并通过词表将它们转换成对应的Token ID。然而，这些整数编号只是用于区分不同Token的标识，本身并不包含语义信息。例如，两个Token的编号相近，并不意味着它们在含义上也更加接近。因此，要让神经网络能够学习和处理文本，我们还需要进一步将这些Token转换成合适的数值向量。那么，应该如何构建这样的向量，使其既能够区分不同的Token，又能够反映它们之间的语义关系呢？
+
+\section{One-Hot编码}
+
+我们已经知道，词表中的每个Token都对应一个唯一的整数编号。那么，能不能直接利用这些Token ID来表示文本呢？例如，假设我们采用词语级分词，对英文句子\emph{I like apples and bananas, and I also like books}进行处理，并按照Token第一次出现的顺序分配编号，可以得到：
+$$
+\begin{array}{cccccccccc}
+\text{I} & \text{like} & \text{apples} & \text{and} & \text{bananas} & \text{and} & \text{I} & \text{also} & \text{like} & \text{books} \\
+\downarrow & \downarrow & \downarrow & \downarrow & \downarrow & \downarrow & \downarrow & \downarrow & \downarrow & \downarrow \\
+0 & 1 & 2 & 3 & 4 & 3 & 0 & 5 & 1 & 6
+\end{array}
+$$
+这样一来，每个单词都对应一个数字，看起来似乎已经完成了“文本数字化”。
+
+但是，我们很快就会发现，这种表示方式存在问题。首先，整数编号虽然能够区分不同的单词，却会引入原本并不存在的数值关系。编号只是为了区分不同单词而人为分配的标签，本身没有实际意义。编号为$1$的词和编号为$2$的词，并不意味着它们在语义上更加接近；相反，它们之间的语义距离，可能比编号为$1$和$100$的两个词之间的语义距离还要远。如果直接把这些编号作为神经网络的输入，模型就可能把编号的大小和差距当成具有实际意义的数值关系，从而引入本不存在的关联。
+
+其次，一个单词只用一个标量表示，能够表达的信息非常有限。所有单词都被放在同一条数轴上，两个词之间的距离只能由它们对应数字的差值决定。这种一维表示方式过于简单，很难描述词语之间复杂而多样的关系。
+
+既然用一个标量表示一个词存在局限，那我们可以改用一个向量来表示一个词。我们可以为词表中的每一个词分配一个彼此独立的位置。对于一个具体的单词，只需要将它对应的位置设为$1$，其余位置全部设为$0$。这样，每个词都会对应一个向量，而且不同的词对应不同的位置。
+
+例如，前面的句子中一共有7个不同的单词：
+$$
+\text{I},\quad \text{like},\quad \text{apples},\quad \text{and},\quad \text{bananas},\quad \text{also},\quad \text{books}
+$$
+我们可以为这7个单词分别分配7个不同的位置，并按照这一对应关系，将句子中的每个单词转换成对应的向量：
+$$
+\begin{aligned}
+\text{I}       &\rightarrow [1,0,0,0,0,0,0] \\
+\text{like}    &\rightarrow [0,1,0,0,0,0,0] \\
+\text{apples}  &\rightarrow [0,0,1,0,0,0,0] \\
+\text{and}     &\rightarrow [0,0,0,1,0,0,0] \\
+\text{bananas} &\rightarrow [0,0,0,0,1,0,0] \\
+\text{and}     &\rightarrow [0,0,0,1,0,0,0] \\
+\text{I}       &\rightarrow [1,0,0,0,0,0,0] \\
+\text{also}    &\rightarrow [0,0,0,0,0,1,0] \\
+\text{like}    &\rightarrow [0,1,0,0,0,0,0] \\
+\text{books}   &\rightarrow [0,0,0,0,0,0,1]
+\end{aligned}
+$$
+这种表示方式就是\textbf{One-Hot编码（One-Hot Encoding）}。“One-Hot”中的“Hot”可以理解为“被激活”：对于一个具体的单词，只有它所对应的位置被激活，取值为$1$，其余位置全部为$0$。因此，一个One-Hot向量中始终只有一个位置是$1$。
+
+相比直接使用$0,1,2,\ldots$这样的编号，One-Hot编码至少解决了一个重要问题：不同单词不会因为编号大小而产生虚假的数值关系。每个单词都有自己独立的位置，单词之间只有“相同”与“不同”的区别，而不存在编号上的大小关系。
+
+但是，One-Hot编码本身也有一些局限。首先，向量维度会随着词表大小不断增加。假设词表中有$30000$个不同的词，那么每个单词都需要使用一个$30000$维的向量来表示。词表越大，向量的维度就越高。其次，这种表示方式非常稀疏。对于一个$3000$维的One-Hot向量来说，只有一个位置的数值为$1$，其余$2999$个位置全部都是$0$。也就是说，在这样一个高维向量中，绝大多数位置实际上都没有携带有效信息。更重要的是，One-Hot编码仍然没有表达单词之间的语义关系。例如，我们用One-Hot编码表示三个单词：
+$$
+\begin{aligned}
+\text{apple} &\rightarrow [0,0,1,0,0,0,0] \\
+\text{banana}&\rightarrow [0,0,0,0,1,0,0] \\
+\text{book}  &\rightarrow [0,0,0,0,0,0,1]
+\end{aligned}
+$$
+计算这三个One-Hot向量之间的点乘，有：
+$$
+\begin{gathered}
+\mathbf{v}_\text{apple}\cdot\mathbf{v}_\text{banana} = [0,0,1,0,0,0,0]\cdot[0,0,0,0,1,0,0] = 0 \\
+\mathbf{v}_\text{apple}\cdot\mathbf{v}_\text{book} = [0,0,1,0,0,0,0]\cdot[0,0,0,0,0,0,1] = 0
+\end{gathered}
+$$
+也就是说，在One-Hot编码中，“apple”和“banana”的余弦相似度为$0$，“apple”和“book”的余弦相似度同样为$0$。但从语义上看，“apple”和“banana”显然比“apple”和“book”更加接近。也就是说，One-Hot向量之间的数值关系并不能反映词语之间真实的语义关系。
+
+\begin{orangeBox}{向量相似度}
+在向量空间中，我们通常需要用一个数值来衡量两个向量的相似程度。一种常用的方法是计算它们的\textbf{余弦相似度（Cosine Similarity）}。对于两个非零向量$\mathbf{x}$和$\mathbf{y}$，余弦相似度定义为：
+$$
+\operatorname{sim}(\mathbf{x},\mathbf{y}) = \frac{\mathbf{x}\cdot\mathbf{y}} {\|\mathbf{x}\|\|\mathbf{y}\|}
+$$
+根据点乘的几何定义$\mathbf{x}\cdot\mathbf{y} = \|\mathbf{x}\|\|\mathbf{y}\|\cos\theta$，可以得到：
+$$
+\operatorname{sim}(\mathbf{x},\mathbf{y}) = \frac{\mathbf{x}\cdot\mathbf{y}}{\|\mathbf{x}\|\|\mathbf{y}\|} = \frac{\|\mathbf{x}\|\|\mathbf{y}\|\cos\theta}{\|\mathbf{x}\|\|\mathbf{y}\|} = \cos\theta
+$$
+其中，$\theta$表示两个向量之间的夹角。
+
+之所以可以用余弦相似度衡量两个向量的相似程度，是因为它关注的是向量的方向。当两个向量的方向越接近时，夹角$\theta$越小，$\cos\theta$越接近$1$，说明两个向量越相似；当两个向量相互垂直时，$\theta=90^\circ$，余弦相似度为$0$；当两个向量方向完全相反时，$\theta=180^\circ$，余弦相似度为$-1$。因此，余弦相似度的取值范围为$[-1,1]$，其数值越大，表示两个向量的方向越接近。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch02/cosine_similarity.pdf}
+    \caption{余弦相似度的几何意义。$\mathbf{v}_1$在$\mathbf{v}_2$方向上的投影为$\|\mathbf{v}_1\|\cos\theta$：夹角为钝角时投影为负（左），直角（$\theta=\pi/2$）时为零（中），锐角时为正（右）。夹角决定投影的正负，而投影的大小同时受到向量长度和夹角的影响。由于余弦相似度消除了向量长度的影响，因此只反映两个向量的方向关系。}
+    \label{fig:cosine_similarity}
+\end{figure}
+
+从几何上看，点乘$\mathbf{x}\cdot\mathbf{y}$可以理解为将$\mathbf{x}$投影到$\mathbf{y}$方向上，得到投影长度$|\mathbf{x}|\cos\theta$，再乘以$|\mathbf{y}|$。因此，当两个向量夹角为锐角时，投影为正，点乘为正；当夹角为直角时，投影为$0$，点乘也为$0$；当夹角为钝角时，投影为负，点乘也为负。图\cref{fig:cosine_similarity}直观展示了这一几何关系。
+\end{orangeBox}
+
+\section{词嵌入}
+
+One-Hot编码虽然能够区分不同的单词，但它的向量非常稀疏，而且无法表达词语之间的语义关系。那我们能不能换一种方式，不再用一个高维稀疏的向量表示一个词，而是用一个低维、稠密的向量来表示它？例如，假设我们使用一个$10$维向量表示每个单词。为了直观起见，假设经过某种方式，我们得到了下面三个词的向量：
+\begin{align*}
+\mathbf{v}_{\text{apple}}
+&=[0.9,0.8,0.7,0.2,0.1,0.0,0.3,0.2,0.1,0.2] \\
+\mathbf{v}_{\text{banana}}
+&=[0.8,0.7,0.8,0.1,0.2,0.1,0.2,0.1,0.2,0.3] \\
+\mathbf{v}_{\text{book}}
+&=[0.1,0.2,0.0,0.8,0.9,0.7,0.0,0.6,0.5,0.1]
+\end{align*}
+现在，我们可以利用余弦相似度来衡量这些词向量之间的相似程度。可以计算得到：
+$$
+\begin{gathered}
+\operatorname{sim}(\mathbf{v}_{\text{apple}},\mathbf{v}_{\text{banana}}) = \frac{\mathbf{v}_{\text{apple}}\cdot\mathbf{v}_{\text{banana}}}{\|\mathbf{v}_{\text{apple}}\|\|\mathbf{v}_{\text{banana}}\|} \approx 0.98 \\
+\operatorname{sim}(\mathbf{v}_{\text{apple}},\mathbf{v}_{\text{book}}) = \frac{\mathbf{v}_{\text{apple}}\cdot\mathbf{v}_{\text{book}}}{\|\mathbf{v}_{\text{apple}}\|\|\mathbf{v}_{\text{book}}\|} \approx 0.29
+\end{gathered}
+$$
+
+可以看到，“apple”和“banana”的余弦相似度明显高于“apple”和“book”。也就是说，在这个向量空间中，“apple”和“banana”彼此更加接近，而“apple”和“book”则相距更远。这样，我们就能够用向量之间的距离或相似度，表示词语之间的语义关系。这种表示方式就是\textbf{词嵌入（Word Embedding）}的核心思想：将每个词表示成一个低维、稠密的实数向量，并让语义相近的词在向量空间中更加接近。这些用于表示词语的向量称为词向量（Word Vectors）。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch02/dense_embedding.pdf}
+    \caption{One-Hot编码与词嵌入的对比。左：One-Hot向量维度为$|V|$、仅一个位置为1，且任意两词向量正交（$\langle \mathbf{v}_i,\mathbf{v}_j\rangle=0$），无法反映语义相近程度；右：词嵌入将词映射为低维稠密向量，语义相近的词（如apples与bananas）在空间中彼此接近、聚为一簇。}
+    \label{fig:dense_embedding}
+\end{figure}
+
+与One-Hot编码相比，词嵌入的一个重要优势是大幅降低了向量维度。One-Hot向量的维度等于词表大小$V$，当词表中有$3000$个词时，每个词都需要一个$3000$维的向量，而且其中只有一个位置为$1$。词嵌入则可以将每个词表示成几十到几百维的实数向量，例如$100$维或$300$维，从而避免了高维稀疏表示带来的空间浪费。更重要的是，两种表示方式对向量维度的使用方式不同。在One-Hot编码中，每个维度对应词表中的一个特定词；而在词嵌入中，所有词共享同一组维度，每个词都由多个维度上的数值共同表示。这种将信息分布在多个维度上进行编码的方式，称为\textbf{分布式表示（Distributed Representation）}。由于不同词在各个维度上的取值组合不同，它们可以在同一个向量空间中形成不同的位置，并通过向量之间的相似度体现语义关系。
+
+当然，前面的词向量只是为了帮助我们理解词嵌入的思想而人为构造的。在实际应用中，我们不可能手动为词表中的每一个词指定一组向量，更不可能提前告诉模型哪些词应该彼此接近、哪些词应该彼此远离。理想的情况是，让模型自己从大量文本中学习词语之间的关系，并在训练过程中不断调整每个词的向量，最终得到我们希望的词向量表示。那么，模型究竟应该通过什么样的训练方法，才能从文本中自动学习出这样的词向量呢？
+
+\section{Word2Vec}
+
+我们暂时放下“向量”这个概念，先思考一个更直观的问题：人类是如何判断两个词的含义是否相近的？除了词语本身的字形和发音，我们还可以观察它们在语言中的使用方式。一个词通常不会孤立出现，而是处在具体的句子中，与周围的词共同构成一定的上下文。通过观察一个词经常出现在哪些语境中，我们往往就能对它的含义有一定的了解。例如，“apple”和“banana”都表示水果，经常出现在相似的上下文中：
+$$
+\begin{aligned}
+& \text{I like to eat } \rule{1em}{0.5pt} \text{.} \\
+& \text{He bought some fresh } \rule{1em}{0.5pt} \text{.} \\
+& \text{These } \rule{1em}{0.5pt} \text{ are very delicious.} \\
+& \text{She sliced the }\rule{1em}{0.5pt}\text{ for breakfast.} \\
+& \text{We put some }\rule{1em}{0.5pt}\text{ in the fruit salad.}
+\end{aligned}
+$$
+在这些句子中，填入“apples”或“bananas”都很自然，而填入“books”则不太合适。这是因为“apples”和“bananas”具有相似的使用场景，经常出现在相似的语言环境中。即使我们没有提前告诉模型它们都属于水果，仅仅观察它们在大量文本中的使用方式，也能够发现两者之间存在一定的联系。这种观察对应着语言学中的一个重要观点——\textbf{分布式假说（Distributional Hypothesis）}\footnote{分布式假说由美国语言学家Zellig Harris于1954年在论文\href{https://psycnet.apa.org/doi/10.1080/00437956.1954.11659520}{\textit{Distributional Structure}}中系统阐述。在自然语言处理领域，该假说为词向量（Word Embedding）的学习提供了重要的理论依据。其核心思想是，词语的含义与它所处的语言环境密切相关，因此，可以通过分析词语在大量文本中的上下文分布，间接学习词语之间的语义关系。需要指出的是，该假说并非数学意义上的定理，而是对语义相似性与语境分布相似性之间关系的经验性概括，两者并不总是完全一致。例如，反义词“热”与“冷”虽然含义相反，却可能出现在“天气很……”等相似的语境中。因此，相似的上下文不仅可能反映词语含义上的相近，也可能反映它们在句法功能或使用场景上的相似。}。它的核心思想是：一个词的含义能够从它所处的上下文中体现出来。进一步来说，如果两个词经常出现在相似的上下文中，那么它们通常也具有相似的含义。
+
+这样一来，我们不必人工标注每个词的含义，而可以利用原始文本中大量存在的词与上下文之间的关系，间接学习词语的语义特征。如果两个词经常出现在相似的上下文中，那么我们就希望模型学到的词向量也能够反映这种相似性。例如，“apple”和“banana”经常与食物、食用和味道等相关词语出现在相似的语境中，因此它们的词向量应该具有较高的相似度。不过，分布式假说只是告诉我们可以利用上下文来学习词义，并没有说明应该怎样训练模型。那我们应该如何利用分布式假说来训练模型呢？
+
+我们可以利用词与上下文之间的关系构造预测任务。例如，给定一个词周围的上下文，让模型预测中间最可能出现的词；反过来，给定一个词，让模型预测它周围可能出现哪些词。这两种任务都可以直接从原始文本中构造训练样本，不需要人工标注每个词的语义。模型通过大量这样的样本学习词与上下文之间的统计规律，并在训练过程中不断调整参数，使预测结果越来越准确。这就是\textbf{Word2Vec}的核心思想，其基本训练过程如\cref{fig:word2vec}所示。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch02/word2vec.pdf}
+    \caption{Word2Vec的整体思想。左上：词向量随机初始化，各词在空间中彼此分散；左下：以“由上下文预测词”构造训练任务（如上下文I like to eat），把常共现的词（apple、banana）拉近、把不相关的词（book）推远；右：训练结束后语义相近的词聚为一簇——词向量正是这一预测任务的副产品。}
+    \label{fig:word2vec}
+\end{figure}
+
+需要注意的是，Word2Vec并不直接以词向量为训练目标，而是通过预测词与上下文之间的关系来学习词向量。训练过程中，模型不断根据预测误差更新参数，使预测结果越来越准确，而词向量也在这一过程中逐渐形成。训练结束后，我们就可以取出这些词向量，作为每个词的向量表示。因此，词向量可以看作模型在完成预测任务的过程中学习得到的副产品。
+
+\subsection{CBOW}
+
+我们先考虑第一种任务：根据一个词周围的上下文，预测这个词本身。我们可以把它理解成一道利用上下文完成的“填空题”。例如，假设我们读到这样一句话：
+$$
+\text{I like }\rule{1em}{0.5pt}\text{ apples.}
+$$
+横线上最可能填入什么词？对于人类来说，“eating”是一个很自然的答案，因为句子中的其他词已经提供了相关的上下文信息。类似地，我们也可以让神经网络完成这样的填空任务：将缺失词周围的若干单词作为输入，让模型预测缺失的词是什么。
+
+具体来说，假设原始句子为\emph{I like eating apples}，并将窗口大小设为$2$。当我们希望预测中心词“eating”时，可以取它前后各两个位置以内的词作为上下文，得到：
+$$
+\text{I},\quad \text{like},\quad \text{apples}
+$$
+于是，我们就得到一个训练样本：
+$$
+\{\text{I},\ \text{like},\ \text{apples}\}
+\quad\longrightarrow\quad
+\text{eating}
+$$
+
+在这个样本中，输入是上下文词的集合，输出是需要预测的中心词。这种方法称为\textbf{连续词袋模型（Continuous Bag of Words，CBOW）}。具体来说，模型先获取各个上下文词对应的词向量，再将这些向量进行聚合，形成上下文表示，并据此预测中心词。“词袋”则强调模型关注上下文词的整体信息，而不强调它们之间的先后顺序。CBOW的结构示意图如\cref{fig:cbow}所示。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch02/cbow.pdf}
+    \caption{CBOW结构示意图。上下文词（I、like、apples）在共享嵌入表中查得各自词向量，取平均（$\tfrac{1}{3}\sum$）聚合为单一上下文向量（聚合不保留先后顺序，正体现“词袋”之意）；再据此经softmax预测中心词，输出词汇表上的概率分布（本例目标词eating得0.82）。}
+    \label{fig:cbow}
+\end{figure}
+
+训练过程中，模型会根据预测误差不断更新参数，其中也包括词向量。如果不同的词经常出现在相似的上下文中，模型就会在学习过程中获得相似的训练信号。经过大量样本的训练，词向量便能逐渐反映词语在语言使用中的关系。这正是分布式假说在CBOW中的具体体现：模型通过预测中心词，从上下文中学习词语之间的联系。
+
+\subsection{Skip-Gram}
+
+CBOW是根据一个词周围的上下文预测中心词。我们也可以反过来：给定一个中心词，让模型预测它周围可能出现哪些词。这种方法称为Skip-Gram\footnote{CBOW和Skip-gram两种模型架构由Tomas Mikolov等人于2013年在论文 \href{https://arxiv.org/abs/1301.3781}{\textit{Efficient Estimation of Word Representations in Vector Space}}中提出。}。例如，对于句子\emph{I like eating apples}，假设窗口大小为$2$，当我们选定“eating”作为中心词时，它周围的上下文词包括：
+$$
+\text{I},\quad \text{like},\quad \text{apples}
+$$
+在CBOW中，我们将这三个上下文词作为输入，预测中心词“eating”。而在Skip-Gram中，我们希望利用中心词“eating”预测它周围的上下文词。但这里有一个问题：一个中心词对应多个上下文词，具体应该如何构造训练样本？
+
+实际上，我们可以将每个中心词与它周围的上下文词分别配对。对于上面的例子，我们可以得到三个训练样本：
+$$
+\begin{aligned}
+\text{eating} &\rightarrow \text{I} \\
+\text{eating} &\rightarrow \text{like} \\
+\text{eating} &\rightarrow \text{apples}
+\end{aligned}
+$$
+也就是说，虽然三个训练样本的输入都是“eating”，但每个样本对应一个不同的目标词。在第一个样本中，模型需要预测“I”；在第二个样本中，需要预测“like”；在第三个样本中，则需要预测“apples”。通过这种方式，一个中心词就可以提供多个训练样本，让模型从不同的上下文关系中学习。Skip-Gram的示意图如\cref{fig:skip_gram}所示。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch02/skip_gram.pdf}
+    \caption{Skip-Gram结构示意图。与CBOW方向相反：由中心词（eating）查共享嵌入表得到词向量，再对每个上下文位置独立进行softmax预测，三个输出分布分别以I、like、apples为目标词（概率0.78、0.84、0.80），一个中心词由此同时提供多个训练样本。}
+    \label{fig:skip_gram}
+\end{figure}
+
+在实际训练中，模型会根据输入的中心词，预测词表中各个词作为其上下文的概率，并根据真实的上下文词调整参数，使正确目标的预测概率逐渐提高。这样，模型就能从大量文本中学习哪些词经常出现在彼此的上下文中。
+
+CBOW和Skip-Gram的区别，可以概括为：
+$$
+\begin{aligned}
+\text{CBOW}: &\quad \text{Context}\rightarrow\text{Target} \\
+\text{Skip-Gram}: &\quad \text{Target}\rightarrow\text{Context}
+\end{aligned}
+$$
+二者都利用词与上下文之间的关系学习词向量，只是预测的方向不同。CBOW将多个上下文词的信息进行聚合，用来预测一个中心词；Skip-Gram则将一个中心词与多个上下文词分别配对，逐一预测这些上下文词。通常，CBOW训练速度更快，而Skip-Gram对低频词的表示往往更有优势。
+
+\subsection{Negative Sampling}
+
+我们接着以Skip-Gram为例。假设当前中心词为$w_i$，模型需要预测上下文词$w_o$出现的概率。一个直接的做法是使用Softmax：
+$$
+P(w_o\mid w_i) = \frac{\exp\left({\mathbf{v}'_{w_o}}^\top\mathbf{v}_{w_i}\right)} {\sum_{w\in V}\exp\left({\mathbf{v}'_w}^\top\mathbf{v}_{w_i}\right)}
+$$
+其中，$\mathbf{v}_{w_i}$是中心词$w_i$的输入向量，$\mathbf{v}'_{w_o}$是上下文词$w_o$的输出向量，$V$表示整个词表。这个公式的含义并不复杂：分子根据中心词与目标词向量的内积计算匹配分数，分母则对词表中所有候选词的匹配分数进行归一化，从而得到目标词的预测概率。
+
+但是，在实际应用中，这种做法在词表较大时会带来明显的计算开销。虽然我们只需要计算某一个目标词的预测概率，Softmax分母却涉及整个词表，因此模型必须先计算中心词与所有候选词的匹配分数。当词表规模达到数万甚至更多时，这部分计算就会变得非常昂贵。我们通过一个具体的例子来看看这种开销有多大。假设词表大小为$|V|=3000$，词向量维度为$d=100$。对于一个中心词$w_i$，Softmax需要计算它与词表中全部$3000$个词的内积：
+$$
+\begin{gathered}
+{\mathbf{v}'_{w_1}}^\top\mathbf{v}_{w_i},\quad {\mathbf{v}'_{w_2}}^\top\mathbf{v}_{w_i},\quad \ldots,\quad {\mathbf{v}'_{w_{3000}}}^\top\mathbf{v}_{w_i}
+\end{gathered}
+$$
+每次内积大约需要$100$次乘法，因此，仅计算这些匹配分数就需要约
+$$
+3000\times100=300000$$
+次乘法运算。对于单个训练样本而言，这个计算量似乎并不算大。但Word2Vec需要从大量文本中构造海量的训练样本。假设整个训练过程需要处理$10^8$个词对，那么仅内积计算就大约需要
+$$
+10^8\times3000\times100=3\times10^{13}
+$$
+次乘法运算。这还没有考虑内积中的加法、指数运算、概率归一化以及反向传播等额外开销。当词表进一步扩大时，计算成本还会继续增加。
+
+我们真的需要每次都计算整个词表中所有候选词的概率吗？其实不必。我们可以从词表中随机抽取少量词作为负样本，用这些样本为模型提供训练信号。虽然每次只使用一小部分词，但随着训练进行，模型可以通过大量不断变化的样本，逐步学习真实词对与随机词对之间的区别。这种方法就是\textbf{Negative Sampling（负采样）}\footnote{Tomas Mikolov、Ilya Sutskever等人于2013年在论文\href{https://proceedings.neurips.cc/paper_files/paper/2013/file/9aa42b31882ec039965f3c4923ce901b-Paper.pdf}{\textit{Distributed Representations of Words and Phrases and their Compositionality}}中对Skip-Gram模型进行了扩展，提出了负采样方法。}。
+
+具体来说，对于一个真实的中心词与上下文词对$(w_i,w_o)$，我们将它作为正样本，标签设为$1$：
+$$
+(w_i,w_o) \quad\longrightarrow\quad \text{Positive sample (label = 1)}
+$$
+接着，我们从词表中随机采样$k$个词$w_1,w_2,\ldots,w_k$，分别与同一个中心词$w_i$配对，构造负样本，并将标签设为$0$：
+$$
+\left.
+\begin{array}{c}
+(w_i,w_1)\\
+(w_i,w_2)\\
+\vdots\\
+(w_i,w_k)
+\end{array}
+\right\} \quad\longrightarrow\quad \text{Negative samples (label = 0)}
+$$
+
+这样，我们就不再要求模型从整个词表中选出最可能的上下文词，而是让它判断给定的词对究竟属于正样本还是负样本。例如，如果真实词对是$(\text{eating},\text{apples})$，那么我们可以将它作为正样本，再随机采样若干个词，与“eating”组成负样本。
+
+那么，模型又该如何判断一个词对属于正样本还是负样本呢？我们可以先计算中心词与目标词向量的内积，再通过Sigmoid函数将结果转换为$0$到$1$之间的概率。内积越大，模型就越倾向于将这两个词判断为真实词对；内积越小，模型就越倾向于将其判断为负样本。训练过程中，模型不断调整相关词向量，提高正样本的预测概率，同时降低负样本的预测概率。Negative Sampling的整体过程如\cref{fig:negative_sampling}所示。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch02/negative_sampling.pdf}
+    \caption{Negative Sampling 的示意图。}
+    \label{fig:negative_sampling}
+\end{figure}
+
+由于每次只需要处理一个正样本和$k$个负样本，模型不必计算整个词表中所有候选词的匹配分数，而且只需更新本次训练涉及的词向量，包括中心词的输入向量、真实上下文词的输出向量，以及$k$个负样本对应的输出向量，其他词的向量则保持不变。这样，模型就能以较低的计算成本，逐步学习词与上下文之间的统计关系。
+
+\begin{orangeBox}{Word2Vec学到了什么}
+训练完成后，我们可以从Word2Vec中提取出每个词对应的向量。这些向量不仅能够反映词语之间的相似程度，有时还会呈现出一些有趣的语义关系。其中，一个经典的例子就是词向量空间中的类比关系：
+$$
+\text{King} - \text{Man} + \text{Woman} \approx \text{Queen}
+$$
+这里的单词代表它们对应的词向量。这个式子表示，从“King”的向量中减去“Man”的向量，再加上“Woman”的向量，得到的结果可能会接近“Queen”的向量。换句话说，“King”与“Queen”之间的关系，与“Man”与“Woman”之间的关系，在词向量空间中可以表现出一定的相似性。
+
+类似的现象还可以出现在其他关系中。例如：
+$$
+\begin{gathered}
+\text{Paris} - \text{France} + \text{Japan} \approx \text{Tokyo} \\
+\text{bigger} - \text{big} + \text{small} \approx \text{smaller}
+\end{gathered}
+$$
+第一个例子体现了国家与其首都之间的关系，第二个例子则体现了形容词原级与比较级之间的关系。
+
+\begin{figure}[H]
+    \boxedimage[width=0.6\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch02/word2vec_analogy.pdf}
+    \caption{词向量空间中的语义类比示意图。图中展示King、Queen、Man和Woman之间的近似向量关系：$\mathbf{v}_{\text{King}}-\mathbf{v}_{\text{Man}}+\mathbf{v}_{\text{Woman}}\approx\mathbf{v}_{\text{Queen}}$。这一关系说明，经过训练的词向量可能将性别等语义关系编码为近似一致的向量偏移。}
+    \label{fig:word2vec_analogy}
+\end{figure}
+
+当然，这些类比关系并不总是成立，也不是每一种语义关系都能用简单的向量运算准确表示。结果还会受到训练语料、词频以及模型参数等因素的影响。我们也不能因此认为Word2Vec真正理解了词语的含义。但这些现象至少说明，词向量能在向量空间中编码词语之间的语义关系。这正是分布式表示相比One-Hot编码的重要进步：One-Hot主要通过不同的位置区分词语，而Word2Vec学习得到的词向量则能够进一步反映词语之间的相似性，以及某些更复杂的关系。
+\end{orangeBox}
+
+\subsection{Word2Vec的局限}
+
+Word2Vec是词向量发展中的一个重要进步。它能够将单词表示成低维、稠密的向量，并通过这些向量反映词语之间的相似性和部分语义关系。不过，Word2Vec并非完美，在实际应用中仍然存在一些局限。
+
+首先，Word2Vec无法根据上下文动态调整同一个词的表示。我们可以看看下面这两个句子：
+$$
+\begin{gathered}
+\text{I deposited money at the bank.} \\
+\text{We sat on the bank of the river.}
+\end{gathered}
+$$
+在第一个句子中，bank指的是银行；而在第二个句子中，bank指的是河岸。
+
+对于人类来说，我们能够根据上下文区分这两个不同的含义。但对于Word2Vec来说，无论bank出现在哪个句子中，它始终对应同一个固定向量。这是因为Word2Vec在训练完成后，为词表中的每个词保存一个固定的向量，不会根据它所在的句子改变表示。这种表示方式被称为\textbf{静态词向量}。
+
+然而，同一个词在不同上下文中可能具有完全不同的含义。例如：
+$$
+\begin{aligned}
+\text{The apple is delicious.} &\quad\Rightarrow\quad \text{apple: a kind of fruit} \\
+\text{Apple released a new phone.} &\quad\Rightarrow\quad \text{Apple: a technology company}
+\end{aligned}
+$$
+在第一个句子中，apple指的是水果；在第二个句子中，Apple指的是一家科技公司。如果一个词始终只有同一个向量，模型就很难仅凭这个向量区分它在不同上下文中的含义。
+
+除了无法动态表示词义之外，\textbf{未登录词（Out-Of-Vocabulary，OOV）}也是Word2Vec面临的另一个问题。在训练阶段，Word2Vec只能为词表中的词学习对应的向量。但在实际应用中，我们经常会遇到训练时从未见过的词，例如新出现的人名、品牌名、网络用语，或者拼写错误的词。由于这些词不在训练时建立的词表中，Word2Vec就无法直接查找到它们对应的向量。一种简单的处理方法是将这些词统一映射为特殊的$\langle\text{UNK}\rangle$标记，但这样一来，不同的未登录词就会被映射为同一个表示，无法保留它们各自的信息。
+
+综合来看，Word2Vec虽然能够利用上下文学习词向量，并反映一定的语义关系，但仍然存在局限：每个词在训练完成后都对应一个固定的向量，无法根据上下文动态调整词义，同时也难以直接处理词表中未出现过的词。这些局限并不意味着Word2Vec失去了价值。相反，它为后续的文本建模提供了重要基础。
+
+\begin{quote}
+    我们现在已经学会了如何将单词转换为词向量。接下来，我们将进一步考虑词语之间的顺序关系与上下文信息，学习如何对完整的文本序列进行建模。
+\end{quote}

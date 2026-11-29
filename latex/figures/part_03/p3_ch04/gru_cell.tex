@@ -1,0 +1,99 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{neuFill}{RGB}{230,230,230}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.4mm, width=1.9mm]}, line width=.7pt},
+    stage/.style={font=\scriptsize, text=gray},
+    gate/.style={rounded corners=3pt, line width=.8pt, fill opacity=.6},
+    opr/.style={line width=.8pt, draw=orLine, fill=white},
+    opq/.style={line width=.8pt, draw=outLine, fill=white},   % 红色运算节点（update 族）
+    opp/.style={line width=.8pt, draw=hidLine, fill=white},
+    opb/.style={line width=.8pt, draw=hidLine, fill=white}
+  ]
+
+  % ========== 外框 ==========
+  \draw[rounded corners=10pt, line width=.9pt, draw=hidLine, fill=hidFill, fill opacity=.12]
+    (1.5,0.55) rectangle (12.3,6.5);
+
+  % ========== 顶部状态线（(1-z)⊙ 改红）==========
+  \draw[arr, draw=hidLine, line width=.8pt] (0.3,5.6) -- (7.2,5.6);
+  \node[font=\footnotesize, text=hidLine] at (0.9,5.88) {$h_{t-1}$};
+  \draw[opq] (7.0,5.6) circle (0.42);
+  \node[font=\footnotesize\bfseries, text=outLine] at (7.0,5.6) {$\odot$};
+  \draw[arr, draw=hidLine, line width=.8pt] (7.42,5.6) -- (10.18,5.6);
+  \draw[opb] (10.6,5.6) circle (0.42);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (10.6,5.6) {$+$};
+  \draw[arr, draw=hidLine, line width=.8pt] (11.02,5.6) -- (13.5,5.6);
+  \node[font=\footnotesize, text=hidLine] at (12.88,5.88) {$h_t$};
+
+  % h 下分支：直接圆角箭头指进两个 σ
+  \draw[arr, draw=hidLine, rounded corners=6pt] (0.3,5.6) -- (2.8,5.6) -- (2.8,4.52);
+  \draw[arr, draw=hidLine, rounded corners=6pt] (0.3,5.6) -- (2.2,5.6) -- (2.2,1.4) -- (4.6,1.4) -- (4.6,2.4);
+  \draw[arr, draw=hidLine, rounded corners=6pt] (0.3,5.6) -- (2.2,5.6) -- (2.2,1.4) -- (7.0,1.4) -- (7.0,2.4);
+
+  % ========== 重置 ⊙ ==========
+  \draw[opr] (2.8,4.1) circle (0.42);
+  \node[font=\footnotesize\bfseries, text=orLine] at (2.8,4.1) {$\odot$};
+
+  % ========== 三个门方框：reset 橙 / update 红 / tanh 紫 ==========
+  \draw[gate, draw=orLine, fill=orFill] (4.0,2.4) rectangle (5.2,3.2);
+  \node[font=\footnotesize, text=orLine] at (4.6,2.8) {$\sigma$};
+  \node[stage, anchor=west] at (5.35,2.8) {reset};
+  \draw[gate, draw=outLine, fill=outFill] (6.4,2.4) rectangle (7.6,3.2);
+  \node[font=\footnotesize, text=outLine] at (7.0,2.8) {$\sigma$};
+  \node[stage, anchor=west] at (7.75,2.8) {update};
+  \draw[gate, draw=hidLine, fill=hidFill] (10.0,2.4) rectangle (11.2,3.2);
+  \node[font=\footnotesize, text=hidLine] at (10.6,2.8) {tanh};
+  \node[font=\footnotesize, text=hidLine, anchor=west] at (11.4,2.8) {$\tilde h_t$};
+
+  % reset 输出 -> 重置 ⊙ 右侧
+  \draw[arr, draw=orLine, rounded corners=5pt] (4.6,3.2) -- (4.6,4.1) -- (3.22,4.1);
+  \node[font=\footnotesize, text=orLine, anchor=west] at (4.75,3.65) {$r_t$};
+
+  % r⊙h：中层走线，从左侧进 tanh
+  \draw[arr, draw=hidLine, rounded corners=6pt] (2.8,3.68) -- (2.8,1.85) -- (9.4,1.85) -- (9.4,2.8) -- (10.0,2.8);
+  \node[font=\footnotesize, text=hidLine] at (3.7,2.1) {$r_t \odot h_{t-1}$};
+
+  % ========== 更新门：z 右送（蓝），(1-z) 上送（红）==========
+  \node[font=\footnotesize, text=outLine, anchor=west] at (7.15,3.6) {$z_t$};
+  % 1- 节点（红）
+  \draw[opq] (8.4,4.1) circle (0.35);
+  \node[font=\footnotesize, text=outLine] at (8.4,4.1) {$1-$};
+  \node[font=\footnotesize, text=outLine, anchor=west] at (7.9,4.75) {$(1-z_t)$};
+  \draw[arr, draw=outLine] (7.0,3.2) -- (7.0,5.18);
+  \draw[arr, draw=outLine, rounded corners=6pt] (7.0,3.2) -- (7.0,4.1) -- (8.05,4.1);
+  \draw[arr, draw=hidLine] (8.75,4.1) -- (10.18,4.1);
+
+  % ⊙_h = z_t ⊙ h~，上送 +
+  \draw[opp] (10.6,4.1) circle (0.42);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (10.6,4.1) {$\odot$};
+  \draw[arr, draw=hidLine] (10.6,3.2) -- (10.6,3.68);
+  \draw[arr, draw=hidLine] (10.6,4.52) -- (10.6,5.18);
+
+  % ========== 底部：x_t 三路直送 ==========
+  \node[stage] at (3.3,1.15) {$[h_{t-1},\, x_t]$};
+  \draw[line width=.8pt, draw=inLine, fill=inFill] (2.4,-0.2) circle (0.5);
+  \node[font=\footnotesize] at (2.4,-0.2) {$x_t$};
+  \draw[arr, draw=inLine, rounded corners=6pt] (2.9,-0.2) -- (4.6,-0.2) -- (4.6,2.4);
+  \draw[arr, draw=inLine, rounded corners=6pt] (2.9,-0.2) -- (7.0,-0.2) -- (7.0,2.4);
+  \draw[arr, draw=inLine, rounded corners=6pt] (2.9,-0.2) -- (10.6,-0.2) -- (10.6,2.4);
+
+\end{tikzpicture}
+\end{document}

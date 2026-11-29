@@ -1,0 +1,408 @@
+% !TEX root = ../../main.tex
+
+\chapter{文本分词}
+
+计算机处理的各种信息，最终都需要转换成数字化的数据，神经网络也不例外。对于图像而言，这种数字化表示十分自然。一张彩色图像可以通过RGB三个通道表示，每个像素对应三个数值，分别表示红、绿、蓝三个颜色通道的强度，通常取值范围为0到255。因此，一张彩色图像可以直接表示成由数值组成的三维数组，并将这些像素值作为神经网络的输入。但是，现在我们要处理的数据变成了文本。让计算机处理和分析人类语言的研究领域，称为\textbf{自然语言处理（Natural Language Processing，NLP）}。例如，对于英文句子\emph{The students played video games yesterday, and today they are playing outside or reading books}，我们很容易识别出其中的单词，并理解整句话所表达的含义。然而，对于计算机而言，这些单词只是由字符组成的字符串，无法直接作为神经网络进行数值运算的输入。因此，我们同样需要将文本转换成数字化的表示。
+
+不过，文本在转换成数字化表示之前，还有一个问题：我们应该如何将文本划分成不同的单位？对于英文而言，单词之间通常使用空格分隔，因此，我们可以很容易地将一句话拆分成一个个的单词，并为每个单词分配一个独立的向量。但是，这种方式会有一些问题。例如，\emph{played}和\emph{playing}都来自单词\emph{play}，只是时态或动词形式不同，我们需要为它们分配不同的向量吗？类似地，\emph{book}和\emph{books}只是单复数形式不同，也需要为它们分配不同的向量吗？这样看来，简单地为每个单词分别分配一个独立的向量，似乎并不是一种理想的文本表示方式。对于中文而言，情况则更加复杂。例如，“我喜欢吃苹果”这句话并没有使用空格分隔词语，我们可以将其划分为“我/喜欢/吃/苹果”，也可以进一步拆分成“我/喜/欢/吃/苹/果”。那么，我们应该将“苹果”作为一个整体进行表示，还是将其拆分成“苹”和“果”两个独立的单位呢？由于中文词语之间通常没有明确的分隔符，因此，如何确定词语的边界，以及应该采用什么样的划分方式，都是需要解决的问题。
+
+无论是英文单词的不同词形，还是中文词语的边界问题，都说明文本的划分并没有唯一的方式。我们既可以将完整的单词或词语作为一个单位，也可以将其进一步拆分成更小的部分。不同的划分方式会得到不同的文本序列，并影响后续的数字化表示。因此，在将文本转换成数值向量之前，我们首先需要解决的，就是如何合理地划分文本。
+
+\section{文本分词}
+
+在自然语言处理中，将原始文本划分成一系列基本单位的过程，称为\textbf{文本分词（Tokenization）}。例如，对于英文句子\emph{I love deep learning.}，我们可以将其划分为\emph{I}、\emph{love}、\emph{deep}、\emph{learning}和句号；对于中文句子“我喜欢吃苹果”，则可以将其划分为“我/喜欢/吃/苹果”。执行这一操作的程序称为\textbf{分词器（Tokenizer）}，而分词得到的每一个基本单位，则称为\textbf{词元（Token）}。需要注意的是，Token并不一定对应一个完整的单词，它也可以是单个字符、单词的一部分，或者标点符号等。例如，对于英文单词\emph{playing}，我们可以将其作为一个完整的Token，也可以拆分成\emph{play}和\emph{ing}两个Token，甚至可以将每个字母分别作为一个Token。因此，同一段文本经过不同的分词器处理，可能得到不同的Token序列。
+
+完成分词后，我们还需要将这些Token转换成计算机能够处理的数字。为此，我们可以建立一个\textbf{词表（Vocabulary）}，并为其中的每个Token分配一个唯一的整数编号，称为\textbf{Token ID}。例如，假设词表中包含\emph{apple}、\emph{banana}和\emph{book}三个Token，我们可以分别为它们分配编号0、1和2，如\cref{tab:token_vocabulary}所示。
+
+\begin{table}[H]
+    \centering
+    \caption{词表中Token与Token ID的对应关系}
+    \label{tab:token_vocabulary}
+    \begin{tabular}{cc}
+        \toprule
+        \thead{Token} & \thead{Token ID} \\
+        \midrule
+        \emph{apple} & $0$ \\
+        \emph{banana} & $1$ \\
+        \emph{book} & $2$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+我们可以将词表理解为一本供模型使用的“字典”，其中记录了每个Token及其对应的Token ID。对于词表中已经收录的Token，我们可以直接查找其对应的编号；而对于词表中没有收录的单词，则需要根据具体的分词方式进行处理。例如，可以使用特殊标记\texttt{[UNK]}（Unknown Token）代替未知单词，也可以尝试将其拆分成词表中已有的更小片段。文本分词与Token ID的映射过程如\cref{fig:tokenization_process}所示。需要注意的是，Token ID只是用于区分不同Token的编号，本身并不包含语义信息。例如，编号为0和1的两个Token，并不一定比编号为0和100的两个Token在含义上更加接近。至于如何将这些整数编号进一步转换成能够表达语义信息的数值向量，我们将在后续章节介绍。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth]{figures/part_03/p3_ch01/tokenization_process.pdf}
+    \caption{文本分词与Token ID映射示意图。原始文本经过分词器处理后，被划分成一系列Token，再根据词表转换成对应的整数编号。}
+    \label{fig:tokenization_process}
+\end{figure}
+
+\subsection{词语级分词}
+
+那么，我们究竟应该按照什么规则来划分Token呢？一种最直接的做法，就是将每个完整的单词或词语作为一个独立的Token，这种方式称为\textbf{词语级分词（Word-Level Tokenization）}。对于英文而言，由于单词之间通常使用空格分隔，因此，我们可以通过空格和标点符号来确定单词的边界。对于中文而言，由于词语之间没有空格作为分隔，分词过程则相对复杂，需要借助词典进行词语匹配，或者利用统计方法，根据上下文判断词语之间的边界。例如，对于\emph{I like reading books.}和“我喜欢吃苹果”，我们可以分别将它们划分为：
+$$
+\begin{aligned}
+\emph{I like reading books.}&\longrightarrow[\emph{I},\ \emph{like},\ \emph{reading},\ \emph{books},\ \emph{.}]\\
+\text{我喜欢吃苹果}&\longrightarrow[\text{我},\ \text{喜欢},\ \text{吃},\ \text{苹果}]
+\end{aligned}
+$$
+可以看到，英文句子被划分成五个Token，而中文句子被划分成四个Token，其中“喜欢”和“苹果”都被视为完整的词语。这种方式能够保留完整的单词或词语，而不需要将它们进一步拆分成更小的单位。
+
+词语级分词的优点在于简单直观，能够将具有完整含义的词语保留为一个Token。例如，“苹果”可以作为一个整体进行表示，而不必将其拆分成“苹”和“果”两个汉字。同样，英文单词\emph{playing}也可以作为一个完整的Token，而不需要进一步拆分。由于每个完整的词语通常只占据一个Token，因此，这种方式得到的Token序列也相对较短。
+
+然而，词语级分词也存在一些问题。首先，同一个单词可能具有多种不同的形式。例如，\emph{play}、\emph{played}和\emph{playing}虽然具有相近的含义，但在词语级分词中，它们需要分别作为三个不同的Token。类似地，\emph{book}和\emph{books}也需要占据不同的词表条目。如果将所有单词及其不同形式都收录到词表中，随着词汇数量不断增加，词表的规模也会越来越大。而词表中的每个Token都需要对应一个可学习的向量，因此，词表规模的扩大也会增加模型需要学习的参数数量。除此之外，词语级分词还面临一个重要的问题：我们很难提前收录所有可能出现的单词。例如，假设词表中已经包含\emph{play}和\emph{played}，但没有包含\emph{playing}，那么当分词器遇到\emph{playing}时，就无法找到对应的Token ID。这种情况称为\textbf{未登录词问题（Out of Vocabulary，OOV）}。对于词表中没有收录的单词，我们可以使用特殊标记\texttt{[UNK]}进行替代，但这样一来，原本的单词信息就会丢失。即使词表中已经包含\emph{play}，模型也无法仅凭这个未知标记得知原来的单词是\emph{playing}，更无法直接利用它与\emph{play}之间的联系。
+
+可以看到，词语级分词虽然简单直观，但容易面临词表规模过大和未登录词问题。那么，我们能否换一种思路，不再将完整的单词作为基本单位，而是将文本拆分成更小的字符呢？
+
+\subsection{字符级分词}
+
+既然将完整单词作为Token会导致词表规模不断扩大，那么，我们可以尝试将文本拆分成最基本的字符，并为每个字符分配一个独立的Token。这种方式称为\textbf{字符级分词（Character-Level Tokenization）}。对于英文而言，我们可以将每个字母作为一个Token；对于中文而言，则可以将每个汉字作为一个Token。例如，对于单词\emph{playing}和句子“我喜欢吃苹果”，我们可以分别将它们划分为：
+$$
+\begin{aligned}
+\emph{playing}&\longrightarrow[\emph{p},\ \emph{l},\ \emph{a},\ \emph{y},\ \emph{i},\ \emph{n},\ \emph{g}]\\
+\text{我喜欢吃苹果}&\longrightarrow[\text{我},\ \text{喜},\ \text{欢},\ \text{吃},\ \text{苹},\ \text{果}]
+\end{aligned}
+$$
+可以看到，英文单词\emph{playing}被拆分成七个Token，而中文句子“我喜欢吃苹果”则被拆分成六个Token。与词语级分词相比，字符级分词不再需要识别完整的词语，而是直接按照字符进行划分。
+
+这种方式的一个重要优点是能够显著缩小词表规模。以英文为例，虽然不同的英文单词可能有成千上万种，但组成这些单词的基本字母却相对有限。即使考虑大小写字母、数字和常见标点符号，所需的词表规模通常也远小于完整单词构成的词表。对于中文而言，虽然常用汉字的数量比英文字母多得多，但相比数量庞大的中文词语，字符级分词通常也能够使用更小的词表。与此同时，字符级分词还能够缓解词表外问题。例如，即使\emph{playing}没有出现在词表中，只要词表包含组成它的七个字母，我们就仍然可以将其拆分成对应的Token，而不需要使用\texttt{[UNK]}进行替代。对于中文也是如此，即使某个词语没有被完整收录，只要其中的汉字都在词表中，就可以将其拆分成单个汉字进行表示。
+
+不过，字符级分词也并不完美。首先，由于每个字符都需要占据一个独立的位置，因此，分词后得到的Token序列通常会更长。例如，\emph{playing}在词语级分词中只需要一个Token，而在字符级分词中却需要七个Token。如果一段文本包含大量较长的单词，那么将这些单词全部拆分成字符后，Token的数量就会显著增加。对于神经网络而言，这意味着需要处理更长的输入序列，从而增加计算和存储开销。此外，字符级分词还存在另一个问题：单个字符通常难以直接表达完整词语的含义。例如，英文单词\emph{apple}可以表示“苹果”，但如果将其拆分成\emph{a}、\emph{p}、\emph{p}、\emph{l}和\emph{e}，这些字母本身并不能直接表达原来的含义。对于中文而言，虽然单个汉字通常具有一定的语义，但多个汉字组合起来形成的词语，其含义也不一定能够通过单个汉字直接表达。例如，“苹果”是一个完整的词语，如果将其拆分成“苹”和“果”，模型就需要进一步学习这两个汉字组合起来所表达的含义。当然，这并不意味着字符级分词无法表示完整词语的语义，而是说模型需要从更长的字符序列中学习这些字符之间的关系，才能理解它们组合起来所表达的信息。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth]{figures/part_03/p3_ch01/word_character.pdf}
+    \caption{词语级分词与字符级分词的对比。前者直接将完整单词作为Token，后者将单词拆分成字符，需要进一步学习字符组合所表达的语义。图中特征提取过程仅为示意，空格不计入Token。}
+    \label{fig:word_character}
+\end{figure}
+
+为了更直观地理解词语级分词与字符级分词的区别，我们以英文短语\emph{playing games}为例，如\cref{fig:word_character}所示。对于词语级分词，整个短语可以划分成两个Token，分别对应\emph{playing}和\emph{games}；而对于字符级分词，如果不将空格单独作为Token，则需要划分成12个Token。虽然两种方式都可以通过神经网络学习文本的语义信息，但字符级分词需要处理更长的Token序列，并从单个字符及其组合中学习完整词语所表达的含义。
+
+综合来看，词语级分词虽然能够保留完整的词语，但容易面临词表规模过大和未登录词问题；字符级分词虽然能够缩小词表规模，并在一定程度上缓解未登录词问题，却又使Token序列变得更长，增加了模型的计算开销。那么，我们能否找到一种介于两者之间的分词方式，既能够控制词表规模，又不必将所有单词都拆分成单个字符，从而兼顾两种方法的优势呢？
+
+\subsection{子词级分词}
+
+为了解决上述问题，我们可以采用一种折中的思路：对于经常出现的单词或字符组合，尽可能将其保留为一个整体；而对于较少出现的单词，则将其拆分成多个更小的部分。这种方式称为\textbf{子词级分词（Subword-Level Tokenization）}，其中，介于完整单词与单个字符之间的划分单位，通常称为\textbf{子词（Subword）}。例如，对于英文单词\emph{playing}，我们不一定需要将其作为一个完整的Token，也不必将其拆分成七个字母，而是可以将其拆分成\emph{play}和\emph{ing}两个Token。类似地，\emph{played}可以拆分成\emph{play}和\emph{ed}，而\emph{books}则可以拆分成\emph{book}和\emph{s}。这样一来，具有相同组成部分的单词就能够共享一些Token。例如，\emph{play}、\emph{played}和\emph{playing}都可以使用\emph{play}这个Token，而不需要为每一种词形都建立完全独立的词表条目。对于中文而言，也可以采用类似的方式。例如，假设词表中包含“苹果”和“汁”两个Token，那么我们就可以将“苹果汁”拆分成“苹果/汁”，而不需要将“苹果汁”作为一个完整的Token，也不必进一步拆分成“苹/果/汁”三个汉字。同样，如果词表中包含“人工”和“智能”两个Token，也可以将“人工智能”拆分成“人工/智能”。通过这种方式，我们就可以利用词表中已有的字符组合，表示更多不同的词语。
+
+子词级分词的优势在于，它能够在词表规模与Token序列长度之间取得一定的平衡。一方面，常见的单词或字符组合可以作为一个完整的Token，从而减少序列长度；另一方面，不常见的单词可以拆分成词表中已有的较小片段，从而避免为每个完整单词都建立独立的词表条目。对于那些没有完整收录在词表中的单词，只要能够将其拆分成已有的子词，就仍然可以完成分词，从而缓解未登录词问题。
+
+为了更直观地理解三种分词方式之间的区别，我们以英文单词\emph{sunflowers}为例，比较它们得到的分词结果，如\cref{fig:token_granularity}所示。假设词表中包含相应的Token，词语级分词可以将整个单词作为一个Token；字符级分词则将其拆分成十个字母，需要占据十个位置；而子词级分词可以将其拆分成\emph{sun}、\emph{flower}和\emph{s}三个Token，只需要占据三个位置。需要注意的是，子词级分词并不意味着每个单词都必须按照词根和词缀进行拆分。例如，\emph{playing}可以拆分成\emph{play}和\emph{ing}，但也可能被保留为一个完整的Token，或者拆分成其他字符组合。这是因为子词级分词并不一定遵循语言学中的构词规则，而是根据训练语料中不同字符组合的使用情况，决定哪些片段适合作为独立的Token。因此，最终得到的子词可能恰好对应某个词根或词缀，也可能只是一个没有独立语义的字符组合。具体的划分结果取决于词表及其构建规则。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth]{figures/part_03/p3_ch01/token_granularity.pdf}
+    \caption{三种分词方式的对比。以sunflowers为例，词语级分词保留完整单词，字符级分词拆分成十个字符，子词级分词则将其拆分成三个Token。}
+    \label{fig:token_granularity}
+\end{figure}
+
+那么，我们应该如何确定哪些字符组合适合作为一个Token呢？例如，对于\emph{playing}，我们为什么选择将其拆分成\emph{play}和\emph{ing}，而不是\emph{pla}和\emph{ying}？
+
+\section{BPE}
+
+对于子词级分词而言，一个关键的问题是：我们应该如何确定哪些字符组合适合作为独立的Token？一种直接的思路是，根据字符组合在训练语料中出现的频率来决定。如果两个字符经常连续出现，那么我们就可以考虑将它们合并成一个新的Token。例如，如果字符\emph{a}和\emph{b}经常相邻出现，就可以将它们合并成\emph{ab}；如果\emph{ab}又经常与字符\emph{c}相邻，就可以进一步合并成\emph{abc}。通过不断重复这个过程，我们就能够从最基本的字符出发，逐步构建出更长的子词，而不需要人工指定哪些字符应该组合在一起。
+
+那么，具体应该如何实现呢？我们不妨通过一个简单的例子来理解。假设训练语料中只包含四个不同的英文单词，它们的出现次数分别为：
+$$
+\begin{aligned}
+\text{\emph{low}}&\longrightarrow\text{出现5次}\\
+\text{\emph{lower}}&\longrightarrow\text{出现2次}\\
+\text{\emph{newest}}&\longrightarrow\text{出现6次}\\
+\text{\emph{widest}}&\longrightarrow\text{出现3次}
+\end{aligned}
+$$
+
+首先，我们将每个单词拆分成单个字符，并将这些字符作为初始Token。由于此时还没有进行任何合并，因此，四个单词的初始分词结果如下：
+$$
+\begin{aligned}
+\text{\emph{low}}&\longrightarrow[\text{\emph{l}},\ \text{\emph{o}},\ \text{\emph{w}}]\\
+\text{\emph{lower}}&\longrightarrow[\text{\emph{l}},\ \text{\emph{o}},\ \text{\emph{w}},\ \text{\emph{e}},\ \text{\emph{r}}]\\
+\text{\emph{newest}}&\longrightarrow[\text{\emph{n}},\ \text{\emph{e}},\ \text{\emph{w}},\ \text{\emph{e}},\ \text{\emph{s}},\ \text{\emph{t}}]\\
+\text{\emph{widest}}&\longrightarrow[\text{\emph{w}},\ \text{\emph{i}},\ \text{\emph{d}},\ \text{\emph{e}},\ \text{\emph{s}},\ \text{\emph{t}}]
+\end{aligned}
+$$
+这样，初始词表就由训练语料中出现的不同字符组成，此时还不包含任何由多个字符合并而成的子词。需要注意的是，在上述例子中，我们已经将训练语料划分成不同的单词，因此，相邻Token的统计与合并都只在单词内部进行，不会跨越单词边界。为了简化计算，这里没有额外引入词尾标记。在一些BPE实现中，也可以使用特殊标记表示单词的结束位置，例如\texttt{</w>}，以保留单词边界的信息。
+
+接下来，我们需要统计训练语料中每一对相邻Token的出现次数。对于上述四个单词，可以找到的不同相邻字符对包括\emph{lo}、\emph{ow}、\emph{we}、\emph{er}、\emph{ne}、\emph{ew}、\emph{es}、\emph{st}、\emph{wi}、\emph{id}和\emph{de}。需要注意的是，由于不同单词的出现次数不同，统计时还需要考虑每个单词在训练语料中的频率。例如，\emph{low}出现了5次，\emph{lower}出现了2次，而它们都包含相邻字符\emph{l}和\emph{o}，因此，字符对\emph{lo}总共出现了$5+2=7$次。同样，\emph{newest}和\emph{widest}都包含相邻字符\emph{e}和\emph{s}，因此，字符对\emph{es}总共出现了$6+3=9$次。按照相同的方法，我们可以计算出所有相邻字符对的出现次数：
+$$
+\begin{array}{ccccccccccc}
+\text{\emph{lo}}&\text{\emph{ow}}&\text{\emph{we}}&\text{\emph{er}}&\text{\emph{ne}}&\text{\emph{ew}}&\text{\emph{es}}&\text{\emph{st}}&\text{\emph{wi}}&\text{\emph{id}}&\text{\emph{de}}\\
+\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow\\
+7\text{次}&7\text{次}&8\text{次}&2\text{次}&6\text{次}&6\text{次}&9\text{次}&9\text{次}&3\text{次}&3\text{次}&3\text{次}
+\end{array}
+$$
+可以看到，\emph{es}和\emph{st}的出现次数最多，均为9次。那么，我们应该选择哪一对进行合并呢？当多个相邻字符对的出现频率相同时，可以按照预先设定的规则进行选择，例如，优先选择统计过程中最先出现的字符对。这里我们优先选择\emph{es}，将\emph{e}和\emph{s}合并成一个新的Token，并将其加入词表。
+
+完成第一轮合并后，\emph{newest}和\emph{widest}中的\emph{e}、\emph{s}都被合并成了\emph{es}，而另外两个单词保持不变。此时，四个单词的分词结果为：
+$$
+\begin{aligned}
+\text{\emph{low}}&\longrightarrow[\text{\emph{l}},\ \text{\emph{o}},\ \text{\emph{w}}]\\
+\text{\emph{lower}}&\longrightarrow[\text{\emph{l}},\ \text{\emph{o}},\ \text{\emph{w}},\ \text{\emph{e}},\ \text{\emph{r}}]\\
+\text{\emph{newest}}&\longrightarrow[\text{\emph{n}},\ \text{\emph{e}},\ \text{\emph{w}},\ \text{\emph{es}},\ \text{\emph{t}}]\\
+\text{\emph{widest}}&\longrightarrow[\text{\emph{w}},\ \text{\emph{i}},\ \text{\emph{d}},\ \text{\emph{es}},\ \text{\emph{t}}]
+\end{aligned}
+$$
+
+接下来，我们重新统计当前Token序列中相邻符号对的出现次数。需要注意的是，\emph{es}现在已经成为一个独立的Token，因此，统计时不再将其拆分成\emph{e}和\emph{s}。按照相同的方法，我们可以得到更新后的相邻Token对及其出现次数：
+$$
+\begin{array}{ccccccccccc}
+(\text{\emph{es}},\text{\emph{t}})&\text{\emph{lo}}&\text{\emph{ow}}&\text{\emph{ne}}&\text{\emph{ew}}&(\text{\emph{w}},\text{\emph{es}})&\text{\emph{wi}}&\text{\emph{id}}&(\text{\emph{d}},\text{\emph{es}})&\text{\emph{we}}&\text{\emph{er}}\\
+\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow\\
+9\text{次}&7\text{次}&7\text{次}&6\text{次}&6\text{次}&6\text{次}&3\text{次}&3\text{次}&3\text{次}&2\text{次}&2\text{次}
+\end{array}
+$$
+可以看到，\emph{es}与\emph{t}构成了一对新的相邻符号，而且在\emph{newest}和\emph{widest}中共出现了9次，成为当前出现频率最高的符号对。因此，在第二轮合并中，我们将\emph{es}和\emph{t}合并成\emph{est}，并将这个新的Token加入词表。完成第二轮合并后，四个单词变成：
+\begin{align*}
+\text{\emph{low}}&\longrightarrow[\text{\emph{l}},\ \text{\emph{o}},\ \text{\emph{w}}]\\
+\text{\emph{lower}}&\longrightarrow[\text{\emph{l}},\ \text{\emph{o}},\ \text{\emph{w}},\ \text{\emph{e}},\ \text{\emph{r}}]\\
+\text{\emph{newest}}&\longrightarrow[\text{\emph{n}},\ \text{\emph{e}},\ \text{\emph{w}},\ \text{\emph{est}}]\\
+\text{\emph{widest}}&\longrightarrow[\text{\emph{w}},\ \text{\emph{i}},\ \text{\emph{d}},\ \text{\emph{est}}]
+\end{align*}
+
+为了更直观地理解上述过程，我们将前两轮合并的完整流程整理为\cref{fig:bpe_1}。可以看到，每完成一轮合并，训练语料中的Token序列就会发生变化，因此，我们需要重新统计当前相邻Token的出现次数，再选择频率最高的符号对进行下一轮合并。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth]{figures/part_03/p3_ch01/bpe_1.pdf}
+    \caption{相邻Token前两轮的统计与合并过程。展示初始字符划分、相邻Token的出现频率，以及高频符号对的合并结果。}
+    \label{fig:bpe_1}
+\end{figure}
+
+按照相同的思路，我们继续统计当前相邻Token的出现次数。由于\emph{es}和\emph{t}已经合并成\emph{est}，因此，原来的相邻符号对再次发生变化。经过重新统计，可以得到：
+$$
+\begin{array}{cccccccccc}
+\text{\emph{lo}}&\text{\emph{ow}}&\text{\emph{ne}}&\text{\emph{ew}}&(\text{\emph{w}},\text{\emph{est}})&\text{\emph{wi}}&\text{\emph{id}}&(\text{\emph{d}},\text{\emph{est}})&\text{\emph{we}}&\text{\emph{er}}\\
+\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow\\
+7\text{次}&7\text{次}&6\text{次}&6\text{次}&6\text{次}&3\text{次}&3\text{次}&3\text{次}&2\text{次}&2\text{次}
+\end{array}
+$$
+可以看到，\emph{lo}和\emph{ow}均出现了7次，是当前频率最高的两个符号对。假设我们选择\emph{lo}进行合并，将\emph{l}和\emph{o}合并成一个新的Token。由于\emph{low}和\emph{lower}都包含这两个相邻字符，因此，第三轮合并后，四个单词的分词结果为：
+$$
+\begin{aligned}
+\text{\emph{low}}&\longrightarrow[\text{\emph{lo}},\ \text{\emph{w}}]\\
+\text{\emph{lower}}&\longrightarrow[\text{\emph{lo}},\ \text{\emph{w}},\ \text{\emph{e}},\ \text{\emph{r}}]\\
+\text{\emph{newest}}&\longrightarrow[\text{\emph{n}},\ \text{\emph{e}},\ \text{\emph{w}},\ \text{\emph{est}}]\\
+\text{\emph{widest}}&\longrightarrow[\text{\emph{w}},\ \text{\emph{i}},\ \text{\emph{d}},\ \text{\emph{est}}]
+\end{aligned}
+$$
+完成第三轮合并后，我们再次统计当前相邻Token的出现次数。此时，\emph{lo}已经成为一个独立的Token，因此，原来的\emph{l}和\emph{o}不再作为两个相邻Token参与统计，而是形成了新的相邻符号对。重新统计后，可以得到：
+$$
+\begin{array}{ccccccccc}
+(\text{\emph{lo}},\text{\emph{w}})&\text{\emph{ne}}&\text{\emph{ew}}&(\text{\emph{w}},\text{\emph{est}})&\text{\emph{wi}}&\text{\emph{id}}&(\text{\emph{d}},\text{\emph{est}})&\text{\emph{we}}&\text{\emph{er}}\\
+\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow&\downarrow\\
+7\text{次}&6\text{次}&6\text{次}&6\text{次}&3\text{次}&3\text{次}&3\text{次}&2\text{次}&2\text{次}
+\end{array}
+$$
+可以看到，\emph{lo}和\emph{w}在\emph{low}和\emph{lower}中共出现了7次，成为当前频率最高的符号对。因此，在第四轮合并中，我们将\emph{lo}和\emph{w}进一步合并成\emph{low}，并将其加入词表。至此，四个单词的分词结果变成：
+$$
+\begin{aligned}
+\text{\emph{low}}&\longrightarrow[\text{\emph{low}}]\\
+\text{\emph{lower}}&\longrightarrow[\text{\emph{low}},\ \text{\emph{e}},\ \text{\emph{r}}]\\
+\text{\emph{newest}}&\longrightarrow[\text{\emph{n}},\ \text{\emph{e}},\ \text{\emph{w}},\ \text{\emph{est}}]\\
+\text{\emph{widest}}&\longrightarrow[\text{\emph{w}},\ \text{\emph{i}},\ \text{\emph{d}},\ \text{\emph{est}}]
+\end{aligned}
+$$
+
+第三轮和第四轮的统计与合并过程如\cref{fig:bpe_2}所示。可以看到，随着相邻Token不断合并，原本独立的字符逐渐组合成更长的Token，而每一轮的统计结果也会随之发生变化。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth]{figures/part_03/p3_ch01/bpe_2.pdf}
+    \caption{相邻Token第三、四轮的统计与合并过程。展示高频符号对的选择，以及合并后Token序列变化。}
+    \label{fig:bpe_2}
+\end{figure}
+
+可以看到，经过四轮合并，我们依次得到了\emph{es}、\emph{est}、\emph{lo}和\emph{low}四个新的Token，并将它们加入词表。与此同时，原本由多个字符组成的\emph{low}已经能够作为一个完整的Token进行表示，而\emph{lower}、\emph{newest}和\emph{widest}也可以利用新学到的子词进行划分。
+
+那么，这个合并过程应该在什么时候停止呢？显然，如果不断进行合并，词表中就会出现越来越长的Token，甚至可能将一些完整的单词合并成一个Token，使词表规模不断扩大。因此，在实际训练中，我们通常会预先设定一个目标词表规模或合并次数，当达到预设条件后，就停止合并。例如，假设初始词表包含100个不同的字符，而我们希望最终词表包含1000个Token，那么就可以进行900轮合并，每轮将一个新的Token加入词表。当然，如果已经不存在可以继续合并的相邻符号对，合并过程也会提前结束。这样一来，我们就可以通过控制合并次数，在词表规模与Token序列长度之间取得一定的平衡。如果合并次数较少，词表规模相对较小，但单词可能需要拆分成较多的Token；如果合并次数较多，词表规模会相应扩大，但更多常见的字符组合可以作为一个整体进行表示，从而减少Token序列的长度。
+
+那么，经过上述训练后，我们应该如何利用得到的词表，对新的单词进行分词呢？需要注意的是，在训练过程中，我们不仅得到了新的Token，还记录了每一轮合并所采用的规则及其先后顺序。因此，当遇到新的单词时，我们不需要重新统计相邻Token的出现频率，而是可以直接利用已经学习到的合并规则进行分词。例如，假设我们经过前面的四轮合并后，遇到了一个训练语料中没有出现过的单词\emph{lowest}。首先，我们仍然将其拆分成单个字符。接下来，按照训练时学习到的合并规则，依次将\emph{e}和\emph{s}合并成\emph{es}，再将\emph{es}和\emph{t}合并成\emph{est}，随后将\emph{l}和\emph{o}合并成\emph{lo}，最后将\emph{lo}和\emph{w}合并成\emph{low}。整个分词过程如下：
+\begin{align*}
+\text{\emph{lowest}}&\longrightarrow[\text{\emph{l}},\ \text{\emph{o}},\ \text{\emph{w}},\ \text{\emph{e}},\ \text{\emph{s}},\ \text{\emph{t}}]\\
+&\longrightarrow[\text{\emph{l}},\ \text{\emph{o}},\ \text{\emph{w}},\ \text{\emph{es}},\ \text{\emph{t}}]\\
+&\longrightarrow[\text{\emph{l}},\ \text{\emph{o}},\ \text{\emph{w}},\ \text{\emph{est}}]\\
+&\longrightarrow[\text{\emph{lo}},\ \text{\emph{w}},\ \text{\emph{est}}]\\
+&\longrightarrow[\text{\emph{low}},\ \text{\emph{est}}]
+\end{align*}
+可以看到，虽然\emph{lowest}没有出现在训练语料中，但我们仍然能够利用已经学习到的合并规则，将其拆分成\emph{low}和\emph{est}两个Token，而不需要将它作为一个新的完整单词加入词表。这也说明，训练与实际分词是两个不同的过程：训练时，我们通过统计相邻Token的出现频率，不断学习新的合并规则；而在实际分词时，只需要按照已经学习到的规则及其顺序，对输入文本进行合并，最终得到对应的Token序列。
+
+这种通过不断统计并合并高频相邻符号对，逐步构建子词词表的方法，称为\textbf{字节对编码（Byte Pair Encoding，BPE）}\footnote{1994年，Philip Gage在论文\href{https://www.derczynski.com/papers/archive/BPE_Gage.pdf}{\textit{A New Algorithm for Data Compression}}中提出BPE，最初用于数据压缩。2016年，Rico Sennrich等人在论文\href{https://aclanthology.org/P16-1162/}{\textit{{Neural Machine Translation of Rare Words with Subword Units}}}中将BPE应用于子词分词，以解决神经机器翻译中的罕见词和未登录词问题。}。虽然BPE名称中的Byte表示字节，但为了便于理解，我们在上述例子中采用单个字符作为初始Token。实际上，BPE既可以从字符出发，也可以从字节出发，其核心思想都是相同的：通过不断合并高频相邻符号对，逐步构建更长的Token。
+
+综合来看，BPE的优势在于能够根据训练语料中相邻符号对的出现频率，自动学习常见的字符组合，而不需要人工制定复杂的分词规则。一方面，频繁出现的字符组合可以逐步合并成较长的Token，从而减少分词后的序列长度；另一方面，较少出现的单词可以拆分成词表中已有的子词，从而缓解未登录词问题。此外，通过控制合并次数，我们还可以在词表规模与Token序列长度之间取得一定的平衡。不过，BPE也存在一定的局限。由于它主要根据相邻Token的出现频率决定合并顺序，而不直接考虑这些字符组合的语义，因此，最终得到的子词不一定符合语言学中的构词规则。例如，某些频繁出现的字符组合可能没有独立的含义，而一些具有明确含义的词根或词缀，也不一定能够被完整保留。此外，BPE主要关注相邻符号对的出现次数，并没有直接考虑这些符号各自的出现频率。
+
+\begin{orangeBox}{字符级BPE}
+与传统BPE直接以字符或其他文本单位作为初始符号不同，字节级BPE以字节作为基础单位，在此基础上学习不同字节片段的合并规则。
+
+为什么要使用字节作为基础单位呢？这是因为不同语言包含的字符数量差异很大。例如，英文主要由26个字母组成，而中文包含数万个汉字，其中还有许多不常见的生僻字。如果直接以字符作为BPE的初始单位，就需要事先确定包含哪些字符。例如，“你好”可以拆分为“你”和“好”两个字符，但如果遇到“饕”这样的生僻字，而它又没有被收录在基础字符集中，分词器就可能无法对其进行编码。相比之下，字节级BPE首先将文本转换为UTF-8编码的字节序列，再以256种可能的字节值作为基础单位。无论是英文中的字母，还是中文中的常见汉字、生僻字，都可以表示为相应的字节序列，再根据学习到的合并规则形成Token。这样，便能够避免因基础字符集不完整而出现无法编码的字符。
+
+为了理解其基本过程，我们以“星星之火，可以燎原。”为例。首先，将原始文本转换为UTF-8编码的字节序列。UTF-8是一种可变长度的字符编码方式，不同字符可能占用不同数量的字节。对于这句话，每个汉字和中文标点符号都占用3个字节，其对应关系如下：
+\begin{align*}
+\text{星}&\longrightarrow(\mathtt{E6},\mathtt{98},\mathtt{9F})\\
+\text{之}&\longrightarrow(\mathtt{E4},\mathtt{B9},\mathtt{8B})\\
+\text{火}&\longrightarrow(\mathtt{E7},\mathtt{81},\mathtt{AB})\\
+\text{，}&\longrightarrow(\mathtt{EF},\mathtt{BC},\mathtt{8C})\\
+\text{可}&\longrightarrow(\mathtt{E5},\mathtt{8F},\mathtt{AF})\\
+\text{以}&\longrightarrow(\mathtt{E4},\mathtt{BB},\mathtt{A5})\\
+\text{燎}&\longrightarrow(\mathtt{E7},\mathtt{87},\mathtt{8E})\\
+\text{原}&\longrightarrow(\mathtt{E5},\mathtt{8E},\mathtt{9F})\\
+\text{。}&\longrightarrow(\mathtt{E3},\mathtt{80},\mathtt{82})
+\end{align*}
+可以看到，原始文本虽然只有10个字符，但转换为UTF-8编码后，实际上包含30个字节。其中，句子开头的“星星”对应以下六个字节：
+$$
+(\mathtt{E6},\mathtt{98},\mathtt{9F},\mathtt{E6},\mathtt{98},\mathtt{9F})
+$$
+如果直接将每个字节作为一个Token，那么原本只有10个字符的句子就需要30个Token，不仅会占用更多的上下文空间，还会增加模型处理序列时的计算开销。因此，我们希望将经常共同出现的字节组合起来，形成更长的Token，以减少序列长度。
+
+与前面介绍的BPE类似，字节级BPE在训练分词器时，会统计大量文本中相邻字节或字节片段的出现频率，并在每一轮训练中选择出现次数最多的一对相邻片段进行合并，再重新统计各个组合的出现频率。经过多轮合并，便可以得到一组具有优先级的合并规则。需要注意的是，这些规则并不是简单地将每三个字节合并为一个汉字，而是根据训练语料中的统计结果学习得到的。因此，合并后的Token既可能对应一个完整汉字，也可能包含多个汉字，甚至只对应某个字符的一部分字节。此外，GPT预训练使用的是已经训练好的分词器，因此在实际处理文本时，只需要按照已有的合并规则及其优先级完成分词，而不需要重新统计字节片段的出现频率。
+
+假设分词器已经学习到了将$\mathtt{E6}$与$\mathtt{98}$合并的规则，随后又学习到了将$\mathtt{E698}$与$\mathtt{9F}$合并的规则，那么“星”对应的三个字节就可以逐步合并：
+$$
+(\mathtt{E6},\mathtt{98},\mathtt{9F}) \longrightarrow (\mathtt{E698},\mathtt{9F}) \longrightarrow (\mathtt{E6989F})
+$$
+这样，原本需要三个字节表示的“星”，就可以由一个合并后的字节片段表示。由于“星星”包含两个相同的汉字，上述合并规则可以分别应用于两个位置，得到：
+$$
+(\mathtt{E6989F},\mathtt{E6989F})
+$$
+如果分词器还学习到了将这两个相邻片段继续合并的规则，那么便可以进一步得到：
+$$
+(\mathtt{E6989F},\mathtt{E6989F}) \longrightarrow (\mathtt{E6989FE6989F})
+$$
+此时，“星星”就可以作为一个完整的Token。类似地，对于“可以”，如果分词器学习到了相应的合并规则，那么它也可能被合并为一个Token，而不必始终将“可”和“以”分别处理。
+
+需要注意的是，这些规则只是为了说明字节级BPE的基本原理，并不是GPT-3分词器的真实合并规则。实际的GPT-3分词器还会先按照预先定义的规则对文本进行初步切分，再在各个片段内部执行BPE合并，因此并不是所有相邻字节都可以无限制地合并。假设按照上述示例规则继续处理整句话，最终得到以下Token序列：
+$$
+U=(\text{星星},\text{之},\text{火},\text{，},\text{可以},\text{燎},\text{原},\text{。})
+$$
+可以看到，原本包含30个字节的文本，经过字节级BPE分词后，被划分为8个Token。其中，“星星”和“可以”分别由两个汉字组成，而其他Token则对应单个汉字或标点符号。当然，真实的分词结果由具体分词器的合并规则决定，一个Token既可能对应完整汉字，也可能包含多个连续汉字，甚至只对应某个字符的一部分UTF-8字节。
+\end{orangeBox}
+
+那么，除了直接选择出现次数最多的相邻符号对，我们能否采用其他方式来决定哪些字符组合更适合合并呢？
+
+\section{WordPiece}
+
+BPE通过不断合并出现频率最高的相邻Token，能够从单个字符出发，逐步构建子词词表。不过，这种合并方式也存在一定的局限：两个Token经常一起出现，并不一定意味着它们之间的联系更加紧密。例如，在前面的训练语料中，相邻字符对\emph{es}出现了9次，而\emph{lo}只出现了7次，因此，BPE会优先考虑合并\emph{es}。但是，如果进一步统计这些字符各自的出现次数，就会发现，\emph{e}总共出现了17次，\emph{s}出现了9次，而\emph{l}和\emph{o}都只出现了7次。这意味着，\emph{l}和\emph{o}在训练语料中始终相邻，而\emph{e}除了与\emph{s}相邻，还出现在其他位置。由此可见，仅仅根据相邻Token的出现次数，并不能充分反映它们之间的联系。那么，我们能否在考虑相邻Token共同出现次数的同时，也考虑它们各自的出现频率，从而判断哪些Token更适合合并呢？
+
+为了解决这个问题，我们可以尝试改变选择合并对象的方式：不再直接选择出现次数最多的相邻Token对，而是为每一对相邻Token计算一个评分，并优先合并评分最高的符号对。例如，我们可以采用以下评分公式：
+$$
+\operatorname{Score}(x,y)=\frac{f(x,y)}{f(x)f(y)}
+$$
+其中，$f(x,y)$表示Token $x$和Token $y$相邻出现的次数，$f(x)$和$f(y)$则分别表示这两个Token各自在当前训练语料中的出现次数。我们以之前的\emph{es}和\emph{lo}为例。首先考虑\emph{e}和\emph{s}。在训练语料中，\emph{e}总共出现了17次，\emph{s}出现了9次，而它们相邻出现了9次。因此，可以得出：
+$$
+\operatorname{Score}(e,s)=\frac{9}{17\times9}=\frac{1}{17}
+$$
+接下来，我们考虑\emph{l}和\emph{o}。由于这两个字符只出现在\emph{low}和\emph{lower}中，而这两个单词分别出现了5次和2次，因此，\emph{l}和\emph{o}各自出现了7次，它们相邻出现的次数也为7次。代入公式，可以得到：
+$$
+\operatorname{Score}(l,o)=\frac{7}{7\times7}=\frac{1}{7}
+$$
+可以看到，虽然\emph{es}出现了9次，比\emph{lo}的7次更多，但前者的评分只有$\frac{1}{17}$，而后者的评分却达到了$\frac{1}{7}$。这是因为\emph{e}除了与\emph{s}相邻，还出现在其他位置，而\emph{l}和\emph{o}在当前训练语料中始终相邻。因此，按照上述评分方式，\emph{lo}反而具有更高的评分。这说明，两个Token共同出现的次数越多，并不意味着它们的评分就一定越高。通过同时考虑相邻Token对及其各自的出现次数，我们就可以衡量它们之间的相对联系，而不是简单地选择出现频率最高的字符组合。
+
+那么，我们应该如何利用这种评分方式来构建子词词表呢？与BPE类似，我们仍然可以从最基本的字符开始，逐步合并相邻Token。不过，为了区分单词开头与单词内部的字符，我们还可以引入一个特殊的前缀\texttt{\#\#}，表示某个Token位于单词内部。例如，对于英文单词\emph{playing}，我们可以将其划分为\texttt{play}和\texttt{\#\#ing}两个Token。其中，\texttt{play}可以位于单词开头，而\texttt{\#\#ing}则表示它需要接在前面的字符或子词之后。需要注意的是，\texttt{\#\#}并不是原始文本中的字符，而是分词器用于区分Token位置的标记。因此，\texttt{ing}和\texttt{\#\#ing}可以作为词表中的两个不同Token。
+
+我们仍然使用BPE中的训练语料作为例子。假设训练语料包含\emph{low}、\emph{lower}、\emph{newest}和\emph{widest}四个单词，它们分别出现了5次、2次、6次和3次。首先，我们将每个单词拆分成单个字符，并为单词中除首字符以外的其他字符添加\texttt{\#\#}前缀。这样，四个单词的初始分词结果为：
+\begin{align*}
+\text{\emph{low}}&\longrightarrow[\text{\texttt{l}},\ \text{\texttt{\#\#o}},\ \text{\texttt{\#\#w}}]\\
+\text{\emph{lower}}&\longrightarrow[\text{\texttt{l}},\ \text{\texttt{\#\#o}},\ \text{\texttt{\#\#w}},\ \text{\texttt{\#\#e}},\ \text{\texttt{\#\#r}}]\\
+\text{\emph{newest}}&\longrightarrow[\text{\texttt{n}},\ \text{\texttt{\#\#e}},\ \text{\texttt{\#\#w}},\ \text{\texttt{\#\#e}},\ \text{\texttt{\#\#s}},\ \text{\texttt{\#\#t}}]\\
+\text{\emph{widest}}&\longrightarrow[\text{\texttt{w}},\ \text{\texttt{\#\#i}},\ \text{\texttt{\#\#d}},\ \text{\texttt{\#\#e}},\ \text{\texttt{\#\#s}},\ \text{\texttt{\#\#t}}]
+\end{align*}
+这样，初始词表就由上述不同的Token组成。需要注意的是，由于引入了\texttt{\#\#}前缀，我们现在需要区分单词开头与单词内部的Token。例如，\texttt{w}和\texttt{\#\#w}虽然对应相同的字母，但在词表中属于两个不同的Token，因此，统计时也需要分别计算它们的出现次数。
+
+接下来，我们需要统计训练语料中每个Token及其相邻Token对的出现次数，再根据评分公式选择合并对象。首先，我们计算所有相邻Token对的评分，其中评分最高的三组为：
+$$
+\begin{aligned}
+\operatorname{Score}(\text{\texttt{w}},\text{\texttt{\#\#i}})&=\frac{3}{3\times3}=\frac{1}{3}\\
+\operatorname{Score}(\text{\texttt{\#\#i}},\text{\texttt{\#\#d}})&=\frac{3}{3\times3}=\frac{1}{3}\\
+\operatorname{Score}(\text{\texttt{l}},\text{\texttt{\#\#o}})&=\frac{7}{7\times7}=\frac{1}{7}
+\end{aligned}
+$$
+可以看到，\texttt{w}与\texttt{\#\#i}、\texttt{\#\#i}与\texttt{\#\#d}的评分均为$\frac{1}{3}$，是当前最高的评分。与BPE类似，当多个符号对的评分相同时，可以按照预先设定的规则选择其中一对。这里我们优先选择\texttt{w}和\texttt{\#\#i}，将它们合并成一个新的Token，即\texttt{wi}，并将其加入词表。需要注意的是，合并时需要去掉第二个Token的\texttt{\#\#}前缀，同时保留第一个Token是否位于单词开头的信息。因此，由于\texttt{w}位于单词开头，合并后的\texttt{wi}不带\texttt{\#\#}前缀。完成第一轮合并后，四个单词的分词结果为：
+$$
+\begin{aligned}
+\text{\emph{low}}&\longrightarrow[\text{\texttt{l}},\ \text{\texttt{\#\#o}},\ \text{\texttt{\#\#w}}]\\
+\text{\emph{lower}}&\longrightarrow[\text{\texttt{l}},\ \text{\texttt{\#\#o}},\ \text{\texttt{\#\#w}},\ \text{\texttt{\#\#e}},\ \text{\texttt{\#\#r}}]\\
+\text{\emph{newest}}&\longrightarrow[\text{\texttt{n}},\ \text{\texttt{\#\#e}},\ \text{\texttt{\#\#w}},\ \text{\texttt{\#\#e}},\ \text{\texttt{\#\#s}},\ \text{\texttt{\#\#t}}]\\
+\text{\emph{widest}}&\longrightarrow[\text{\texttt{wi}},\ \text{\texttt{\#\#d}},\ \text{\texttt{\#\#e}},\ \text{\texttt{\#\#s}},\ \text{\texttt{\#\#t}}]
+\end{aligned}
+$$
+
+完成第一轮合并后，我们重新统计当前Token及相邻Token对的出现次数，并计算新的评分。此时，\texttt{wi}和\texttt{\#\#d}的评分最高：
+$$
+\operatorname{Score}(\text{\texttt{wi}},\text{\texttt{\#\#d}})=\frac{3}{3\times3}=\frac{1}{3}
+$$
+因此，在第二轮合并中，我们将它们合并成\texttt{wid}，并将其加入词表。由于这两个Token只在\emph{widest}中相邻出现，因此，其他三个单词保持不变，只有\emph{widest}的分词结果发生变化：
+$$
+\text{\emph{widest}}\longrightarrow[\text{\texttt{wid}},\ \text{\texttt{\#\#e}},\ \text{\texttt{\#\#s}},\ \text{\texttt{\#\#t}}]
+$$
+
+接下来，我们继续计算所有相邻Token对的评分。此时，\texttt{l}和\texttt{\#\#o}的评分最高：
+$$
+\operatorname{Score}(\text{\texttt{l}},\text{\texttt{\#\#o}})=\frac{7}{7\times7}=\frac{1}{7}
+$$
+因此，在第三轮合并中，我们将它们合并成\texttt{lo}，并将其加入词表。由于\emph{low}和\emph{lower}都包含这两个相邻Token，因此，它们的分词结果变成：
+$$
+\begin{aligned}
+\text{\emph{low}}&\longrightarrow[\text{\texttt{lo}},\ \text{\texttt{\#\#w}}]\\
+\text{\emph{lower}}&\longrightarrow[\text{\texttt{lo}},\ \text{\texttt{\#\#w}},\ \text{\texttt{\#\#e}},\ \text{\texttt{\#\#r}}]
+\end{aligned}
+$$
+
+完成第三轮合并后，我们再次计算评分。此时，\texttt{\#\#s}和\texttt{\#\#t}的评分最高：
+$$
+\operatorname{Score}(\text{\texttt{\#\#s}},\text{\texttt{\#\#t}})=\frac{9}{9\times9}=\frac{1}{9}
+$$
+因此，在第四轮合并中，我们将它们合并成\texttt{\#\#st}，并将其加入词表。由于这两个Token都位于单词内部，因此，合并后的Token仍然保留\texttt{\#\#}前缀。完成第四轮合并后，\emph{newest}和\emph{widest}的分词结果变成：
+$$
+\begin{aligned}
+\text{\emph{newest}}&\longrightarrow[\text{\texttt{n}},\ \text{\texttt{\#\#e}},\ \text{\texttt{\#\#w}},\ \text{\texttt{\#\#e}},\ \text{\texttt{\#\#st}}]\\
+\text{\emph{widest}}&\longrightarrow[\text{\texttt{wid}},\ \text{\texttt{\#\#e}},\ \text{\texttt{\#\#st}}]
+\end{aligned}
+$$
+
+为了更直观地理解上述四轮合并过程，我们将初始划分以及前四轮相邻Token的评分与合并结果整理为\cref{fig:wordpiece}。可以看到，每完成一轮合并，我们都需要重新统计当前Token及相邻Token对的出现次数，计算新的评分，再选择评分最高的符号对进行合并。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth]{figures/part_03/p3_ch01/wordpiece.pdf}
+    \caption{相邻Token前四轮的评分与合并过程。展示初始字符划分、相邻Token对的评分，以及每轮合并后的Token序列变化。}
+    \label{fig:wordpiece}
+\end{figure}
+
+接下来，我们继续统计并计算评分。此时，\texttt{lo}和\texttt{\#\#w}的评分最高：
+$$
+\operatorname{Score}(\text{\texttt{lo}},\text{\texttt{\#\#w}})=\frac{7}{7\times13}=\frac{1}{13}
+$$
+因此，在第五轮合并中，我们将它们进一步合并成\texttt{low}，并将其加入词表。至此，四个单词的分词结果变成：
+$$
+\begin{aligned}
+\text{\emph{low}}&\longrightarrow[\text{\texttt{low}}]\\
+\text{\emph{lower}}&\longrightarrow[\text{\texttt{low}},\ \text{\texttt{\#\#e}},\ \text{\texttt{\#\#r}}]\\
+\text{\emph{newest}}&\longrightarrow[\text{\texttt{n}},\ \text{\texttt{\#\#e}},\ \text{\texttt{\#\#w}},\ \text{\texttt{\#\#e}},\ \text{\texttt{\#\#st}}]\\
+\text{\emph{widest}}&\longrightarrow[\text{\texttt{wid}},\ \text{\texttt{\#\#e}},\ \text{\texttt{\#\#st}}]
+\end{aligned}
+$$
+可以看到，经过五轮合并，我们依次得到了\texttt{wi}、\texttt{wid}、\texttt{lo}、\texttt{\#\#st}和\texttt{low}五个新的Token，并将它们加入词表。与BPE类似，每完成一轮合并，训练语料中的Token序列就会发生变化，因此，我们需要重新统计当前Token及其相邻符号对的出现次数，再根据评分决定下一轮的合并对象。不过，由于两种方法选择合并对象的依据不同，即使使用完全相同的训练语料，也可能得到不同的合并顺序与子词词表。
+
+那么，这个合并过程应该在什么时候停止呢？与BPE类似，我们通常可以预先设定一个目标词表规模，当词表达到预设规模后，就停止合并。通过控制词表规模，我们就可以在词表大小与Token序列长度之间取得一定的平衡，而不必无限制地合并相邻Token。
+
+经过上述过程，我们已经得到了一个子词词表。那么，应该如何利用这个词表，对新的单词进行分词呢？在BPE中，我们不仅需要保存最终的词表，还需要记录训练时学习到的合并规则及其先后顺序，从而在实际分词时逐步进行合并。而对于这里介绍的方法，我们只需要利用最终构建好的词表，不必依赖训练时的合并顺序。因此，我们可以采用一种更加直接的方式：从单词开头开始，优先选择词表中能够匹配的最长Token，再对剩余部分重复这一操作。这种方式称为\textbf{最长匹配优先（Longest-Match-First）}。具体而言，分词器从单词开头开始，在词表中寻找能够匹配当前文本的最长Token；找到后，再从剩余文本的开头继续寻找最长的匹配Token，直到整个单词被处理完成。其中，匹配单词开头时，需要选择不带\texttt{\#\#}前缀的Token；而匹配单词内部的字符时，则需要选择带有\texttt{\#\#}前缀的Token。
+
+例如，假设我们已经完成前面的五轮合并，现在遇到了一个训练语料中没有出现过的单词\emph{lowest}。首先，从单词开头寻找最长的匹配Token。由于词表中已经包含\texttt{low}，因此，可以直接将开头的\emph{low}划分成一个Token。接下来，剩余的字符为\emph{est}，由于它们位于单词内部，因此，需要寻找带有\texttt{\#\#}前缀的Token。此时，词表中没有\texttt{\#\#est}和\texttt{\#\#es}，但包含\texttt{\#\#e}，因此，分词器会先选择\texttt{\#\#e}。最后，剩余的字符为\emph{st}，而词表中已经包含\texttt{\#\#st}，因此，可以直接将其作为最后一个Token。最终，\emph{lowest}的分词结果为：
+$$
+\text{\emph{lowest}}\longrightarrow[\text{\texttt{low}},\ \text{\texttt{\#\#e}},\ \text{\texttt{\#\#st}}]
+$$
+上述最长匹配优先的分词过程如\cref{fig:wordpiece_tokenization}所示。可以看到，分词器从左到右依次选择能够匹配的最长Token，并通过\texttt{\#\#}前缀区分单词开头与内部的子词。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth]{figures/part_03/p3_ch01/wordpiece_tokenization.pdf}
+    \caption{最长匹配优先过程。以lowest为例，从左到右依次匹配词表中的最长Token，最终得到三个子词。}
+    \label{fig:wordpiece_tokenization}
+\end{figure}
+
+可以看到，虽然\emph{lowest}没有出现在训练语料中，但我们仍然能够利用已有的子词，将其划分成三个Token，而不需要为整个单词建立新的词表条目。这也说明，词表构建与实际分词是两个不同的过程：构建词表时，我们通过统计Token及相邻Token对的出现次数，不断计算评分并学习新的子词；而在实际分词时，只需要利用已经构建好的词表，按照最长匹配优先的方式确定Token序列。不过，这种方法也不能保证处理所有未知单词。如果某个单词包含词表中没有收录的字符，或者无法被完整划分成已有的Token，就可能需要使用特殊标记\texttt{[UNK]}（Unknown Token）替代整个单词。这种通过评分选择相邻Token对、逐步构建子词词表，并在实际分词时采用最长匹配优先策略的方法，称为\textbf{WordPiece}\footnote{2012年，Mike Schuster等人在论文\href{https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/37842.pdf}{\textit{Japanese and Korean Voice Search}}中提出WordPiece，随后该方法被应用于\href{https://arxiv.org/abs/1609.08144}{\textit{Google's Neural Machine Translation System}}及BERT等语言模型。需要注意的是，WordPiece原始训练算法的评分规则、平局处理等实现细节并未完整公开，因此，本节采用一种常见的教学性评分方法说明其基本思想，并不代表所有WordPiece实现都采用完全相同的训练规则。}。
+
+综合来看，WordPiece与BPE都通过逐步合并相邻Token来构建子词词表，能够在一定程度上控制词表规模、缩短Token序列，并缓解未登录词问题。不过，二者在词表构建和实际分词阶段存在一些区别。在词表构建阶段，BPE直接选择出现频率最高的相邻Token对，而这里介绍的WordPiece方法则同时考虑相邻Token对及其各自的出现频率，通过评分选择联系相对紧密的符号组合。在实际分词阶段，BPE按照学习到的合并规则进行处理，而WordPiece通常采用最长匹配优先的方法，直接根据词表确定分词结果。当然，WordPiece与BPE一样，也存在一定的局限。由于子词的选择主要依赖训练语料中的统计信息，而不直接考虑词语的语义，因此，最终得到的Token不一定符合语言学中的构词规则。此外，WordPiece仍然可能遇到无法完整分词的未知单词，而BPE能否处理所有输入字符，也取决于初始词表是否覆盖相应字符或字节。不过，这两种方法都能够在有限的词表规模下表示大量不同的单词，因此成为自然语言处理中常见的子词分词方法。
+
+\begin{quote}
+至此，我们已经知道如何将原始文本划分成一系列Token，并通过词表将它们映射为对应的Token ID。然而，这些整数编号本身并不包含语义信息。那么，我们应该如何进一步将它们转换成能够表达语义信息的数值向量，使神经网络能够理解和处理文本呢？
+\end{quote}

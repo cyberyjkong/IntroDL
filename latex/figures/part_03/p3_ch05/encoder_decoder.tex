@@ -1,0 +1,89 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.2mm, width=1.8mm]}, line width=.7pt},
+    box/.style={rounded corners=4pt, line width=.8pt, minimum width=2cm, minimum height=2cm}
+  ]
+
+  % ##################################################
+  % ########## 左侧：输入序列 (x_T -> ... -> x_2 -> x_1) ##########
+  % ##################################################
+  % x_1 (最上，队首最先进入 Encoder)
+  \draw[line width=.8pt, draw=inLine, fill=inFill] (2.5, 5.5) circle (0.45);
+  \node[font=\footnotesize, text=inLine] at (2.5, 5.5) {$x_1$};
+  % x_2
+  \draw[line width=.8pt, draw=inLine, fill=inFill] (2.5, 4.3) circle (0.45);
+  \node[font=\footnotesize, text=inLine] at (2.5, 4.3) {$x_2$};
+  % 省略号
+  \node[font=\footnotesize] at (2.5, 3.5) {$\vdots$};
+  % x_T (最下，队尾最后进入)
+  \draw[line width=.8pt, draw=inLine, fill=inFill] (2.5, 2.5) circle (0.45);
+  \node[font=\footnotesize, text=inLine] at (2.5, 2.5) {$x_T$};
+
+  % 输入列内部箭头（从下到上：队列依次推入 Encoder）
+  \draw[arr, draw=inLine] (2.5, 2.95) -- (2.5, 3.25);
+  \draw[arr, draw=inLine] (2.5, 3.55) -- (2.5, 3.85);
+  \draw[arr, draw=inLine] (2.5, 4.75) -- (2.5, 5.05);
+
+  % ##################################################
+  % ########## 中间：Encoder -> Decoder ##########
+  % ##################################################
+  % Encoder 框（蓝色）
+  \draw[box, draw=hidLine, fill=hidFill] (4.5, 4.5) rectangle (6.5, 6.5);
+  \node[font=\small, text=hidLine] at (5.5, 5.5) {RNN};
+  \node[font=\footnotesize, text=neuLine] at (5.5, 4.0) {Encoder};
+
+  % x_1 率先进入 Encoder
+  \draw[arr, draw=inLine] (2.95, 5.5) -- (4.5, 5.5);
+
+  % Encoder 指向 Decoder（带 state 标签）
+  \draw[arr, draw=hidLine, line width=.9pt] (6.5, 5.5) -- (8.5, 5.5);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (7.5, 5.8) {state};
+
+  % Decoder 框（红色）
+  \draw[box, draw=outLine, fill=outFill] (8.5, 4.5) rectangle (10.5, 6.5);
+  \node[font=\small, text=outLine] at (9.5, 5.5) {RNN};
+  \node[font=\footnotesize, text=neuLine] at (9.5, 4.0) {Decoder};
+
+  % ##################################################
+  % ########## 右侧：输出序列 (y_1 -> y_2 -> ... -> y_S) ##########
+  % ##################################################
+  % Decoder 率先输出 y_1
+  \draw[arr, draw=orLine] (10.5, 5.5) -- (12.05, 5.5);
+
+  % y_1 (最上，第一个生成的词)
+  \draw[line width=.8pt, draw=orLine, fill=orFill] (12.5, 5.5) circle (0.45);
+  \node[font=\footnotesize, text=orLine] at (12.5, 5.5) {$y_1$};
+  % y_2
+  \draw[line width=.8pt, draw=orLine, fill=orFill] (12.5, 4.3) circle (0.45);
+  \node[font=\footnotesize, text=orLine] at (12.5, 4.3) {$y_2$};
+  % 省略号
+  \node[font=\footnotesize] at (12.5, 3.5) {$\vdots$};
+  % y_S (最下，最后生成的词)
+  \draw[line width=.8pt, draw=orLine, fill=orFill] (12.5, 2.5) circle (0.45);
+  \node[font=\footnotesize, text=orLine] at (12.5, 2.5) {$y_S$};
+
+  % 输出列内部箭头（自上而下：y_1 依次自回归生成至 y_S）
+  \draw[arr, draw=orLine] (12.5, 5.05) -- (12.5, 4.75);
+  \draw[arr, draw=orLine] (12.5, 3.85) -- (12.5, 3.55);
+  \draw[arr, draw=orLine] (12.5, 3.25) -- (12.5, 2.95);
+
+\end{tikzpicture}
+\end{document}

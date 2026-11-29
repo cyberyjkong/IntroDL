@@ -1,0 +1,124 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{ctex}
+% ★ 强制宋体伪粗：重定义 zhsong 族（\songti 即该族），AutoFakeBold 合成粗体
+%   TeX Live 全平台自带 FandolSong；Windows 想用 SimSun 就换成：
+%   \setCJKfamilyfont{zhsong}{SimSun}[AutoFakeBold=2.5]
+\setCJKfamilyfont{zhsong}{FandolSong-Regular.otf}[AutoFakeBold=2.5]
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== 配色（全书统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{neuFill}{RGB}{230,230,230}
+\definecolor{neuLine}{RGB}{90,90,90}
+% ★ 热力 ramp 终点：深靛蓝（与隐藏状态同族冷色）
+\colorlet{heatMax}{hidLine}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.2mm, width=1.8mm]}, line width=.75pt}
+  ]
+
+  % ================================================================
+  % 1. 7x7 正方形热力图单元格（1.0 x 1.0）
+  % ================================================================
+  \foreach \r/\c/\val/\tc/\txt in {
+    % ---------- Row 1: I ----------
+    1/1/0.88/white/\textbf{.88}, 1/2/0.03/neuLine/.03, 1/3/0.02/neuLine/.02, 1/4/0.02/neuLine/.02, 1/5/0.01/neuLine/.01, 1/6/0.02/neuLine/.02, 1/7/0.02/neuLine/.02,
+    % ---------- Row 2: like ----------
+    2/1/0.04/neuLine/.04, 2/2/0.85/white/\textbf{.85}, 2/3/0.04/neuLine/.04, 2/4/0.02/neuLine/.02, 2/5/0.02/neuLine/.02, 2/6/0.01/neuLine/.01, 2/7/0.02/neuLine/.02,
+    % ---------- Row 3: to ----------
+    3/1/0.02/neuLine/.02, 3/2/0.38/neuLine!80!black/.38, 3/3/0.51/white/\textbf{.51}, 3/4/0.02/neuLine/.02, 3/5/0.02/neuLine/.02, 3/6/0.02/neuLine/.02, 3/7/0.03/neuLine/.03,
+    % ---------- Row 4: eat ----------
+    4/1/0.01/neuLine/.01, 4/2/0.03/neuLine/.03, 4/3/0.89/white/\textbf{.89}, 4/4/0.02/neuLine/.02, 4/5/0.01/neuLine/.01, 4/6/0.02/neuLine/.02, 4/7/0.02/neuLine/.02,
+    % ---------- Row 5: big ----------
+    5/1/0.01/neuLine/.01, 5/2/0.01/neuLine/.01, 5/3/0.02/neuLine/.02, 5/4/0.84/white/\textbf{.84}, 5/5/0.06/neuLine/.06, 5/6/0.04/neuLine/.04, 5/7/0.02/neuLine/.02,
+    % ---------- Row 6: red ----------
+    6/1/0.01/neuLine/.01, 6/2/0.01/neuLine/.01, 6/3/0.01/neuLine/.01, 6/4/0.05/neuLine/.05, 6/5/0.86/white/\textbf{.86}, 6/6/0.04/neuLine/.04, 6/7/0.02/neuLine/.02,
+    % ---------- Row 7: apples ----------
+    7/1/0.01/neuLine/.01, 7/2/0.01/neuLine/.01, 7/3/0.01/neuLine/.01, 7/4/0.02/neuLine/.02, 7/5/0.02/neuLine/.02, 7/6/0.03/neuLine/.03, 7/7/0.90/white/\textbf{.90}
+  }{
+    % ★ gamma 0.85，ramp 终点 heatMax（深靛蓝）
+    \pgfmathsetmacro{\tint}{100*pow(\val,0.85)}
+    \fill[heatMax!\tint!white] ({\c-1}, {-\r+1}) rectangle ++(1, -1);
+    \node[font=\footnotesize, text=\tc] at ({\c-0.5}, {-\r+0.5}) {\txt};
+  }
+
+  % ★ 格间细黑线（一次画完）+ 外框
+  \draw[line width=.35pt, draw=black] (0, 0) grid (7, -7);
+  \draw[line width=.85pt, draw=neuLine!80] (0, 0) rectangle (7, -7);
+
+
+  % ================================================================
+  % 2. 顶部横轴（英文标题；中文词宋体加粗）
+  % ================================================================
+  \draw[arr, draw=inLine] (0.0, 1.35) -- (7.0, 1.35);
+  \node[font=\footnotesize\bfseries, text=inLine] at (3.5, 1.68) {Source sequence (input words $x_i$)};
+
+  \foreach \c/\tok/\mathid in {
+    1/我/x_1,
+    2/喜欢/x_2,
+    3/吃/x_3,
+    4/又大/x_4,
+    5/又红/x_5,
+    6/的/x_6,
+    7/苹果/x_7
+  }{
+    \node[font=\small\bfseries, text=black] at ({\c-0.5}, 0.70) {{\songti \tok}};
+    \node[font=\scriptsize\bfseries, text=inLine] at ({\c-0.5}, 0.25) {$\mathid$};
+  }
+
+
+  % ================================================================
+  % 3. 左侧纵轴（英文标题）
+  % ================================================================
+  \draw[arr, draw=outLine] (-2.20, 0.0) -- (-2.20, -7.0);
+  \node[font=\footnotesize\bfseries, text=outLine, rotate=-90] at (-2.50, -3.5) {Target sequence (output words $y_t$)};
+
+  \foreach \r/\tok/\mathid in {
+    1/I/y_1,
+    2/like/y_2,
+    3/to/y_3,
+    4/eat/y_4,
+    5/big/y_5,
+    6/red/y_6,
+    7/apples/y_7
+  }{
+    \node[font=\small\bfseries, text=black, anchor=east] at (-0.50, {-\r+0.5}) {\tok};
+    \node[font=\scriptsize\bfseries, text=outLine, anchor=east] at (-0.10, {-\r+0.5}) {$y_{\r}$};
+  }
+
+
+  % ================================================================
+  % 4. 右侧色彩标尺（顶端色同步 heatMax）
+  % ================================================================
+  \shade[top color=heatMax, bottom color=white] (7.8, 0) rectangle (8.2, -7.0);
+  \draw[line width=.65pt, draw=neuLine] (7.8, 0) rectangle (8.2, -7.0);
+
+  \foreach \y/\val in {
+    0.00/1.0,
+    -1.40/0.8,
+    -2.80/0.6,
+    -4.20/0.4,
+    -5.60/0.2,
+    -7.00/0.0
+  }{
+    \draw[line width=.5pt, draw=neuLine] (8.2, \y) -- (8.35, \y);
+    \node[font=\footnotesize, text=neuLine, anchor=west] at (8.43, \y) {\val};
+  }
+
+  % 标尺顶部变量名
+  \node[font=\footnotesize\bfseries, text=hidLine] at (8.0, 0.45) {$\alpha_{t,i}$};
+
+\end{tikzpicture}
+\end{document}

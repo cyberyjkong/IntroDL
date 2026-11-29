@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.7.11)  16 NOV 2026 20:16
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.7.11)  29 NOV 2026 19:27
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -414,6 +414,10 @@ Package: kvsetkeys 2022-10-05 v1.19 Key value parser (HO)
 \FV@LineIndentBox=\box68
 \c@FV@BreakBufferDepth=\count337
 \FV@LineWidth=\dimen196
+) (c:/texlive/2026/texmf-dist/tex/latex/changepage/changepage.sty
+Package: changepage 2009/10/20 v1.0c check page and change page layout
+\c@cp@cntr=\count338
+\cp@tempcnt=\count339
 ) (c:/texlive/2026/texmf-dist/tex/latex/geometry/geometry.sty
 Package: geometry 2020/01/02 v5.9 Page Geometry
  (c:/texlive/2026/texmf-dist/tex/generic/iftex/ifvtex.sty
@@ -421,9 +425,9 @@ Package: ifvtex 2019/10/25 v1.7 ifvtex legacy package. Use iftex instead.
  (c:/texlive/2026/texmf-dist/tex/generic/iftex/iftex.sty
 Package: iftex 2024/12/12 v1.0g TeX engine tests
 ))
-\Gm@cnth=\count338
-\Gm@cntv=\count339
-\c@Gm@tempcnt=\count340
+\Gm@cnth=\count340
+\Gm@cntv=\count341
+\c@Gm@tempcnt=\count342
 \Gm@bindingoffset=\dimen197
 \Gm@wd@mp=\dimen198
 \Gm@odd@mp=\dimen199
@@ -483,14 +487,14 @@ Package: amsbsy 1999/11/29 v1.2d Bold Symbols
 ) (c:/texlive/2026/texmf-dist/tex/latex/amsmath/amsopn.sty
 Package: amsopn 2022/04/08 v2.04 operator names
 )
-\inf@bad=\count341
+\inf@bad=\count343
 LaTeX Info: Redefining \frac on input line 233.
-\uproot@=\count342
-\leftroot@=\count343
+\uproot@=\count344
+\leftroot@=\count345
 LaTeX Info: Redefining \overline on input line 398.
 LaTeX Info: Redefining \colon on input line 409.
-\classnum@=\count344
-\DOTSCASE@=\count345
+\classnum@=\count346
+\DOTSCASE@=\count347
 LaTeX Info: Redefining \ldots on input line 495.
 LaTeX Info: Redefining \dots on input line 498.
 LaTeX Info: Redefining \cdots on input line 619.
@@ -503,20 +507,20 @@ LaTeX Info: Redefining \Bigg on input line 724.
 \big@size=\dimen269
 LaTeX Font Info:    Redeclaring font encoding OML on input line 742.
 LaTeX Font Info:    Redeclaring font encoding OMS on input line 743.
-\macc@depth=\count346
+\macc@depth=\count348
 LaTeX Info: Redefining \bmod on input line 904.
 LaTeX Info: Redefining \pmod on input line 909.
 LaTeX Info: Redefining \smash on input line 939.
 LaTeX Info: Redefining \relbar on input line 969.
 LaTeX Info: Redefining \Relbar on input line 970.
-\c@MaxMatrixCols=\count347
+\c@MaxMatrixCols=\count349
 \dotsspace@=\muskip17
-\c@parentequation=\count348
-\dspbrk@lvl=\count349
+\c@parentequation=\count350
+\dspbrk@lvl=\count351
 \tag@help=\toks26
-\row@=\count350
-\column@=\count351
-\maxfields@=\count352
+\row@=\count352
+\column@=\count353
+\maxfields@=\count354
 \andhelp@=\toks27
 \eqnshift@=\dimen270
 \alignsep@=\dimen271
@@ -531,7 +535,7 @@ LaTeX Info: Redefining \Relbar on input line 970.
 LaTeX Info: Redefining \[ on input line 2950.
 LaTeX Info: Redefining \] on input line 2951.
 )
-\@LN@amsmath@ams@eqpen=\count353
+\@LN@amsmath@ams@eqpen=\count355
  (c:/texlive/2026/texmf-dist/tex/latex/amsfonts/amsfonts.sty
 Package: amsfonts 2013/01/14 v3.01 Basic AMSFonts support
 \symAMSa=\mathgroup4
@@ -601,14 +605,14 @@ Package: pgfsys 2025-08-29 v3.1.11a (3.1.11a)
 \pgf@yd=\dimen289
 \w@pgf@writea=\write4
 \r@pgf@reada=\read3
-\c@pgf@counta=\count354
-\c@pgf@countb=\count355
-\c@pgf@countc=\count356
-\c@pgf@countd=\count357
+\c@pgf@counta=\count356
+\c@pgf@countb=\count357
+\c@pgf@countc=\count358
+\c@pgf@countd=\count359
 \t@pgf@toka=\toks34
 \t@pgf@tokb=\toks35
 \t@pgf@tokc=\toks36
-\pgf@sys@id@count=\count358
+\pgf@sys@id@count=\count360
  (c:/texlive/2026/texmf-dist/tex/generic/pgf/systemlayer/pgf.cfg
 File: pgf.cfg 2025-08-29 v3.1.11a (3.1.11a)
 )
@@ -620,24 +624,24 @@ File: pgfsys-dvipdfmx.def 2025-08-29 v3.1.11a (3.1.11a)
  (c:/texlive/2026/texmf-dist/tex/generic/pgf/systemlayer/pgfsys-common-pdf.def
 File: pgfsys-common-pdf.def 2025-08-29 v3.1.11a (3.1.11a)
 )
-\pgfsys@objnum=\count359
+\pgfsys@objnum=\count361
 ))) (c:/texlive/2026/texmf-dist/tex/generic/pgf/systemlayer/pgfsyssoftpath.code.tex
 File: pgfsyssoftpath.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-\pgfsyssoftpath@smallbuffer@items=\count360
-\pgfsyssoftpath@bigbuffer@items=\count361
+\pgfsyssoftpath@smallbuffer@items=\count362
+\pgfsyssoftpath@bigbuffer@items=\count363
 ) (c:/texlive/2026/texmf-dist/tex/generic/pgf/systemlayer/pgfsysprotocol.code.tex
 File: pgfsysprotocol.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 )) (c:/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/pgfcore.code.tex
 Package: pgfcore 2025-08-29 v3.1.11a (3.1.11a)
  (c:/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmath.code.tex (c:/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmathutil.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmathparser.code.tex
 \pgfmath@dimen=\dimen290
-\pgfmath@count=\count362
+\pgfmath@count=\count364
 \pgfmath@box=\box73
 \pgfmath@toks=\toks37
 \pgfmath@stack@operand=\toks38
 \pgfmath@stack@operation=\toks39
 ) (c:/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.basic.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.trigonometric.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.random.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.comparison.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.base.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.round.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.misc.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmathfunctions.integerarithmetics.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmathcalc.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfmathfloat.code.tex
-\c@pgfmathroundto@lastzeros=\count363
+\c@pgfmathroundto@lastzeros=\count365
 )) (c:/texlive/2026/texmf-dist/tex/generic/pgf/math/pgfint.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/pgfcorepoints.code.tex
 File: pgfcorepoints.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 \pgf@picminx=\dimen291
@@ -667,7 +671,7 @@ File: pgfcorescopes.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 \pgfpic=\box74
 \pgf@hbox=\box75
 \pgf@layerbox@main=\box76
-\pgf@picture@serial@count=\count364
+\pgf@picture@serial@count=\count366
 ) (c:/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/pgfcoregraphicstate.code.tex
 File: pgfcoregraphicstate.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 \pgflinewidth=\dimen309
@@ -688,8 +692,8 @@ File: pgfcorearrows.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 ) (c:/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreshade.code.tex
 File: pgfcoreshade.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 \pgf@max=\dimen314
-\pgf@sys@shading@range@num=\count365
-\pgf@shadingcount=\count366
+\pgf@sys@shading@range@num=\count367
+\pgf@shadingcount=\count368
 ) (c:/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreimage.code.tex
 File: pgfcoreimage.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 ) (c:/texlive/2026/texmf-dist/tex/generic/pgf/basiclayer/pgfcoreexternal.code.tex
@@ -724,7 +728,7 @@ Package: pgffor 2025-08-29 v3.1.11a (3.1.11a)
 Package: tikz 2025-08-29 v3.1.11a (3.1.11a)
  (c:/texlive/2026/texmf-dist/tex/generic/pgf/libraries/pgflibraryplothandlers.code.tex
 File: pgflibraryplothandlers.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-\pgf@plot@mark@count=\count367
+\pgf@plot@mark@count=\count369
 \pgfplotmarksize=\dimen319
 )
 \tikz@lastx=\dimen320
@@ -739,22 +743,22 @@ File: pgflibraryplothandlers.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 \tikz@figbox@bg=\box80
 \tikz@tempbox=\box81
 \tikz@tempbox@bg=\box82
-\tikztreelevel=\count368
-\tikznumberofchildren=\count369
-\tikznumberofcurrentchild=\count370
-\tikz@fig@count=\count371
+\tikztreelevel=\count370
+\tikznumberofchildren=\count371
+\tikznumberofcurrentchild=\count372
+\tikz@fig@count=\count373
  (c:/texlive/2026/texmf-dist/tex/generic/pgf/modules/pgfmodulematrix.code.tex
 File: pgfmodulematrix.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-\pgfmatrixcurrentrow=\count372
-\pgfmatrixcurrentcolumn=\count373
-\pgf@matrix@numberofcolumns=\count374
+\pgfmatrixcurrentrow=\count374
+\pgfmatrixcurrentcolumn=\count375
+\pgf@matrix@numberofcolumns=\count376
 )
-\tikz@expandcount=\count375
+\tikz@expandcount=\count377
  (c:/texlive/2026/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarytopaths.code.tex
 File: tikzlibrarytopaths.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 ))) (c:/texlive/2026/texmf-dist/tex/latex/float/float.sty
 Package: float 2001/11/08 v1.3d Float enhancements (AL)
-\c@float@type=\count376
+\c@float@type=\count378
 \float@exts=\toks42
 \float@box=\box83
 \@float@everytoks=\toks43
@@ -773,39 +777,42 @@ Package: caption3 2023/07/31 v2.4d caption3 kernel (AR)
 \caption@hangindent=\dimen335
 Package caption Info: Standard document class detected.
 )
-\c@caption@flags=\count377
-\c@continuedfloat=\count378
+\c@caption@flags=\count379
+\c@continuedfloat=\count380
+Package caption Info: changepage package is loaded.
+\caption@adjustwidth@hsize=\dimen336
+\caption@adjustwidth@linewidth=\dimen337
 Package caption Info: float package is loaded.
 ) (c:/texlive/2026/texmf-dist/tex/latex/caption/subcaption.sty
 Package: subcaption 2023/07/28 v1.6b Sub-captions (AR)
 Package caption Info: New subtype `subfigure' on input line 238.
-\c@subfigure=\count379
+\c@subfigure=\count381
 Package caption Info: New subtype `subtable' on input line 238.
-\c@subtable=\count380
+\c@subtable=\count382
 ) (c:/texlive/2026/texmf-dist/tex/latex/booktabs/booktabs.sty
 Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
-\heavyrulewidth=\dimen336
-\lightrulewidth=\dimen337
-\cmidrulewidth=\dimen338
-\belowrulesep=\dimen339
-\belowbottomsep=\dimen340
-\aboverulesep=\dimen341
-\abovetopsep=\dimen342
-\cmidrulesep=\dimen343
-\cmidrulekern=\dimen344
-\defaultaddspace=\dimen345
-\@cmidla=\count381
-\@cmidlb=\count382
-\@aboverulesep=\dimen346
-\@belowrulesep=\dimen347
-\@thisruleclass=\count383
-\@lastruleclass=\count384
-\@thisrulewidth=\dimen348
+\heavyrulewidth=\dimen338
+\lightrulewidth=\dimen339
+\cmidrulewidth=\dimen340
+\belowrulesep=\dimen341
+\belowbottomsep=\dimen342
+\aboverulesep=\dimen343
+\abovetopsep=\dimen344
+\cmidrulesep=\dimen345
+\cmidrulekern=\dimen346
+\defaultaddspace=\dimen347
+\@cmidla=\count383
+\@cmidlb=\count384
+\@aboverulesep=\dimen348
+\@belowrulesep=\dimen349
+\@thisruleclass=\count385
+\@lastruleclass=\count386
+\@thisrulewidth=\dimen350
 ) (c:/texlive/2026/texmf-dist/tex/latex/tools/array.sty
 Package: array 2025/09/25 v2.6n Tabular extension package (FMi)
-\col@sep=\dimen349
+\col@sep=\dimen351
 \ar@mcellbox=\box85
-\extrarowheight=\dimen350
+\extrarowheight=\dimen352
 \NC@list=\toks44
 \extratabsurround=\skip82
 \backup@length=\skip83
@@ -816,28 +823,28 @@ Package: longtable 2025-10-13 v4.24 Multi-page Table package (DPC)
 \LTright=\skip85
 \LTpre=\skip86
 \LTpost=\skip87
-\LTchunksize=\count385
-\LTcapwidth=\dimen351
+\LTchunksize=\count387
+\LTcapwidth=\dimen353
 \LT@head=\box87
 \LT@firsthead=\box88
 \LT@foot=\box89
 \LT@lastfoot=\box90
 \LT@gbox=\box91
-\LT@cols=\count386
-\LT@rows=\count387
-\c@LT@tables=\count388
-\c@LT@chunks=\count389
+\LT@cols=\count388
+\LT@rows=\count389
+\c@LT@tables=\count390
+\c@LT@chunks=\count391
 \LT@p@ftn=\toks45
 ) (c:/texlive/2026/texmf-dist/tex/latex/multirow/multirow.sty
 Package: multirow 2024/11/12 v2.9 Span multiple rows of a table
 \multirow@colwidth=\skip88
-\multirow@cntb=\count390
+\multirow@cntb=\count392
 \multirow@dima=\skip89
-\bigstrutjot=\dimen352
+\bigstrutjot=\dimen354
 ) (c:/texlive/2026/texmf-dist/tex/latex/makecell/makecell.sty
 Package: makecell 2009/08/03 V0.1e Managing of Tab Column Heads and Cells
-\rotheadsize=\dimen353
-\c@nlinenum=\count391
+\rotheadsize=\dimen355
+\c@nlinenum=\count393
 \TeXr@lab=\toks46
 ) (c:/texlive/2026/texmf-dist/tex/latex/adjustbox/adjustbox.sty
 Package: adjustbox 2025/02/26 v1.3c Adjusting TeX boxes (trim, clip, ...)
@@ -849,61 +856,62 @@ Package: trimclip 2025/02/21 v1.2a Trim and clip general TeX material
 Package: collectbox 2022/10/17 v0.4c Collect macro arguments as boxes
 \collectedbox=\box92
 )
-\tc@llx=\dimen354
-\tc@lly=\dimen355
-\tc@urx=\dimen356
-\tc@ury=\dimen357
+\tc@llx=\dimen356
+\tc@lly=\dimen357
+\tc@urx=\dimen358
+\tc@ury=\dimen359
 Package trimclip Info: Using driver 'tc-xetex.def'.
  (c:/texlive/2026/texmf-dist/tex/latex/adjustbox/tc-xetex.def
 File: tc-xetex.def 2019/01/04 v2.2 Clipping driver for xetex
 ))
-\adjbox@Width=\dimen358
-\adjbox@Height=\dimen359
-\adjbox@Depth=\dimen360
-\adjbox@Totalheight=\dimen361
-\adjbox@pwidth=\dimen362
-\adjbox@pheight=\dimen363
-\adjbox@pdepth=\dimen364
-\adjbox@ptotalheight=\dimen365
+\adjbox@Width=\dimen360
+\adjbox@Height=\dimen361
+\adjbox@Depth=\dimen362
+\adjbox@Totalheight=\dimen363
+\adjbox@pwidth=\dimen364
+\adjbox@pheight=\dimen365
+\adjbox@pdepth=\dimen366
+\adjbox@ptotalheight=\dimen367
  (c:/texlive/2026/texmf-dist/tex/latex/ifoddpage/ifoddpage.sty
 Package: ifoddpage 2022/10/18 v1.2 Conditionals for odd/even page detection
-\c@checkoddpage=\count392
+\c@checkoddpage=\count394
+LaTeX Info: Redefining \checkoddpage on input line 45.
 ) (c:/texlive/2026/texmf-dist/tex/latex/varwidth/varwidth.sty
 Package: varwidth 2009/03/30 ver 0.92;  Variable-width minipages
 \@vwid@box=\box93
-\sift@deathcycles=\count393
-\@vwid@loff=\dimen366
-\@vwid@roff=\dimen367
+\sift@deathcycles=\count395
+\@vwid@loff=\dimen368
+\@vwid@roff=\dimen369
 )
 ==> First Aid for varwidth.sty applied!
 ) (c:/texlive/2026/texmf-dist/tex/latex/enumitem/enumitem.sty
 Package: enumitem 2025/02/06 v3.11 Customized lists
 \enitkv@toks@=\toks47
 \labelindent=\skip90
-\enit@outerparindent=\dimen368
+\enit@outerparindent=\dimen370
 \enit@toks=\toks48
 \enit@inbox=\box94
-\enit@count@id=\count394
-\enitdp@description=\count395
+\enit@count@id=\count396
+\enitdp@description=\count397
 ) (c:/texlive/2026/texmf-dist/tex/latex/listings/listings.sty
-\lst@mode=\count396
+\lst@mode=\count398
 \lst@gtempboxa=\box95
 \lst@token=\toks49
-\lst@length=\count397
-\lst@currlwidth=\dimen369
-\lst@column=\count398
-\lst@pos=\count399
-\lst@lostspace=\dimen370
-\lst@width=\dimen371
-\lst@newlines=\count400
-\lst@lineno=\count401
-\lst@maxwidth=\dimen372
+\lst@length=\count399
+\lst@currlwidth=\dimen371
+\lst@column=\count400
+\lst@pos=\count401
+\lst@lostspace=\dimen372
+\lst@width=\dimen373
+\lst@newlines=\count402
+\lst@lineno=\count403
+\lst@maxwidth=\dimen374
  (c:/texlive/2026/texmf-dist/tex/latex/listings/lstpatch.sty
 File: lstpatch.sty 2025/11/14 1.11b (Carsten Heinz)
 ) (c:/texlive/2026/texmf-dist/tex/latex/listings/lstmisc.sty
 File: lstmisc.sty 2025/11/14 1.11b (Carsten Heinz)
-\c@lstnumber=\count402
-\lst@skipnumbers=\count403
+\c@lstnumber=\count404
+\lst@skipnumbers=\count405
 \lst@framebox=\box96
 ) (c:/texlive/2026/texmf-dist/tex/latex/listings/listings.cfg
 File: listings.cfg 2025/11/14 1.11b listings configuration
@@ -911,8 +919,8 @@ File: listings.cfg 2025/11/14 1.11b listings configuration
 Package: listings 2025/11/14 1.11b (Carsten Heinz)
  (c:/texlive/2026/texmf-dist/tex/xelatex/xecjk/xeCJK-listings.sty
 Package: xeCJK-listings 2022/08/05 v3.9.1 xeCJK patch file for listings
-\l__xeCJK_listings_max_char_int=\count404
-\l__xeCJK_listings_flag_int=\count405
+\l__xeCJK_listings_max_char_int=\count406
+\l__xeCJK_listings_flag_int=\count407
 )
 ==> First Aid for listings.sty no longer applied!
     Expected:
@@ -936,21 +944,21 @@ Package: trimspaces 2009/09/17 v1.1 Trim spaces around a token list
 \tcb@upperbox=\box98
 \tcb@lowerbox=\box99
 \tcb@phantombox=\box100
-\c@tcbbreakpart=\count406
-\c@tcblayer=\count407
-\c@tcolorbox@number=\count408
+\c@tcbbreakpart=\count408
+\c@tcblayer=\count409
+\c@tcolorbox@number=\count410
 \l__tcobox_tmpa_box=\box101
-\l__tcobox_tmpa_dim=\dimen373
+\l__tcobox_tmpa_dim=\dimen375
 \tcb@temp=\box102
 \tcb@temp=\box103
 \tcb@temp=\box104
 \tcb@temp=\box105
  (c:/texlive/2026/texmf-dist/tex/latex/tcolorbox/tcbraster.code.tex
 Library (tcolorbox): 'tcbraster.code.tex' version '6.9.0'
-\c@tcbrastercolumn=\count409
-\c@tcbrasterrow=\count410
-\c@tcbrasternum=\count411
-\c@tcbraster=\count412
+\c@tcbrastercolumn=\count411
+\c@tcbrasterrow=\count412
+\c@tcbrasternum=\count413
+\c@tcbraster=\count414
 ) (c:/texlive/2026/texmf-dist/tex/latex/tcolorbox/tcbskins.code.tex
 Library (tcolorbox): 'tcbskins.code.tex' version '6.9.0'
 (c:/texlive/2026/texmf-dist/tex/latex/tikzfill/tikzfill.image.sty
@@ -981,10 +989,10 @@ Library (tcolorbox): 'tcbhooks.code.tex' version '6.9.0'
 Library (tcolorbox): 'tcbtheorems.code.tex' version '6.9.0'
 ) (c:/texlive/2026/texmf-dist/tex/latex/tcolorbox/tcbfitting.code.tex
 Library (tcolorbox): 'tcbfitting.code.tex' version '6.9.0'
-\tcbfitdim=\dimen374
-\tcb@lowerfitdim=\dimen375
-\tcb@upperfitdim=\dimen376
-\tcb@cur@hbadness=\count413
+\tcbfitdim=\dimen376
+\tcb@lowerfitdim=\dimen377
+\tcb@upperfitdim=\dimen378
+\tcb@cur@hbadness=\count415
 ) (c:/texlive/2026/texmf-dist/tex/latex/tcolorbox/tcblistingsutf8.code.tex
 Library (tcolorbox): 'tcblistingsutf8.code.tex' version '6.9.0'
 (c:/texlive/2026/texmf-dist/tex/latex/tcolorbox/tcblistings.code.tex
@@ -994,7 +1002,7 @@ Library (tcolorbox): 'tcblistingscore.code.tex' version '6.9.0'
 (c:/texlive/2026/texmf-dist/tex/latex/tcolorbox/tcbprocessing.code.tex
 Library (tcolorbox): 'tcbprocessing.code.tex' version '6.9.0'
 )
-\c@tcblisting=\count414
+\c@tcblisting=\count416
 ))
 Package tcolorbox Info: Library `listingsutf8' is compatible with pdftex only. Library `listings` is loaded instead. on input line 29.
 ) (c:/texlive/2026/texmf-dist/tex/latex/tcolorbox/tcbexternal.code.tex
@@ -1029,19 +1037,19 @@ Package: refcount 2019/12/15 v3.6 Data extraction from label references (HO)
 ) (c:/texlive/2026/texmf-dist/tex/generic/gettitlestring/gettitlestring.sty
 Package: gettitlestring 2019/12/15 v1.6 Cleanup title references (HO)
 )
-\c@section@level=\count415
+\c@section@level=\count417
 ) (c:/texlive/2026/texmf-dist/tex/generic/stringenc/stringenc.sty
 Package: stringenc 2019/11/29 v1.12 Convert strings between diff. encodings (HO)
 )
-\@linkdim=\dimen377
-\Hy@linkcounter=\count416
-\Hy@pagecounter=\count417
+\@linkdim=\dimen379
+\Hy@linkcounter=\count418
+\Hy@pagecounter=\count419
  (c:/texlive/2026/texmf-dist/tex/latex/hyperref/pd1enc.def
 File: pd1enc.def 2026-01-29 v7.01p Hyperref: PDFDocEncoding definition (HO)
 ) (c:/texlive/2026/texmf-dist/tex/generic/intcalc/intcalc.sty
 Package: intcalc 2019/12/15 v1.3 Expandable calculations with integers (HO)
 )
-\Hy@SavedSpaceFactor=\count418
+\Hy@SavedSpaceFactor=\count420
  (c:/texlive/2026/texmf-dist/tex/latex/hyperref/puenc.def
 File: puenc.def 2026-01-29 v7.01p Hyperref: PDF Unicode definition (HO)
 )
@@ -1053,21 +1061,21 @@ Package hyperref Info: Plain pages OFF on input line 4216.
 Package hyperref Info: Backreferencing OFF on input line 4221.
 Package hyperref Info: Implicit mode ON; LaTeX internals redefined.
 Package hyperref Info: Bookmarks ON on input line 4468.
-\c@Hy@tempcnt=\count419
+\c@Hy@tempcnt=\count421
  (c:/texlive/2026/texmf-dist/tex/latex/url/url.sty
 \Urlmuskip=\muskip18
 Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
 )
 LaTeX Info: Redefining \url on input line 4807.
-\XeTeXLinkMargin=\dimen378
+\XeTeXLinkMargin=\dimen380
  (c:/texlive/2026/texmf-dist/tex/generic/bitset/bitset.sty
 Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
  (c:/texlive/2026/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty
 Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO)
 ))
-\Fld@menulength=\count420
-\Field@Width=\dimen379
-\Fld@charsize=\dimen380
+\Fld@menulength=\count422
+\Field@Width=\dimen381
+\Fld@charsize=\dimen382
 Package hyperref Info: Hyper figures OFF on input line 6084.
 Package hyperref Info: Link nesting OFF on input line 6089.
 Package hyperref Info: Hyper index ON on input line 6092.
@@ -1075,18 +1083,18 @@ Package hyperref Info: backreferencing OFF on input line 6099.
 Package hyperref Info: Link coloring OFF on input line 6104.
 Package hyperref Info: Link coloring with OCG OFF on input line 6109.
 Package hyperref Info: PDF/A mode OFF on input line 6114.
-\Hy@abspage=\count421
-\c@Item=\count422
-\c@Hfootnote=\count423
+\Hy@abspage=\count423
+\c@Item=\count424
+\c@Hfootnote=\count425
 )
 Package hyperref Info: Driver (autodetected): hxetex.
  (c:/texlive/2026/texmf-dist/tex/latex/hyperref/hxetex.def
 File: hxetex.def 2026-01-29 v7.01p Hyperref driver for XeTeX
 \pdfm@box=\box110
-\c@Hy@AnnotLevel=\count424
-\HyField@AnnotCount=\count425
-\Fld@listcount=\count426
-\c@bookmark@seq@number=\count427
+\c@Hy@AnnotLevel=\count426
+\HyField@AnnotCount=\count427
+\Fld@listcount=\count428
+\c@bookmark@seq@number=\count429
  (c:/texlive/2026/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty
 Package: rerunfilecheck 2025-06-21 v1.11 Rerun checks for auxiliary files (HO)
  (c:/texlive/2026/texmf-dist/tex/generic/uniquecounter/uniquecounter.sty
@@ -1101,37 +1109,37 @@ Package: pgfplots 2025/08/14 v1.18.2 Data Visualization (1.18.2)
 \t@pgfplots@toka=\toks52
 \t@pgfplots@tokb=\toks53
 \t@pgfplots@tokc=\toks54
-\pgfplots@tmpa=\dimen381
-\c@pgfplots@coordindex=\count428
-\c@pgfplots@scanlineindex=\count429
+\pgfplots@tmpa=\dimen383
+\c@pgfplots@coordindex=\count430
+\c@pgfplots@scanlineindex=\count431
  (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/sys/pgfplotssysgeneric.code.tex)) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/libs/pgfplotslibrary.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/oldpgfcompatib/pgfplotsoldpgfsupp_loader.code.tex (c:/texlive/2026/texmf-dist/tex/generic/pgf/libraries/pgflibraryfpu.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/oldpgfcompatib/pgfplotsoldpgfsupp_pgfutil-common-lists.tex)) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/util/pgfplotsutil.code.tex (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsliststructure.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsliststructureext.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsarray.code.tex
-\c@pgfplotsarray@tmp=\count430
+\c@pgfplotsarray@tmp=\count432
 ) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsmatrix.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/numtable/pgfplotstableshared.code.tex
-\c@pgfplotstable@counta=\count431
+\c@pgfplotstable@counta=\count433
 \t@pgfplotstable@a=\toks55
 ) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsdeque.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/util/pgfplotsbinary.code.tex (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/util/pgfplotsbinary.data.code.tex)) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/util/pgfplotsutil.verb.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/libs/pgflibrarypgfplots.surfshading.code.tex
-\c@pgfplotslibrarysurf@no=\count432
+\c@pgfplotslibrarysurf@no=\count434
  (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/sys/pgflibrarypgfplots.surfshading.pgfsys-xetex.def (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/sys/pgflibrarypgfplots.surfshading.pgfsys-dvipdfmx.def
-\c@pgfplotslibrarysurf@streamlen=\count433
+\c@pgfplotslibrarysurf@streamlen=\count435
 )))) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/util/pgfplotscolormap.code.tex (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/util/pgfplotscolor.code.tex)) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/pgfplotsstackedplots.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/pgfplotsplothandlers.code.tex (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/pgfplotsmeshplothandler.code.tex (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/pgfplotsmeshplotimage.code.tex))) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/pgfplots.scaling.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/pgfplotscoordprocessing.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/pgfplots.errorbars.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/pgfplots.markers.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/pgfplotsticks.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/pgfplots.paths.code.tex) (c:/texlive/2026/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarydecorations.code.tex (c:/texlive/2026/texmf-dist/tex/generic/pgf/modules/pgfmoduledecorations.code.tex
-\pgfdecoratedcompleteddistance=\dimen382
-\pgfdecoratedremainingdistance=\dimen383
-\pgfdecoratedinputsegmentcompleteddistance=\dimen384
-\pgfdecoratedinputsegmentremainingdistance=\dimen385
-\pgf@decorate@distancetomove=\dimen386
-\pgf@decorate@repeatstate=\count434
-\pgfdecorationsegmentamplitude=\dimen387
-\pgfdecorationsegmentlength=\dimen388
+\pgfdecoratedcompleteddistance=\dimen384
+\pgfdecoratedremainingdistance=\dimen385
+\pgfdecoratedinputsegmentcompleteddistance=\dimen386
+\pgfdecoratedinputsegmentremainingdistance=\dimen387
+\pgf@decorate@distancetomove=\dimen388
+\pgf@decorate@repeatstate=\count436
+\pgfdecorationsegmentamplitude=\dimen389
+\pgfdecorationsegmentlength=\dimen390
 )
 \tikz@lib@dec@box=\box111
 ) (c:/texlive/2026/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarydecorations.pathmorphing.code.tex (c:/texlive/2026/texmf-dist/tex/generic/pgf/libraries/decorations/pgflibrarydecorations.pathmorphing.code.tex)) (c:/texlive/2026/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarydecorations.pathreplacing.code.tex (c:/texlive/2026/texmf-dist/tex/generic/pgf/libraries/decorations/pgflibrarydecorations.pathreplacing.code.tex)) (c:/texlive/2026/texmf-dist/tex/generic/pgfplots/libs/tikzlibrarypgfplots.contourlua.code.tex)
-\pgfplots@numplots=\count435
-\pgfplots@xmin@reg=\dimen389
-\pgfplots@xmax@reg=\dimen390
-\pgfplots@ymin@reg=\dimen391
-\pgfplots@ymax@reg=\dimen392
-\pgfplots@zmin@reg=\dimen393
-\pgfplots@zmax@reg=\dimen394
+\pgfplots@numplots=\count437
+\pgfplots@xmin@reg=\dimen391
+\pgfplots@xmax@reg=\dimen392
+\pgfplots@ymin@reg=\dimen393
+\pgfplots@ymax@reg=\dimen394
+\pgfplots@zmin@reg=\dimen395
+\pgfplots@zmax@reg=\dimen396
 ) (c:/texlive/2026/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryplotmarks.code.tex
 File: tikzlibraryplotmarks.code.tex 2025-08-29 v3.1.11a (3.1.11a)
  (c:/texlive/2026/texmf-dist/tex/generic/pgf/libraries/pgflibraryplotmarks.code.tex
@@ -1141,12 +1149,12 @@ Package: xspace 2014/10/28 v1.13 Space after command names (DPC,MH)
 ) (c:/texlive/2026/texmf-dist/tex/latex/footnotehyper/footnotehyper.sty
 Package: footnotehyper 2025/11/15 v1.1f hyperref aware footnote.sty (JFB)
 \FNH@notes=\box112
-\FNH@width=\dimen395
+\FNH@width=\dimen397
 \FNH@toks=\toks56
 )
-Package hyperref Info: Option `colorlinks' set `true' on input line 273.
-Package hyperref Info: Option `bookmarksnumbered' set `true' on input line 273.
-Package hyperref Info: Option `bookmarksopen' set `true' on input line 273.
+Package hyperref Info: Option `colorlinks' set `true' on input line 274.
+Package hyperref Info: Option `bookmarksnumbered' set `true' on input line 274.
+Package hyperref Info: Option `bookmarksopen' set `true' on input line 274.
  (c:/texlive/2026/texmf-dist/tex/latex/cleveref/cleveref.sty
 Package: cleveref 2018/03/27 v0.21.4 Intelligent cross-referencing
 Package cleveref Info: `hyperref' support loaded on input line 2370.
@@ -1165,7 +1173,7 @@ Package cleveref Info: include cross-reference names in hyperlinks on input line
 Package cleveref Info: include cross-reference names in hyperlinks on input line 7852.
 )
 ==> First Aid for cleveref.sty applied!
-) (temp/main.aux (temp/chapters/part_01/p1_ch01.aux) (temp/./chapters/part_01/p1_ch02.aux) (temp/./chapters/part_01/p1_ch03.aux) (temp/./chapters/part_01/p1_ch04.aux) (temp/./chapters/part_02/p2_ch01.aux) (temp/./chapters/part_02/p2_ch02.aux) (temp/./chapters/part_02/p2_ch03.aux) (temp/./chapters/part_02/p2_ch04.aux) (temp/./chapters/part_02/p2_ch05.aux) (temp/./chapters/part_02/p2_ch06.aux))
+) (temp/main.aux (temp/./chapters/part_01/p1_ch01.aux) (temp/./chapters/part_01/p1_ch02.aux) (temp/./chapters/part_01/p1_ch03.aux) (temp/./chapters/part_01/p1_ch04.aux) (temp/./chapters/part_02/p2_ch01.aux) (temp/./chapters/part_02/p2_ch02.aux) (temp/./chapters/part_02/p2_ch03.aux) (temp/./chapters/part_02/p2_ch04.aux) (temp/./chapters/part_02/p2_ch05.aux) (temp/./chapters/part_02/p2_ch06.aux) (temp/./chapters/part_03/p3_ch01.aux) (temp/./chapters/part_03/p3_ch02.aux) (temp/./chapters/part_03/p3_ch03.aux) (temp/./chapters/part_03/p3_ch04.aux) (temp/./chapters/part_03/p3_ch05.aux) (temp/./chapters/part_03/p3_ch06.aux))
 \openout1 = `main.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 20.
@@ -1288,7 +1296,7 @@ Package caption Info: longtable package is loaded.
 Package: ltcaption 2021/01/08 v1.4c longtable captions (AR)
 )
 Package caption Info: End \AtBeginDocument code.
-\c@lstlisting=\count436
+\c@lstlisting=\count438
 Package hyperref Info: Link coloring ON on input line 20.
  (temp/main.out) (temp/main.out)
 \@outlinefile=\write5
@@ -1334,7 +1342,6 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 
 ]
 LaTeX Font Info:    Calculating math sizes for size <9.125> on input line 105.
-LaTeX Font Info:    Calculating math sizes for size <8.3334> on input line 116.
  [0
 
 ]) (./chapters/preface.tex [1
@@ -1430,19 +1437,258 @@ Overfull \hbox (0.24997pt too wide) detected at line 70
  \TU/lmr/m/n/10.5 131
  []
 
+
+Overfull \hbox (4.76797pt too wide) detected at line 71
+ \TU/lmr/bx/n/12 135
+ []
+
+
+Overfull \hbox (2.61247pt too wide) detected at line 72
+ \TU/lmr/bx/n/10.5 137
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 73
+ \TU/lmr/m/n/10.5 137
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 74
+ \TU/lmr/m/n/10.5 139
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 75
+ \TU/lmr/m/n/10.5 139
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 76
+ \TU/lmr/m/n/10.5 141
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 77
+ \TU/lmr/m/n/10.5 142
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 78
+ \TU/lmr/m/n/10.5 148
+ []
+
+
+Overfull \hbox (2.61247pt too wide) detected at line 79
+ \TU/lmr/bx/n/10.5 154
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 80
+ \TU/lmr/m/n/10.5 154
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 81
+ \TU/lmr/m/n/10.5 156
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 82
+ \TU/lmr/m/n/10.5 158
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 83
+ \TU/lmr/m/n/10.5 159
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 84
+ \TU/lmr/m/n/10.5 160
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 85
+ \TU/lmr/m/n/10.5 161
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 86
+ \TU/lmr/m/n/10.5 164
+ []
+
+
+Overfull \hbox (2.61247pt too wide) detected at line 87
+ \TU/lmr/bx/n/10.5 166
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 88
+ \TU/lmr/m/n/10.5 166
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 89
+ \TU/lmr/m/n/10.5 168
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 90
+ \TU/lmr/m/n/10.5 172
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 91
+ \TU/lmr/m/n/10.5 176
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 92
+ \TU/lmr/m/n/10.5 179
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 93
+ \TU/lmr/m/n/10.5 180
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 94
+ \TU/lmr/m/n/10.5 181
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 95
+ \TU/lmr/m/n/10.5 182
+ []
+
+
+Overfull \hbox (2.61247pt too wide) detected at line 96
+ \TU/lmr/bx/n/10.5 184
+ []
+
+[5]
+Overfull \hbox (0.24997pt too wide) detected at line 97
+ \TU/lmr/m/n/10.5 184
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 98
+ \TU/lmr/m/n/10.5 188
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 99
+ \TU/lmr/m/n/10.5 190
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 100
+ \TU/lmr/m/n/10.5 191
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 101
+ \TU/lmr/m/n/10.5 195
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 102
+ \TU/lmr/m/n/10.5 197
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 103
+ \TU/lmr/m/n/10.5 198
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 104
+ \TU/lmr/m/n/10.5 199
+ []
+
+
+Overfull \hbox (2.61247pt too wide) detected at line 105
+ \TU/lmr/bx/n/10.5 202
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 106
+ \TU/lmr/m/n/10.5 204
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 107
+ \TU/lmr/m/n/10.5 205
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 108
+ \TU/lmr/m/n/10.5 209
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 109
+ \TU/lmr/m/n/10.5 211
+ []
+
+
+Overfull \hbox (2.61247pt too wide) detected at line 110
+ \TU/lmr/bx/n/10.5 214
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 111
+ \TU/lmr/m/n/10.5 214
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 112
+ \TU/lmr/m/n/10.5 215
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 113
+ \TU/lmr/m/n/10.5 216
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 114
+ \TU/lmr/m/n/10.5 217
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 115
+ \TU/lmr/m/n/10.5 219
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 116
+ \TU/lmr/m/n/10.5 222
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 117
+ \TU/lmr/m/n/10.5 225
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 118
+ \TU/lmr/m/n/10.5 227
+ []
+
 )
 \tf@toc=\write6
 \openout6 = `main.toc'.
 
- [5] [6
+ [6] [1
 
-] [1
 
 
 ] [2
 
 ]
-\openout2 = `chapters/part_01/p1_ch01.aux'.
+\openout2 = `./chapters/part_01/p1_ch01.aux'.
 
  (./chapters/part_01/p1_ch01.tex
 Chapter 1.
@@ -1467,6 +1713,7 @@ Package fontspec Info:
 (fontspec)             - 'normal' (m/n) with NFSS spec.:
 (fontspec)             <->"[FandolKai-Regular.otf]/OT:script=hani;language=dflt;"
 
+LaTeX Font Info:    Calculating math sizes for size <8.3334> on input line 22.
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
@@ -2162,35 +2409,526 @@ File: figures/part_02/p2_ch06/deeplab.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [131] [132]) [133] (./chapters/back_cover.tex [134
+ [131] [132]) [133] [134
+\def\@LN@column{1}
+
+
+
+] [135
+
+] [136
+
+]
+\openout2 = `./chapters/part_03/p3_ch01.aux'.
+
+ (./chapters/part_03/p3_ch01.tex
+Chapter 11.
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [137
+
+
+]
+File: figures/part_03/p3_ch01/tokenization_process.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch01/tokenization_process.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [138]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [139]
+File: figures/part_03/p3_ch01/word_character.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch01/word_character.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [140]
+File: figures/part_03/p3_ch01/token_granularity.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch01/token_granularity.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [141]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [142]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [143]
+File: figures/part_03/p3_ch01/bpe_1.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch01/bpe_1.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [144]
+File: figures/part_03/p3_ch01/bpe_2.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch01/bpe_2.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [145]
+Underfull \vbox (badness 1092) has occurred while \output is active []
+
+ [146] [147]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [148]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [149]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [150]
+File: figures/part_03/p3_ch01/wordpiece.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch01/wordpiece.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [151]
+File: figures/part_03/p3_ch01/wordpiece_tokenization.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch01/wordpiece_tokenization.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [152]) [153]
+\openout2 = `./chapters/part_03/p3_ch02.aux'.
+
+ (./chapters/part_03/p3_ch02.tex
+Chapter 12.
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [154
+
+
+
+
+]
+File: figures/part_03/p3_ch02/cosine_similarity.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch02/cosine_similarity.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [155]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [156]
+File: figures/part_03/p3_ch02/dense_embedding.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch02/dense_embedding.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [157]
+File: figures/part_03/p3_ch02/word2vec.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch02/word2vec.pdf>
+ [158]
+File: figures/part_03/p3_ch02/cbow.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch02/cbow.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [159] [160]
+File: figures/part_03/p3_ch02/skip_gram.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch02/skip_gram.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [161] [162]
+File: figures/part_03/p3_ch02/negative_sampling.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch02/negative_sampling.pdf>
+File: figures/part_03/p3_ch02/word2vec_analogy.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch02/word2vec_analogy.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [163]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [164]) [165]
+\openout2 = `./chapters/part_03/p3_ch03.aux'.
+
+ (./chapters/part_03/p3_ch03.tex
+Chapter 13.
+File: figures/part_03/p3_ch03/limitation_fcn.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch03/limitation_fcn.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [166
+
+
+
+
+]
+File: figures/part_03/p3_ch03/limitation_cnn.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch03/limitation_cnn.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [167]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [168]
+File: figures/part_03/p3_ch03/rnn_cell.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch03/rnn_cell.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [169]
+File: figures/part_03/p3_ch03/rnn_architecture.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch03/rnn_architecture.pdf>
+ [170]
+File: figures/part_03/p3_ch03/rnn_fold.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch03/rnn_fold.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [171]
+File: figures/part_03/p3_ch03/rnn_forward.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch03/rnn_forward.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [172]
+File: figures/part_03/p3_ch03/rnn_computation.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch03/rnn_computation.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [173]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [174]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [175]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [176]
+File: figures/part_03/p3_ch03/rnn_io.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch03/rnn_io.pdf>
+File: figures/part_03/p3_ch03/many_to_many.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch03/many_to_many.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [177]
+File: figures/part_03/p3_ch03/encoder_decoder_architecture.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch03/encoder_decoder_architecture.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [178]
+File: figures/part_03/p3_ch03/activation_comparison.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch03/activation_comparison.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [179]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [180]
+File: figures/part_03/p3_ch03/gradient_magnitude.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch03/gradient_magnitude.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [181]
+File: figures/part_03/p3_ch03/long_term_dependency.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch03/long_term_dependency.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [182]) [183]
+\openout2 = `./chapters/part_03/p3_ch04.aux'.
+
+ (./chapters/part_03/p3_ch04.tex
+Chapter 14.
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [184
+
+
+
+
+]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [185]
+File: figures/part_03/p3_ch04/gate_mechanism.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch04/gate_mechanism.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [186]
+File: figures/part_03/p3_ch04/gate_addition.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch04/gate_addition.pdf>
+File: figures/part_03/p3_ch04/gate_and_rnn.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch04/gate_and_rnn.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [187]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [188]
+File: figures/part_03/p3_ch04/lstm_blackbox.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch04/lstm_blackbox.pdf>
+File: figures/part_03/p3_ch04/lstm_cell_overview.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch04/lstm_cell_overview.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [189]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [190]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [191]
+File: figures/part_03/p3_ch04/cell_update.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch04/cell_update.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [192]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [193]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [194]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [195]
+File: figures/part_03/p3_ch04/lstm_cell.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch04/lstm_cell.pdf>
+File: figures/part_03/p3_ch04/lstm_vs_rnn.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch04/lstm_vs_rnn.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [196]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [197]
+Underfull \vbox (badness 1383) has occurred while \output is active []
+
+ [198]
+File: figures/part_03/p3_ch04/gru_cell.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch04/gru_cell.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [199]
+File: figures/part_03/p3_ch04/gru_cell_version.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch04/gru_cell_version.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [200]) [201]
+\openout2 = `./chapters/part_03/p3_ch05.aux'.
+
+ (./chapters/part_03/p3_ch05.tex
+Chapter 15.
+File: figures/part_03/p3_ch05/rnn_structures.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch05/rnn_structures.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [202
+
+
+
+
+]
+File: figures/part_03/p3_ch05/translation_mission.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch05/translation_mission.pdf>
+File: figures/part_03/p3_ch05/encoder_decoder.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch05/encoder_decoder.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [203]
+File: figures/part_03/p3_ch05/seq2seq_encoder.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch05/seq2seq_encoder.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [204]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [205] [206]
+File: figures/part_03/p3_ch05/seq2seq_decoder.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch05/seq2seq_decoder.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [207]
+File: figures/part_03/p3_ch05/seq2seq_full.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch05/seq2seq_full.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [208]
+File: figures/part_03/p3_ch05/seq2seq_teacher_forcing.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch05/seq2seq_teacher_forcing.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [209]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [210]
+File: figures/part_03/p3_ch05/seq2seq_train_infer.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch05/seq2seq_train_infer.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [211]
+File: figures/part_03/p3_ch05/seq2seq_context.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch05/seq2seq_context.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [212]) [213]
+\openout2 = `./chapters/part_03/p3_ch06.aux'.
+
+ (./chapters/part_03/p3_ch06.tex
+Chapter 16.
+File: figures/part_03/p3_ch06/attention_score.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch06/attention_score.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [214
+
+
+
+
+]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [215]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [216]
+File: figures/part_03/p3_ch06/additive_attention.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch06/additive_attention.pdf>
+
+Underfull \vbox (badness 5756) has occurred while \output is active []
+
+ [217]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [218]
+File: figures/part_03/p3_ch06/decoder_comparison.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch06/decoder_comparison.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [219]
+File: figures/part_03/p3_ch06/attention_seq2seq_decoder.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch06/attention_seq2seq_decoder.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [220]
+File: figures/part_03/p3_ch06/attention_matrix.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch06/attention_matrix.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [221]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [222]
+File: figures/part_03/p3_ch06/dot_product_attention.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch06/dot_product_attention.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [223]
+File: figures/part_03/p3_ch06/additive_dot_product.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch06/additive_dot_product.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [224]
+LaTeX Font Info:    Calculating math sizes for size <14> on input line 247.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 247.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 247.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 247.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 247.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 247.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 247.
+
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [225]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [226]
+File: figures/part_03/p3_ch06/coreference_problem.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch06/coreference_problem.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [227]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [228] [229]
+File: figures/part_03/p3_ch06/self_attention.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch06/self_attention.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [230]) [231] (./chapters/back_cover.tex [232
 \def\@LN@column{1}
 
 
 
 
 
-]
-File: figures/back_cover/wechat_pay.png Graphic file (type bmp)
-<figures/back_cover/wechat_pay.png>
-File: figures/back_cover/ali_pay.png Graphic file (type bmp)
-<figures/back_cover/ali_pay.png>
- [135] [136
+] [233] [234
 
-]) (temp/main.aux (temp/chapters/part_01/p1_ch01.aux) (temp/./chapters/part_01/p1_ch02.aux) (temp/./chapters/part_01/p1_ch03.aux) (temp/./chapters/part_01/p1_ch04.aux) (temp/./chapters/part_02/p2_ch01.aux) (temp/./chapters/part_02/p2_ch02.aux) (temp/./chapters/part_02/p2_ch03.aux) (temp/./chapters/part_02/p2_ch04.aux) (temp/./chapters/part_02/p2_ch05.aux) (temp/./chapters/part_02/p2_ch06.aux))
+]) (temp/main.aux (temp/./chapters/part_01/p1_ch01.aux) (temp/./chapters/part_01/p1_ch02.aux) (temp/./chapters/part_01/p1_ch03.aux) (temp/./chapters/part_01/p1_ch04.aux) (temp/./chapters/part_02/p2_ch01.aux) (temp/./chapters/part_02/p2_ch02.aux) (temp/./chapters/part_02/p2_ch03.aux) (temp/./chapters/part_02/p2_ch04.aux) (temp/./chapters/part_02/p2_ch05.aux) (temp/./chapters/part_02/p2_ch06.aux) (temp/./chapters/part_03/p3_ch01.aux) (temp/./chapters/part_03/p3_ch02.aux) (temp/./chapters/part_03/p3_ch03.aux) (temp/./chapters/part_03/p3_ch04.aux) (temp/./chapters/part_03/p3_ch05.aux) (temp/./chapters/part_03/p3_ch06.aux))
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2022/08/05>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 9051E24D77E471FAB47599725C101010;8554.
+(rerunfilecheck)             Checksum: 4211EF1BA4468007C5FE95DF4790DBC8;14803.
  ) 
 Here is how much of TeX's memory you used:
- 53006 strings out of 468168
- 1356498 string characters out of 5436524
- 1828902 words of memory out of 5000000
- 80668 multiletter control sequences out of 15000+600000
- 654024 words of font info for 223 fonts, out of 8000000 for 9000
+ 54116 strings out of 468168
+ 1404651 string characters out of 5436524
+ 1861041 words of memory out of 5000000
+ 81642 multiletter control sequences out of 15000+600000
+ 665336 words of font info for 292 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 108i,17n,131p,1271b,1679s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 108i,17n,131p,1271b,1351s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on temp/main.xdv (144 pages, 2469356 bytes).
+Output written on temp/main.xdv (242 pages, 4241556 bytes).

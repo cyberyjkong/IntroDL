@@ -1,0 +1,141 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内统一，主色为典雅紫）==========
+\definecolor{hidFill}{RGB}{199,203,243}  % 主色：浅紫蓝
+\definecolor{hidLine}{RGB}{52,58,143}   % 主色：深紫蓝
+\definecolor{outFill}{RGB}{243,199,199}  % 警示/截断：浅红
+\definecolor{outLine}{RGB}{143,52,52}   % 警示/截断：深红
+\definecolor{inFill}{RGB}{183,224,177}   % 匹配成功：浅绿
+\definecolor{inLine}{RGB}{32,102,32}    % 匹配成功：深绿
+\definecolor{neuFill}{RGB}{240,243,246}  % 中性填充：浅灰
+\definecolor{neuLine}{RGB}{130,140,155}  % 中性线条：中灰
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.4mm, width=1.9mm]}, line width=.85pt},
+    % 节点样式定义
+    vNode/.style={circle, draw=hidLine, fill=hidFill!45, line width=.75pt, minimum size=0.54cm},
+    padNode/.style={circle, draw=neuLine, fill=neuFill, dashed, line width=.65pt, minimum size=0.54cm},
+    truncNode/.style={circle, draw=outLine, fill=outFill!40, dashed, line width=.65pt, minimum size=0.54cm},
+    fcnNode/.style={circle, draw=hidLine, fill=white, line width=.75pt, minimum size=0.50cm},
+    hidNode/.style={circle, draw=hidLine, fill=hidFill, line width=.75pt, minimum size=0.50cm},
+    outNode/.style={circle, draw=hidLine, fill=hidLine, text=white, line width=.75pt, minimum size=0.50cm}
+  ]
+
+  % 【参考基准】：固定 6-槽位 接收窗口背景底线（虚线轻描）
+  \draw[rounded corners=4pt, draw=hidLine!25, dashed, fill=hidFill!6, line width=.6pt]
+    (0.4, -0.1) rectangle (7.0, 4.9);
+  \node[font=\scriptsize\bfseries, text=hidLine!70, anchor=west] at (0.6, 4.7)
+    {Fixed 6-Slot Window};
+
+  % 【左侧】：三组垂直排列的输入序列
+  % ---------- 1. Input 1 (短序列：1 词 + 5 填充) ----------
+  \node[font=\footnotesize\bfseries, text=black!85] at (1.5, 5.5) {Input 1};
+  \node[font=\scriptsize, text=neuLine] at (1.5, 5.15) {len $= 1$};
+
+  \node[vNode] at (1.5, 4.3) {$x_1$};
+  \node[padNode] at (1.5, 3.5) {\tiny PAD};
+  \node[padNode] at (1.5, 2.7) {\tiny PAD};
+  \node[padNode] at (1.5, 1.9) {\tiny PAD};
+  \node[padNode] at (1.5, 1.1) {\tiny PAD};
+  \node[padNode] at (1.5, 0.3) {\tiny PAD};
+
+  \node[font=\scriptsize, text=neuLine!90!black] at (1.5, -0.4) {pad with 5 PADs};
+  \node[font=\tiny, text=neuLine] at (1.5, -0.7) {(waste $+$ noise)};
+
+  % ---------- 2. Input 2 (刚好匹配：6 词) ----------
+  \node[font=\footnotesize\bfseries, text=black!85] at (3.75, 5.5) {Input 2};
+  \node[font=\scriptsize, text=inLine] at (3.75, 5.15) {len $= 6$};
+
+  \node[vNode] at (3.75, 4.3) {$x_1$};
+  \node[vNode] at (3.75, 3.5) {$x_2$};
+  \node[vNode] at (3.75, 2.7) {$x_3$};
+  \node[vNode] at (3.75, 1.9) {$x_4$};
+  \node[vNode] at (3.75, 1.1) {$x_5$};
+  \node[vNode] at (3.75, 0.3) {$x_6$};
+
+  \node[font=\scriptsize\bfseries, text=inLine] at (3.75, -0.4) {exact fit};
+  \node[font=\tiny, text=inLine] at (3.75, -0.7) {(perfect match)};
+
+  % ---------- 3. Input 3 (超长序列：6 词进入 + 3 词截断) ----------
+  \node[font=\footnotesize\bfseries, text=black!85] at (6.0, 5.5) {Input 3};
+  \node[font=\scriptsize, text=outLine] at (6.0, 5.15) {len $= 9$};
+
+  \node[vNode] at (6.0, 4.3) {$x_1$};
+  \node[vNode] at (6.0, 3.5) {$x_2$};
+  \node[vNode] at (6.0, 2.7) {$x_3$};
+  \node[vNode] at (6.0, 1.9) {$x_4$};
+  \node[vNode] at (6.0, 1.1) {$x_5$};
+  \node[vNode] at (6.0, 0.3) {$x_6$};
+
+  % 红色截断线与警示标
+  \draw[line width=1.1pt, outLine, dashed] (5.1, -0.1) -- (6.9, -0.1);
+
+  % 丢失截断的节点
+  \node[truncNode] at (6.0, -0.5) {\footnotesize\color{outLine}$x_7$};
+  \node[truncNode] at (6.0, -1.3) {\footnotesize\color{outLine}$x_8$};
+  \node[truncNode] at (6.0, -2.1) {\footnotesize\color{outLine}$x_9$};
+
+  \node[font=\scriptsize\bfseries, text=outLine] at (6.0, -2.7) {lost 3 tokens};
+  \node[font=\tiny, text=outLine] at (6.0, -3.0) {(context discarded)};
+
+  % 【中间】：流动箭头
+  \draw[arr, draw=hidLine, line width=1.2pt] (7.5, 2.3) -- (8.9, 2.3);
+  \node[font=\scriptsize\bfseries, text=hidLine] at (8.2, 2.65) {feed into};
+
+  % 【右侧】：FCN 架构 (6 -> 4 -> 1)
+  % 节点位置定义
+  % Layer 1: 输入层 (6 个节点，高度与左侧 6 槽位完全对齐)
+  \foreach \y [count=\i] in {4.3, 3.5, 2.7, 1.9, 1.1, 0.3}{
+    \coordinate (in-\i) at (9.6, \y);
+  }
+
+  % Layer 2: 隐藏层 (4 个节点)
+  \foreach \y [count=\j] in {3.5, 2.7, 1.9, 1.1}{
+    \coordinate (hid-\j) at (12.2, \y);
+  }
+
+  % Layer 3: 输出层 (1 个节点)
+  \coordinate (out-1) at (14.4, 2.3);
+
+  % 1. 全连接网络权重连线 (浅紫细线)
+  \foreach \i in {1,...,6}{
+    \foreach \j in {1,...,4}{
+      \draw[line width=.35pt, hidLine!35] (in-\i) -- (hid-\j);
+    }
+  }
+  \foreach \j in {1,...,4}{
+    \draw[line width=.5pt, hidLine!65] (hid-\j) -- (out-1);
+  }
+
+  % 2. 绘制各层节点
+  % 输入层节点
+  \foreach \i in {1,...,6}{
+    \node[fcnNode] at (in-\i) {};
+  }
+  % 隐藏层节点
+  \foreach \j in {1,...,4}{
+    \node[hidNode] at (hid-\j) {};
+  }
+  % 输出层节点与输出箭头
+  \node[outNode] at (out-1) {};
+  \draw[arr, draw=hidLine, line width=1pt] (out-1) -- ++(1.1, 0)
+    node[right=2pt, font=\footnotesize\bfseries, text=hidLine] {$\hat{y}$};
+
+  % 3. 网络层标题
+  \node[font=\footnotesize\bfseries, text=hidLine] at (9.6, 5.5) {Input Layer};
+  \node[font=\scriptsize, text=neuLine] at (9.6, 5.15) {6 nodes};
+
+  \node[font=\footnotesize\bfseries, text=hidLine] at (12.2, 5.5) {Hidden Layer};
+  \node[font=\scriptsize, text=neuLine] at (12.2, 5.15) {4 nodes};
+
+  \node[font=\footnotesize\bfseries, text=hidLine] at (14.4, 5.5) {Output};
+  \node[font=\scriptsize, text=neuLine] at (14.4, 5.15) {1 node};
+
+\end{tikzpicture}
+\end{document}

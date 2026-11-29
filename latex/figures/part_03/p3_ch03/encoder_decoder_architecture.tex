@@ -1,0 +1,126 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{neuFill}{RGB}{230,230,230}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.2mm, width=1.8mm]}, line width=.7pt},
+    unit/.style={rounded corners=4pt, line width=.8pt, draw=hidLine, fill=hidFill, fill opacity=.25},
+    dashbox/.style={rounded corners=6pt, dashed, line width=.6pt, draw=neuLine}
+  ]
+
+  % ========== 初始状态 ==========
+  \draw[arr] (0.6,3.9) -- (1.6,3.9);
+  \node[font=\footnotesize, text=hidLine] at (1.1,4.15) {$h_0$};
+
+  % ========== 上排：编码器（输入在上方，4 个 cell）==========
+  \foreach \bx/\lb in {1.6/1, 5.4/2, 9.2/3, 13.4/T}{%
+    \draw[unit] (\bx,2.8) rectangle ++(2.6,2.5);
+    % h 进入
+    \draw[arr] (\bx,3.9) -- ({\bx+0.72},3.9);
+    \node[font=\scriptsize, text=hidLine] at ({\bx+0.35},4.2) {$W_{hh}$};
+    % 输入从上方进入
+    \draw[arr] ({\bx+1.05},5.3) -- ({\bx+1.05},4.24);
+    \node[font=\scriptsize, text=inLine, anchor=east] at ({\bx+0.95},4.8) {$W_{xh}$};
+    % 偏置 b 挪到下方
+    \draw[line width=.6pt, draw=neuLine, fill=neuFill] ({\bx+1.05},3.1) circle (0.2);
+    \node[font=\scriptsize, text=neuLine] at ({\bx+1.05},3.1) {$b$};
+    \draw[arr] ({\bx+1.05},3.3) -- ({\bx+1.05},3.56);
+    % 相加 + 激活
+    \draw[line width=.7pt, draw=orLine, fill=white] ({\bx+1.05},3.9) circle (0.3);
+    \node[font=\scriptsize\bfseries, text=orLine] at ({\bx+1.05},3.9) {$+$};
+    \draw[arr] ({\bx+1.35},3.9) -- ({\bx+1.58},3.9);
+    \draw[line width=.7pt, draw=orLine, fill=orFill] ({\bx+1.9},3.9) circle (0.3);
+    \node[font=\scriptsize, text=orLine] at ({\bx+1.9},3.9) {$f$};
+    \node[font=\scriptsize, text=gray] at ({\bx+1.9},3.45) {activation};
+    \draw[arr] ({\bx+2.2},3.9) -- ({\bx+2.6},3.9);
+    % 绿色输入球在上方
+    \draw[line width=.8pt, draw=inLine, fill=inFill] ({\bx+1.05},6.25) circle (0.5);
+    \node[font=\footnotesize] at ({\bx+1.05},6.25) {$x_{\lb}$};
+    \draw[arr] ({\bx+1.05},5.75) -- ({\bx+1.05},5.3);
+  }
+
+  % ========== 下排：解码器（输入在上方、输出在下方，4 个 cell）==========
+  \foreach \bx/\lb/\inlb in {1.6/1/\langle s\rangle, 5.4/2/y_1, 9.2/3/y_2, 13.4/S/y_{S-1}}{%
+    \draw[unit] (\bx,-3.0) rectangle ++(2.6,2.5);
+    % h 进入
+    \draw[arr] (\bx,-1.9) -- ({\bx+0.72},-1.9);
+    \node[font=\scriptsize, text=hidLine] at ({\bx+0.35},-1.6) {$W_{hh}$};
+    % 输入从上方进入
+    \draw[arr] ({\bx+1.05},-0.5) -- ({\bx+1.05},-1.56);
+    \node[font=\scriptsize, text=inLine, anchor=east] at ({\bx+0.95},-1.0) {$W_{xh}$};
+    % 偏置 b 在下方
+    \draw[line width=.6pt, draw=neuLine, fill=neuFill] ({\bx+1.05},-2.7) circle (0.2);
+    \node[font=\scriptsize, text=neuLine] at ({\bx+1.05},-2.7) {$b$};
+    \draw[arr] ({\bx+1.05},-2.5) -- ({\bx+1.05},-2.24);
+    % 相加 + 激活
+    \draw[line width=.7pt, draw=orLine, fill=white] ({\bx+1.05},-1.9) circle (0.3);
+    \node[font=\scriptsize\bfseries, text=orLine] at ({\bx+1.05},-1.9) {$+$};
+    \draw[arr] ({\bx+1.35},-1.9) -- ({\bx+1.58},-1.9);
+    \draw[line width=.7pt, draw=orLine, fill=orFill] ({\bx+1.9},-1.9) circle (0.3);
+    \node[font=\scriptsize, text=orLine] at ({\bx+1.9},-1.9) {$f$};
+    \node[font=\scriptsize, text=gray] at ({\bx+1.9},-2.35) {activation};
+    \draw[arr] ({\bx+2.2},-1.9) -- ({\bx+2.6},-1.9);
+    % 绿色输入球在上方
+    \draw[line width=.8pt, draw=inLine, fill=inFill] ({\bx+1.05},0.45) circle (0.5);
+    \node[font=\footnotesize] at ({\bx+1.05},0.45) {$\inlb$};
+    \draw[arr] ({\bx+1.05},-0.05) -- ({\bx+1.05},-0.5);
+    % 输出列在下方（共享 W_hy）
+    \draw[arr] ({\bx+1.3},-3.0) -- ({\bx+1.3},-3.8);
+    \node[font=\scriptsize, text=outLine, anchor=west] at ({\bx+1.44},-3.4) {$W_{hy}$};
+    \draw[line width=.8pt, draw=neuLine, fill=neuFill] ({\bx+1.3},-4.55) circle (0.75);
+    \node[font=\footnotesize, text=neuLine] at ({\bx+1.3},-4.55) {classifier\\ $+$ softmax};
+    \draw[arr] ({\bx+1.3},-5.3) -- ({\bx+1.3},-5.7);
+    \draw[line width=.8pt, draw=outLine, fill=outFill] ({\bx+1.3},-6.18) circle (0.48);
+    \node[font=\footnotesize] at ({\bx+1.3},-6.18) {$y_{\lb}$};
+  }
+
+  % ========== 编码器内部状态链 ==========
+  \draw[arr] (4.2,3.9) -- (5.4,3.9);
+  \node[font=\footnotesize, text=hidLine] at (4.8,4.15) {$h_1$};
+  \draw[arr] (8.0,3.9) -- (9.2,3.9);
+  \node[font=\footnotesize, text=hidLine] at (8.6,4.15) {$h_2$};
+  \draw[arr] (11.8,3.9) -- (13.4,3.9);
+  \node[font=\footnotesize] at (12.6,4.2) {$\cdots$};
+  \node[font=\footnotesize, text=hidLine] at (12.6,3.6) {$h_{T-1}$};
+
+  % ========== 解码器内部状态链 ==========
+  \draw[arr] (4.2,-1.9) -- (5.4,-1.9);
+  \draw[arr] (8.0,-1.9) -- (9.2,-1.9);
+  \draw[arr] (11.8,-1.9) -- (13.4,-1.9);
+  \node[font=\footnotesize] at (12.6,-1.6) {$\cdots$};
+
+  % ========== 省略号 ==========
+  \node[font=\footnotesize] at (12.6,6.25) {$\cdots$};   % 编码器输入
+  \node[font=\footnotesize] at (12.6,0.45) {$\cdots$};   % 解码器输入
+  \node[font=\footnotesize] at (12.6,-6.18) {$\cdots$};  % 解码器输出
+
+  % ========== 上下文向量：上排右端 -> 贴边弯折 -> 下排左端 ==========
+  \draw[arr, rounded corners=8pt, line width=.8pt, draw=hidLine]
+    (16.0,3.9) -- (16.9,3.9) -- (16.9,1.85) -- (0.8,1.85) -- (0.8,-1.9) -- (1.6,-1.9);
+  \node[font=\footnotesize, text=hidLine, anchor=west] at (17.05,2.9) {$h_T$};
+  \node[font=\scriptsize, text=gray, anchor=west] at (17.05,2.45) {上下文向量};
+
+  % ========== 两个虚线框 + 分组标题 ==========
+  \draw[dashbox] (1.2,2.5) rectangle (16.4,7.0);
+  \node[font=\small, text=neuLine] at (8.8,7.35) {编码器（Encoder）};
+  \draw[dashbox] (1.2,1.2) rectangle (16.4,-6.9);
+  \node[font=\small, text=neuLine] at (8.8,-7.3) {解码器（Decoder）};
+
+\end{tikzpicture}
+\end{document}

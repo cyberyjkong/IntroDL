@@ -1,0 +1,134 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== 配色规范（全书统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（Tokens）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFill}{RGB}{250,224,180}       % 柔杏暖橙（Subword / 亮点）
+\definecolor{orLine}{RGB}{190,110,20}        % 金棕色
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红（Token IDs）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{neuFill}{RGB}{232,232,232}      % 浅银灰
+\definecolor{neuLine}{RGB}{100,105,115}      % 中灰色
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=neuLine},
+    box/.style={rounded corners=3.5pt, line width=0.8pt},
+    tok/.style={rounded corners=3.5pt, line width=0.8pt, draw=inLine, fill=inFill, minimum height=0.62cm, font=\small\ttfamily, text=inLine},
+    idbox/.style={rounded corners=3.5pt, line width=0.8pt, draw=outLine, fill=outFill, minimum height=0.62cm, font=\small\ttfamily, text=outLine},
+    cntbox/.style={rounded corners=3.5pt, line width=0.85pt, minimum height=0.65cm, font=\small\bfseries}
+]
+
+  % =========================================================================
+  % 【左列】Word-Level (1 Token)
+  % =========================================================================
+  \begin{scope}[shift={(0, 0)}]
+    % 标题
+    \node[font=\normalsize\bfseries, text=black] at (1.80, 5.65) {Word-Level};
+
+    % 1. 原始文本 (Raw Text)
+    \node[font=\footnotesize\bfseries, text=neuLine!90!black, anchor=east] at (-0.20, 4.80) {Raw Text};
+    \node[box, draw=neuLine!80, fill=white, minimum width=3.2cm, minimum height=0.65cm] 
+      (rawA) at (1.80, 4.80) {\texttt{"sunflowers"}};
+
+    % 2. 词元 (Tokens: 1 个完整单词)
+    \node[font=\footnotesize\bfseries, text=inLine, anchor=east] at (-0.20, 3.65) {Tokens};
+    \node[tok, minimum width=2.6cm] (tokA) at (1.80, 3.65) {"sunflowers"};
+    \draw[arr] (rawA.south) -- (tokA.north);
+
+    % 3. 词元编号 (Token IDs: 1 个编号)
+    \node[font=\footnotesize\bfseries, text=outLine, anchor=east] at (-0.20, 2.30) {Token IDs};
+    \node[idbox, minimum width=2.0cm] (idA) at (1.80, 2.30) {5241};
+    \draw[arr] (tokA.south) -- (idA.north);
+
+    % 4. 统计标签 (Token Count)
+    \node[font=\footnotesize\bfseries, text=inLine, anchor=east] at (-0.20, 1.15) {Token Count};
+    \node[cntbox, draw=inLine, fill=inFill!35, text=inLine, minimum width=2.4cm] 
+      (cntA) at (1.80, 1.15) {1 Token};
+    \draw[arr, line width=0.85pt] (idA.south) -- (cntA.north);
+  \end{scope}
+
+  % =========================================================================
+  % 【中列】Character-Level (10 Tokens) —— 间隙优化对齐
+  % =========================================================================
+  \begin{scope}[shift={(4.4, 0)}]
+    % 标题
+    \node[font=\normalsize\bfseries, text=black] at (2.20, 5.65) {Character-Level};
+
+    % 1. 原始文本 (Raw Text)
+    \node[box, draw=neuLine!80, fill=white, minimum width=4.8cm, minimum height=0.65cm] 
+      (rawB) at (2.20, 4.80) {\texttt{"sunflowers"}};
+
+    % 2. 词元序列 (Tokens: 10 个独立字符，中心对齐在 x = 2.20)
+    \foreach \idx/\c/\x in {
+      1/s/0.13, 2/u/0.59, 3/n/1.05, 4/f/1.51, 5/l/1.97, 
+      6/o/2.43, 7/w/2.89, 8/e/3.35, 9/r/3.81, 10/s/4.27
+    }{%
+      \node[tok, minimum width=0.42cm] (tokB\idx) at (\x, 3.65) {\c};
+      \draw[arr] (rawB.south -| tokB\idx.north) -- (tokB\idx.north);
+    }
+
+    % 3. 词元编号 (Token IDs: 10 个单字符编号)
+    \foreach \idx/\id/\x in {
+      1/19/0.13, 2/21/0.59, 3/14/1.05, 4/6/1.51,  5/12/1.97, 
+      6/15/2.43, 7/23/2.89, 8/5/3.35,  9/18/3.81, 10/19/4.27
+    }{%
+      \node[idbox, minimum width=0.42cm] (idB\idx) at (\x, 2.30) {\tiny\id};
+      \draw[arr] (tokB\idx.south) -- (idB\idx.north);
+    }
+
+    % 4. 统计标签 (Token Count: 10 个字符编号汇聚)
+    \node[cntbox, draw=outLine, fill=outFill!35, text=outLine, minimum width=2.4cm] 
+      (cntB) at (2.20, 1.15) {10 Tokens};
+    \foreach \idx in {1,...,10} {
+      \draw[arr, draw=neuLine!75] (idB\idx.south) -- (cntB.north);
+    }
+  \end{scope}
+
+  % =========================================================================
+  % 【右列】Subword-Level (3 Tokens) —— 间隙优化对齐
+  % =========================================================================
+  \begin{scope}[shift={(9.8, 0)}]
+    % 标题
+    \node[font=\normalsize\bfseries, text=black] at (2.20, 5.65) {Subword-Level};
+
+    % 1. 原始文本 (Raw Text)
+    \node[box, draw=neuLine!80, fill=white, minimum width=4.4cm, minimum height=0.65cm] 
+      (rawC) at (2.20, 4.80) {\texttt{"sunflowers"}};
+
+    % 2. 词元序列 (Tokens: 拆分为 "sun", "flower", "s")
+    \node[tok, minimum width=1.15cm] (tokC1) at (0.80, 3.65) {"sun"};
+    \node[tok, minimum width=1.65cm] (tokC2) at (2.35, 3.65) {"flower"};
+    \node[tok, minimum width=0.85cm] (tokC3) at (3.75, 3.65) {"s"};
+
+    \draw[arr] (rawC.south -| tokC1.north) -- (tokC1.north);
+    \draw[arr] (rawC.south -| tokC2.north) -- (tokC2.north);
+    \draw[arr] (rawC.south -| tokC3.north) -- (tokC3.north);
+
+    % 3. 词元编号 (Token IDs: 3 个子词编号)
+    \node[idbox, minimum width=1.15cm] (idC1) at (0.80, 2.30) {3142};
+    \node[idbox, minimum width=1.65cm] (idC2) at (2.35, 2.30) {6829};
+    \node[idbox, minimum width=0.85cm] (idC3) at (3.75, 2.30) {83};
+
+    \draw[arr] (tokC1.south) -- (idC1.north);
+    \draw[arr] (tokC2.south) -- (idC2.north);
+    \draw[arr] (tokC3.south) -- (idC3.north);
+
+    % 4. 统计标签 (Token Count: 3 个子词编号汇聚)
+    \node[cntbox, draw=orLine, fill=orFill!45, text=orLine!90!black, minimum width=2.4cm] 
+      (cntC) at (2.20, 1.15) {3 Tokens};
+    \draw[arr, draw=neuLine!75] (idC1.south) -- (cntC.north);
+    \draw[arr, line width=0.85pt] (idC2.south) -- (cntC.north);
+    \draw[arr, draw=neuLine!75] (idC3.south) -- (cntC.north);
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

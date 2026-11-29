@@ -1,0 +1,114 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{neuFill}{RGB}{230,230,230}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2mm, width=1.6mm]}, line width=.6pt},
+    hbox/.style={rounded corners=2pt, line width=.7pt, draw=hidLine, fill=hidFill, fill opacity=.4},
+    chunk/.style={rounded corners=1pt, line width=.6pt, draw=inLine, fill=inFill, fill opacity=.8},
+    cont/.style={rounded corners=4pt, line width=.9pt, draw=orLine, fill=orFill, fill opacity=.25},
+    cell/.style={rounded corners=4pt, line width=.8pt, draw=hidLine, fill=hidFill, fill opacity=.25}
+  ]
+
+  % ##################################################
+  % ########## 左面板：短句 ##########
+  % ##################################################
+  \node[font=\small, text=neuLine] at (3.2,8.6) {short source};
+
+  \foreach \cx/\lb in {1.6/1, 3.2/2, 4.8/3}{%
+    \draw[hbox] ({\cx-0.6},7.3) rectangle ++(1.2,0.6);
+    \node[font=\scriptsize, text=hidLine] at (\cx,7.6) {$h_{\lb}$};
+  }
+  \draw[arr, draw=hidLine] (1.6,7.3) -- (2.4,5.6);
+  \draw[arr, draw=hidLine] (3.2,7.3) -- (3.2,5.6);
+  \draw[arr, draw=hidLine] (4.8,7.3) -- (4.0,5.6);
+
+  % 容器；c 在框外；内部间距全相等（边距=间隙=0.12）
+  \draw[cont] (1.7,3.4) rectangle (4.7,5.6);
+  \node[font=\footnotesize\bfseries, text=orLine, anchor=east] at (1.55,4.5) {$c$};
+  % 三块：从上到下 h1 h2 h3
+  \draw[chunk] (1.82,4.91) rectangle ++(2.76,0.57);
+  \node[font=\scriptsize, text=inLine] at (3.2,5.195) {$h_1$};
+  \draw[chunk] (1.82,4.21) rectangle ++(2.76,0.57);
+  \node[font=\scriptsize, text=inLine] at (3.2,4.495) {$h_2$};
+  \draw[chunk] (1.82,3.52) rectangle ++(2.76,0.57);
+  \node[font=\scriptsize, text=inLine] at (3.2,3.805) {$h_3$};
+  \draw[{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}, line width=.6pt, draw=neuLine] (5.0,3.4) -- (5.0,5.6);
+  \node[font=\scriptsize, text=neuLine, anchor=west] at (5.15,4.5) {$n_h$};
+
+  \draw[arr, draw=hidLine] (3.2,3.4) -- (3.2,2.9);
+  \draw[cell] (2.4,2.2) rectangle (4.0,2.9);
+  \node[font=\footnotesize, text=hidLine] at (3.2,2.55) {decoder};
+  \node[font=\scriptsize, text=inLine] at (3.2,1.75) {all words recovered};
+
+  % ##################################################
+  % ########## 右面板：长句，8 框关于中线对称 ##########
+  % ##################################################
+  \node[font=\small, text=neuLine] at (11.2,8.6) {long source};
+
+  % h1..h6, cdots, hT：h4 与 h5 关于 x=11.2 镜像
+  \foreach \cx/\lb in {7.7/1, 8.7/2, 9.7/3, 10.7/4, 11.7/5, 12.7/6}{%
+    \draw[hbox] ({\cx-0.4},7.3) rectangle ++(0.8,0.6);
+    \node[font=\scriptsize, text=hidLine] at (\cx,7.6) {$h_{\lb}$};
+  }
+  \draw[hbox] (13.3,7.3) rectangle ++(0.8,0.6);
+  \node[font=\scriptsize, text=hidLine] at (13.7,7.6) {$\cdots$};
+  \draw[hbox] (14.3,7.3) rectangle ++(0.8,0.6);
+  \node[font=\scriptsize, text=hidLine] at (14.7,7.6) {$h_T$};
+
+  % 箭头：落点也关于中线镜像
+  \draw[arr, draw=hidLine] (7.7,7.3) -- (9.8,5.6);
+  \draw[arr, draw=hidLine] (8.7,7.3) -- (10.2,5.6);
+  \draw[arr, draw=hidLine] (9.7,7.3) -- (10.6,5.6);
+  \draw[arr, draw=hidLine] (10.7,7.3) -- (11.0,5.6);
+  \draw[arr, draw=hidLine] (11.7,7.3) -- (11.4,5.6);
+  \draw[arr, draw=hidLine] (12.7,7.3) -- (11.8,5.6);
+  \draw[arr, draw=hidLine] (13.7,7.3) -- (12.2,5.6);
+  \draw[arr, draw=hidLine] (14.7,7.3) -- (12.6,5.6);
+
+  % 容器；c 在框外；网格间距全相等（边距=间隙=0.12）
+  \draw[cont] (9.7,3.4) rectangle (12.7,5.6);
+  \node[font=\footnotesize\bfseries, text=orLine, anchor=east] at (9.55,4.5) {$c$};
+  % 从上到下、从左到右：h1 h2 / h3 h4 / h5 h6 / cdots hT
+  \draw[chunk] (9.82,5.08) rectangle ++(1.32,0.4);
+  \node[font=\scriptsize, text=inLine] at (10.48,5.28) {$h_1$};
+  \draw[chunk] (11.26,5.08) rectangle ++(1.32,0.4);
+  \node[font=\scriptsize, text=inLine] at (11.92,5.28) {$h_2$};
+  \draw[chunk] (9.82,4.56) rectangle ++(1.32,0.4);
+  \node[font=\scriptsize, text=inLine] at (10.48,4.76) {$h_3$};
+  \draw[chunk] (11.26,4.56) rectangle ++(1.32,0.4);
+  \node[font=\scriptsize, text=inLine] at (11.92,4.76) {$h_4$};
+  \draw[chunk] (9.82,4.04) rectangle ++(1.32,0.4);
+  \node[font=\scriptsize, text=inLine] at (10.48,4.24) {$h_5$};
+  \draw[chunk] (11.26,4.04) rectangle ++(1.32,0.4);
+  \node[font=\scriptsize, text=inLine] at (11.92,4.24) {$h_6$};
+  \draw[chunk] (9.82,3.52) rectangle ++(1.32,0.4);
+  \node[font=\scriptsize, text=inLine] at (10.48,3.72) {$\cdots$};
+  \draw[chunk] (11.26,3.52) rectangle ++(1.32,0.4);
+  \node[font=\scriptsize, text=inLine] at (11.92,3.72) {$h_T$};
+  \draw[{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}, line width=.6pt, draw=neuLine] (13.0,3.4) -- (13.0,5.6);
+  \node[font=\scriptsize, text=neuLine, anchor=west] at (13.15,4.5) {$n_h$};
+
+  \draw[arr, draw=hidLine] (11.2,3.4) -- (11.2,2.9);
+  \draw[cell] (10.4,2.2) rectangle (12.0,2.9);
+  \node[font=\footnotesize, text=hidLine] at (11.2,2.55) {decoder};
+  \node[font=\scriptsize, text=outLine] at (11.2,1.75) {early words must be guessed};
+
+\end{tikzpicture}
+\end{document}

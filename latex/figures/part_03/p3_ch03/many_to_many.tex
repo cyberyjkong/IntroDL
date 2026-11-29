@@ -1,0 +1,79 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{neuFill}{RGB}{230,230,230}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.2mm, width=1.8mm]}, line width=.7pt},
+    unit/.style={rounded corners=4pt, line width=.8pt, draw=hidLine, fill=hidFill, fill opacity=.25}
+  ]
+
+  % ========== 初始状态 ==========
+  \draw[arr] (0.6,3.9) -- (1.6,3.9);
+  \node[font=\footnotesize, text=hidLine] at (1.1,4.15) {$h_0$};
+
+  % ========== 每个时间步（含逐步输出层）==========
+  \foreach \bx/\lb in {1.6/1, 5.4/2, 9.2/3, 13.4/T}{%
+    % 外框
+    \draw[unit] (\bx,2.8) rectangle ++(2.6,2.5);
+    % h 进入，标 W_hh
+    \draw[arr] (\bx,3.9) -- ({\bx+0.72},3.9);
+    \node[font=\scriptsize, text=hidLine] at ({\bx+0.35},4.2) {$W_{hh}$};
+    % 偏置 b
+    \draw[line width=.6pt, draw=neuLine, fill=neuFill] ({\bx+1.05},5.0) circle (0.2);
+    \node[font=\scriptsize, text=neuLine] at ({\bx+1.05},5.0) {$b$};
+    \draw[arr] ({\bx+1.05},4.8) -- ({\bx+1.05},4.24);
+    % x 进入
+    \draw[arr] ({\bx+1.05},2.8) -- ({\bx+1.05},3.56);
+    \node[font=\scriptsize, text=inLine, anchor=east] at ({\bx+0.95},3.15) {$W_{xh}$};
+    % 相加 + 激活
+    \draw[line width=.7pt, draw=orLine, fill=white] ({\bx+1.05},3.9) circle (0.3);
+    \node[font=\scriptsize\bfseries, text=orLine] at ({\bx+1.05},3.9) {$+$};
+    \draw[arr] ({\bx+1.35},3.9) -- ({\bx+1.58},3.9);
+    \draw[line width=.7pt, draw=orLine, fill=orFill] ({\bx+1.9},3.9) circle (0.3);
+    \node[font=\scriptsize, text=orLine] at ({\bx+1.9},3.9) {$f$};
+    \node[font=\scriptsize, text=gray] at ({\bx+1.9},3.45) {activation};
+    \draw[arr] ({\bx+2.2},3.9) -- ({\bx+2.6},3.9);
+    % 词向量从下送入（圆球上移，箭头缩短 1/3）
+    \draw[line width=.8pt, draw=inLine, fill=inFill] ({\bx+1.05},1.7) circle (0.5);
+    \node[font=\footnotesize] at ({\bx+1.05},1.7) {$x_{\lb}$};
+    \draw[arr] ({\bx+1.05},2.2) -- ({\bx+1.05},2.8);
+    % ===== 输出层：居中放在蓝色框正上方，W_hy 箭头拉长一倍 =====
+    \draw[arr] ({\bx+1.3},5.3) -- ({\bx+1.3},6.1);
+    \node[font=\scriptsize, text=outLine, anchor=west] at ({\bx+1.44},5.7) {$W_{hy}$};
+    \draw[line width=.8pt, draw=neuLine, fill=neuFill] ({\bx+1.3},6.85) circle (0.75);
+    \node[font=\footnotesize, text=neuLine] at ({\bx+1.3},6.85) {classifier\\ $+$ softmax};
+    \draw[arr] ({\bx+1.3},7.6) -- ({\bx+1.3},8.0);
+    \draw[line width=.8pt, draw=outLine, fill=outFill] ({\bx+1.3},8.48) circle (0.48);
+    \node[font=\footnotesize] at ({\bx+1.3},8.48) {$y_{\lb}$};
+  }
+
+  % ========== 状态传递链 ==========
+  \draw[arr] (4.2,3.9) -- (5.4,3.9);
+  \node[font=\footnotesize, text=hidLine] at (4.8,4.15) {$h_1$};
+  \draw[arr] (8.0,3.9) -- (9.2,3.9);
+  \node[font=\footnotesize, text=hidLine] at (8.6,4.15) {$h_2$};
+  \draw[arr] (11.8,3.9) -- (13.4,3.9);
+  \node[font=\footnotesize] at (12.6,4.2) {$\cdots$};
+  \node[font=\footnotesize, text=hidLine] at (12.6,3.6) {$h_{T-1}$};
+
+  % 输入序列的省略号（跟随 x 圆球上移）
+  \node[font=\footnotesize] at (12.6,1.85) {$\cdots$};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,134 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== 配色规范（全书统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（基础字符 Token）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFill}{RGB}{250,224,180}       % 柔杏暖橙（命中子词 / 亮点）
+\definecolor{orLine}{RGB}{190,110,20}        % 金棕色
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（词语节点 / 标题背景）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红（未命中标识）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{neuFill}{RGB}{232,232,232}      % 浅银灰
+\definecolor{neuLine}{RGB}{100,105,115}      % 中灰色
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=neuLine},
+    arrOr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.9pt, draw=orLine},
+    % 单词节点
+    wordbox/.style={rounded corners=3.5pt, draw=hidLine, fill=hidFill!25, line width=0.75pt, minimum height=0.58cm, minimum width=1.50cm, font=\footnotesize\bfseries\ttfamily, text=hidLine},
+    % 词表微型字符框
+    vtokBase/.style={rounded corners=2pt, draw=inLine!70, fill=inFill!40, line width=0.5pt, minimum height=0.42cm, inner sep=2pt, font=\tiny\ttfamily, text=inLine},
+    vtokHitBase/.style={rounded corners=2pt, draw=inLine, fill=inFill, line width=0.75pt, minimum height=0.42cm, inner sep=2pt, font=\tiny\bfseries\ttfamily, text=inLine},
+    vtokSub/.style={rounded corners=2pt, draw=orLine!70, fill=orFill!40, line width=0.5pt, minimum height=0.42cm, inner sep=2pt, font=\tiny\ttfamily, text=orLine!90!black},
+    vtokHitSub/.style={rounded corners=2pt, draw=orLine, fill=orFill, line width=0.8pt, minimum height=0.42cm, inner sep=2pt, font=\tiny\bfseries\ttfamily, text=orLine!90!black},
+    % 未命中候选框（白底，红色问号）
+    candMiss/.style={rounded corners=3pt, draw=neuLine!45, fill=white, line width=0.55pt, inner xsep=6pt, inner ysep=3.5pt, font=\footnotesize\ttfamily, text=neuLine!90!black},
+    % 命中候选框（暖橙底，绿色对号）
+    candHit/.style={rounded corners=3pt, draw=orLine, fill=orFill!50, line width=0.85pt, inner xsep=6pt, inner ysep=3.5pt, font=\footnotesize\bfseries\ttfamily, text=orLine!95!black},
+    % 输出词元胶囊框
+    tokMerge/.style={rounded corners=2.5pt, draw=orLine, fill=orFill, line width=0.75pt, minimum height=0.52cm, inner sep=2.8pt, font=\scriptsize\bfseries\ttfamily, text=orLine!90!black},
+    % 徽章
+    fbadge/.style={rounded corners=2pt, font=\tiny\bfseries, text=outLine, draw=outLine!80, fill=outFill!35, inner sep=1.8pt, minimum height=0.36cm}
+]
+
+  % =========================================================================
+  % 【左侧栏】词表全量展示卡片 (Vocabulary V: 完整列出 15 个 Token)
+  % =========================================================================
+  \draw[rounded corners=5pt, draw=hidLine!50, fill=white, line width=0.75pt] 
+    (0.20, 1.35) rectangle (3.75, 5.65);
+  
+  % 卡片顶栏
+  \draw[rounded corners=4pt, draw=hidLine, fill=hidFill!30, line width=0.75pt] 
+    (0.20, 5.10) rectangle (3.75, 5.65);
+  \node[font=\scriptsize\bfseries, text=hidLine] at (1.975, 5.375) {Vocabulary $\mathcal{V}$ \ ($|\mathcal{V}|=15$)};
+
+  % 1. 基础单字符 (10 个全列出，命中目标 ##e 加粗高亮)
+  \node[font=\tiny\bfseries, text=neuLine!90!black, anchor=west] at (0.35, 4.80) {Base Characters (10):};
+  
+  \node[vtokBase] at (0.65, 4.35) {l};
+  \node[vtokBase] at (1.25, 4.35) {n};
+  \node[vtokBase] at (1.85, 4.35) {w};
+  \node[vtokBase] at (2.55, 4.35) {\#\#d};
+  \node[vtokHitBase] at (3.25, 4.35) {\#\#e};
+
+  \node[vtokBase] at (0.65, 3.75) {\#\#i};
+  \node[vtokBase] at (1.30, 3.75) {\#\#o};
+  \node[vtokBase] at (1.95, 3.75) {\#\#r};
+  \node[vtokBase] at (2.60, 3.75) {\#\#s};
+  \node[vtokBase] at (3.25, 3.75) {\#\#t};
+
+  % 内部轻量虚线分割
+  \draw[draw=neuLine!30, dashed, line width=0.4pt] (0.45, 3.30) -- (3.55, 3.30);
+
+  % 2. 五轮合并产生的子词 (5 个全列出，命中目标 low 与 ##st 橙色高亮)
+  \node[font=\tiny\bfseries, text=orLine!90!black, anchor=west] at (0.35, 3.00) {Learned Subwords (5):};
+
+  \node[vtokSub] at (0.90, 2.50) {wi};
+  \node[vtokSub] at (1.95, 2.50) {wid};
+  \node[vtokSub] at (3.00, 2.50) {lo};
+
+  \node[vtokHitSub, minimum width=0.85cm] at (1.45, 1.85) {\#\#st};
+  \node[vtokHitSub, minimum width=0.85cm] at (2.55, 1.85) {low};
+
+  % =========================================================================
+  % 【右侧栏】三步贪心最长匹配过程 (Step 1 ~ Step 3)
+  %  - 补齐 Step 1/2/3 序号，并在标签与首个候选框之间预留充裕间隙
+  % =========================================================================
+
+  % ---------- Step 1 (y = 4.85) ----------
+  \node[font=\footnotesize\bfseries, text=hidLine, anchor=west] at (4.05, 4.85) {Step 1};
+
+  \node[candMiss] (c1_1) at (6.25, 4.85) {lowest \;\textbf{\color{outLine}?}};
+  \node[candMiss] (c1_2) at (8.55, 4.85) {lowes \;\textbf{\color{outLine}?}};
+  \node[candMiss] (c1_3) at (10.80, 4.85) {lowe \;\textbf{\color{outLine}?}};
+  \node[candHit]  (c1_4) at (13.05, 4.85) {low \;\textbf{\color{inLine}\checkmark}};
+
+  \draw[arr] (c1_1.east) -- (c1_2.west);
+  \draw[arr] (c1_2.east) -- (c1_3.west);
+  \draw[arr] (c1_3.east) -- (c1_4.west);
+
+  % ---------- Step 2 (y = 3.45) ----------
+  \node[font=\footnotesize\bfseries, text=hidLine, anchor=west] at (4.05, 3.45) {Step 2};
+
+  \node[candMiss] (c2_1) at (6.25, 3.45) {\#\#est \;\textbf{\color{outLine}?}};
+  \node[candMiss] (c2_2) at (8.55, 3.45) {\#\#es \;\textbf{\color{outLine}?}};
+  \node[candHit]  (c2_3) at (10.80, 3.45) {\#\#e \;\textbf{\color{inLine}\checkmark}};
+
+  \draw[arr] (c2_1.east) -- (c2_2.west);
+  \draw[arr] (c2_2.east) -- (c2_3.west);
+
+  % ---------- Step 3 (y = 2.05) ----------
+  \node[font=\footnotesize\bfseries, text=hidLine, anchor=west] at (4.05, 2.05) {Step 3};
+
+  \node[candHit] (c3_1) at (6.25, 2.05) {\#\#st \;\textbf{\color{inLine}\checkmark}};
+
+  % =========================================================================
+  % 【底栏】最终组装结果 (Final Result)
+  % =========================================================================
+  % 阶段标签
+  \node[font=\footnotesize\bfseries, text=black, anchor=west] at (0.30, 0.50) {Final Result:};
+
+  % 原始未登录词
+  \node[wordbox, minimum width=1.50cm] (fin_raw) at (3.85, 0.50) {lowest};
+
+  \draw[arr] (fin_raw.east) -- (5.30, 0.50);
+
+  % 最终词元序列
+  \node[tokMerge, minimum width=1.15cm] (f_t1) at (6.05, 0.50) {low};
+  \node[tokMerge, minimum width=1.15cm] (f_t2) at (7.45, 0.50) {\#\#e};
+  \node[tokMerge, minimum width=1.15cm] (f_t3) at (8.85, 0.50) {\#\#st};
+
+  \draw[arr] (9.65, 0.50) -- (10.40, 0.50);
+  \node[fbadge, font=\scriptsize\bfseries, text=orLine, draw=orLine, fill=orFill!35, minimum height=0.50cm, inner sep=3.8pt] 
+    at (11.50, 0.50) {3 Tokens};
+
+\end{tikzpicture}
+\end{document}

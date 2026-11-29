@@ -1,0 +1,260 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== 配色规范（全书统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（基础字符 Token）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFill}{RGB}{250,224,180}       % 柔杏暖橙（最高频符号对 / 新合并子词）
+\definecolor{orLine}{RGB}{190,110,20}        % 金棕色
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（词语节点）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红（频次标识）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{neuLine}{RGB}{100,105,115}      % 中灰色
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=neuLine},
+    arrOr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.9pt, draw=orLine},
+    % 单词圆角矩形节点
+    wordbox/.style={rounded corners=3.5pt, draw=hidLine, fill=hidFill!25, line width=0.75pt, minimum height=0.60cm, minimum width=1.45cm, font=\footnotesize\bfseries\ttfamily, text=hidLine},
+    % 单字符矩形 Token
+    tok/.style={rounded corners=2.5pt, draw=inLine, fill=inFill, line width=0.65pt, minimum height=0.52cm, minimum width=0.46cm, font=\scriptsize\ttfamily, text=inLine},
+    % 合并生成的新子词 Token
+    tokMerge/.style={rounded corners=2.5pt, draw=orLine, fill=orFill, line width=0.75pt, minimum height=0.52cm, inner sep=2.5pt, font=\scriptsize\bfseries\ttfamily, text=orLine!90!black},
+    % 符号对基础框
+    pairbox/.style={rounded corners=2.5pt, draw=neuLine!40, fill=white, line width=0.5pt, minimum height=0.42cm, inner sep=2.5pt, font=\scriptsize\ttfamily, text=neuLine!90!black},
+    % 最高频符号对高亮框
+    topbox/.style={rounded corners=2.5pt, draw=orLine, fill=orFill!45, line width=0.75pt, minimum height=0.44cm, inner sep=2.5pt, font=\scriptsize\bfseries\ttfamily, text=orLine!90!black},
+    % 频次小标签（与符号对框保持恒定 2.6mm 间距）
+    fbadge/.style={rounded corners=2pt, font=\tiny\bfseries, text=outLine, draw=outLine!80, fill=outFill!35, inner sep=1.8pt, minimum height=0.38cm}
+]
+
+  % =========================================================================
+  % 【列 1】Words & Counts（最左侧：单词框与出现频次）
+  % =========================================================================
+  % Row 1: low (x 5)
+  \node[fbadge, anchor=east] at (0.20, 4.80) {$\times 5$};
+  \node[wordbox] (w1) at (1.05, 4.80) {low};
+
+  % Row 2: lower (x 2)
+  \node[fbadge, anchor=east] at (0.20, 3.40) {$\times 2$};
+  \node[wordbox] (w2) at (1.05, 3.40) {lower};
+
+  % Row 3: newest (x 6)
+  \node[fbadge, anchor=east] at (0.20, 2.00) {$\times 6$};
+  \node[wordbox] (w3) at (1.05, 2.00) {newest};
+
+  % Row 4: widest (x 3)
+  \node[fbadge, anchor=east] at (0.20, 0.60) {$\times 3$};
+  \node[wordbox] (w4) at (1.05, 0.60) {widest};
+
+  % 标题：严格对齐单词框中心
+  \node[font=\footnotesize\bfseries, text=black] at (w1 |- 0, 6.3) {Words};
+
+  % =========================================================================
+  % 【列 2】Tokens (R2)（承接第 2 轮结束状态，l, o 橙色高亮即将合并）
+  % =========================================================================
+  % Row 1: l o w (l, o 高亮)
+  \node[tok, draw=orLine, fill=orFill!65] (t1_1) at (2.35, 4.80) {l};
+  \node[tok, draw=orLine, fill=orFill!65] (t1_2) at (2.87, 4.80) {o};
+  \node[tok] (t1_3) at (3.39, 4.80) {w};
+  \draw[arr] (w1.east) -- (t1_1.west);
+
+  % Row 2: l o w e r (l, o 高亮)
+  \node[tok, draw=orLine, fill=orFill!65] (t2_1) at (2.35, 3.40) {l};
+  \node[tok, draw=orLine, fill=orFill!65] (t2_2) at (2.87, 3.40) {o};
+  \node[tok] (t2_3) at (3.39, 3.40) {w};
+  \node[tok] (t2_4) at (3.91, 3.40) {e};
+  \node[tok] (t2_5) at (4.43, 3.40) {r};
+  \draw[arr] (w2.east) -- (t2_1.west);
+
+  % Row 3: n e w est
+  \node[tok] (t3_1) at (2.35, 2.00) {n};
+  \node[tok] (t3_2) at (2.87, 2.00) {e};
+  \node[tok] (t3_3) at (3.39, 2.00) {w};
+  \node[tokMerge] (t3_4) at (4.07, 2.00) {est};
+  \draw[arr] (w3.east) -- (t3_1.west);
+
+  % Row 4: w i d est
+  \node[tok] (t4_1) at (2.35, 0.60) {w};
+  \node[tok] (t4_2) at (2.87, 0.60) {i};
+  \node[tok] (t4_3) at (3.39, 0.60) {d};
+  \node[tokMerge] (t4_4) at (4.07, 0.60) {est};
+  \draw[arr] (w4.east) -- (t4_1.west);
+
+  % 标题：基于整组 Token 左右边界严格居中
+  \path (t2_1.west) -- (t2_5.east) coordinate[midway] (c_col2);
+  \node[font=\footnotesize\bfseries, text=black] at (c_col2 |- 0, 6.3) {Tokens (R2)};
+
+  % 列间推进箭头 1 -> 2 (无文字纯净箭头)
+  \draw[arr] (4.85, 2.70) -- (5.55, 2.70);
+
+  % =========================================================================
+  % 【列 3】Pairs (R3)（第 3 轮统计：共 10 对，纵向拉高至 0.00 ~ 5.40 居中对称）
+  % =========================================================================
+  % 1. (l, o) Top Pair
+  \node[topbox, anchor=east] (p3_top) at (6.62, 5.40) {(l, o)};
+  \node[fbadge, fill=outFill!65, text=outLine!90!black, anchor=west] (b3_1) at (6.88, 5.40) {$\times 7$};
+  \node[font=\tiny\bfseries, text=orLine, anchor=west] at ([xshift=2.5pt]b3_1.east) {$\star$};
+
+  % 2. (o, w)
+  \node[pairbox, anchor=east] at (6.62, 4.80) {(o, w)};
+  \node[fbadge, anchor=west] at (6.88, 4.80) {$\times 7$};
+
+  % 3. (n, e)
+  \node[pairbox, anchor=east] at (6.62, 4.20) {(n, e)};
+  \node[fbadge, anchor=west] at (6.88, 4.20) {$\times 6$};
+
+  % 4. (e, w)
+  \node[pairbox, anchor=east] at (6.62, 3.60) {(e, w)};
+  \node[fbadge, anchor=west] at (6.88, 3.60) {$\times 6$};
+
+  % 5. (w, est)
+  \node[pairbox, anchor=east] at (6.62, 3.00) {(w, est)};
+  \node[fbadge, anchor=west] at (6.88, 3.00) {$\times 6$};
+
+  % 6. (w, i)
+  \node[pairbox, anchor=east] at (6.62, 2.40) {(w, i)};
+  \node[fbadge, anchor=west] at (6.88, 2.40) {$\times 3$};
+
+  % 7. (i, d)
+  \node[pairbox, anchor=east] at (6.62, 1.80) {(i, d)};
+  \node[fbadge, anchor=west] at (6.88, 1.80) {$\times 3$};
+
+  % 8. (d, est)
+  \node[pairbox, anchor=east] at (6.62, 1.20) {(d, est)};
+  \node[fbadge, anchor=west] at (6.88, 1.20) {$\times 3$};
+
+  % 9. (w, e)
+  \node[pairbox, anchor=east] at (6.62, 0.60) {(w, e)};
+  \node[fbadge, anchor=west] at (6.88, 0.60) {$\times 2$};
+
+  % 10. (e, r)
+  \node[pairbox, anchor=east] at (6.62, 0.00) {(e, r)};
+  \node[fbadge, anchor=west] at (6.88, 0.00) {$\times 2$};
+
+  % 标题：基于符号对框与频次框全宽严格居中
+  \path (p3_top.west) -- (b3_1.east) coordinate[midway] (c_col3);
+  \node[font=\footnotesize\bfseries, text=black] at (c_col3 |- 0, 6.3) {Pairs (R3)};
+
+  % 列间推进箭头 2 -> 3 (合并操作：l+o -> lo，间隙充分拉开，字号清晰)
+  \draw[arrOr] (7.65, 2.70) -- (8.75, 2.70) 
+    node[midway, above=4.5pt, font=\small\bfseries, text=orLine] {Merge}
+    node[midway, below=4.5pt, font=\scriptsize\bfseries\ttfamily, text=orLine] {l+o $\to$ lo};
+
+  % =========================================================================
+  % 【列 4】Merged (R3)（第 3 轮合并结果：产生子词 lo）
+  % =========================================================================
+  % Row 1: lo w
+  \node[tokMerge] at (9.45, 4.80) {lo};
+  \node[tok] at (10.05, 4.80) {w};
+
+  % Row 2: lo w e r
+  \node[tokMerge] (m3_2_1) at (9.45, 3.40) {lo};
+  \node[tok] at (10.05, 3.40) {w};
+  \node[tok] at (10.57, 3.40) {e};
+  \node[tok] (m3_2_4) at (11.09, 3.40) {r};
+
+  % Row 3: n e w est
+  \node[tok] (m3_3_1) at (9.45, 2.00) {n};
+  \node[tok] at (9.97, 2.00) {e};
+  \node[tok] at (10.49, 2.00) {w};
+  \node[tokMerge] (m3_3_4) at (11.17, 2.00) {est};
+
+  % Row 4: w i d est
+  \node[tok] at (9.45, 0.60) {w};
+  \node[tok] at (9.97, 0.60) {i};
+  \node[tok] at (10.49, 0.60) {d};
+  \node[tokMerge] at (11.17, 0.60) {est};
+
+  % 标题：基于整组合并 Token 左右边界严格居中
+  \path (m3_2_1.west) -- (m3_3_4.east) coordinate[midway] (c_col4);
+  \node[font=\footnotesize\bfseries, text=black] at (c_col4 |- 0, 6.2) {Merged (R3)};
+
+  % 列间推进箭头 3 -> 4 (无文字纯净箭头)
+  \draw[arr] (11.75, 2.70) -- (12.45, 2.70);
+
+  % =========================================================================
+  % 【列 5】Pairs (R4)（第 4 轮统计：共 9 对，纵向拉伸至 0.10 ~ 5.30 居中对称）
+  % =========================================================================
+  % 1. (lo, w) Top Pair
+  \node[topbox, anchor=east] (p4_top) at (13.62, 5.30) {(lo, w)};
+  \node[fbadge, fill=outFill!65, text=outLine!90!black, anchor=west] (b4_1) at (13.88, 5.30) {$\times 7$};
+  \node[font=\tiny\bfseries, text=orLine, anchor=west] at ([xshift=2.5pt]b4_1.east) {$\star$};
+
+  % 2. (n, e)
+  \node[pairbox, anchor=east] at (13.62, 4.65) {(n, e)};
+  \node[fbadge, anchor=west] at (13.88, 4.65) {$\times 6$};
+
+  % 3. (e, w)
+  \node[pairbox, anchor=east] at (13.62, 4.00) {(e, w)};
+  \node[fbadge, anchor=west] at (13.88, 4.00) {$\times 6$};
+
+  % 4. (w, est)
+  \node[pairbox, anchor=east] at (13.62, 3.35) {(w, est)};
+  \node[fbadge, anchor=west] at (13.88, 3.35) {$\times 6$};
+
+  % 5. (w, i)
+  \node[pairbox, anchor=east] at (13.62, 2.70) {(w, i)};
+  \node[fbadge, anchor=west] at (13.88, 2.70) {$\times 3$};
+
+  % 6. (i, d)
+  \node[pairbox, anchor=east] at (13.62, 2.05) {(i, d)};
+  \node[fbadge, anchor=west] at (13.88, 2.05) {$\times 3$};
+
+  % 7. (d, est)
+  \node[pairbox, anchor=east] at (13.62, 1.40) {(d, est)};
+  \node[fbadge, anchor=west] at (13.88, 1.40) {$\times 3$};
+
+  % 8. (w, e)
+  \node[pairbox, anchor=east] at (13.62, 0.75) {(w, e)};
+  \node[fbadge, anchor=west] at (13.88, 0.75) {$\times 2$};
+
+  % 9. (e, r)
+  \node[pairbox, anchor=east] at (13.62, 0.10) {(e, r)};
+  \node[fbadge, anchor=west] at (13.88, 0.10) {$\times 2$};
+
+  % 标题：基于符号对框与频次框全宽严格居中
+  \path (p4_top.west) -- (b4_1.east) coordinate[midway] (c_col5);
+  \node[font=\footnotesize\bfseries, text=black] at (c_col5 |- 0, 6.1) {Pairs (R4)};
+
+  % 列间推进箭头 4 -> 5 (合并操作：lo+w -> low，间隙充分拉开，字号清晰)
+  \draw[arrOr] (14.65, 2.70) -- (15.75, 2.70) 
+    node[midway, above=4.5pt, font=\small\bfseries, text=orLine] {Merge}
+    node[midway, below=4.5pt, font=\scriptsize\bfseries\ttfamily, text=orLine] {lo+w $\to$ low};
+
+  % =========================================================================
+  % 【列 6】Merged (R4)（第 4 轮最终合并结果：产生完整词元 low）
+  % =========================================================================
+  % Row 1: low
+  \node[tokMerge] (m4_1_1) at (16.45, 4.80) {low};
+
+  % Row 2: low e r
+  \node[tokMerge] (m4_2_1) at (16.45, 3.40) {low};
+  \node[tok] at (17.15, 3.40) {e};
+  \node[tok] (m4_2_3) at (17.67, 3.40) {r};
+
+  % Row 3: n e w est
+  \node[tok] (m4_3_1) at (16.45, 2.00) {n};
+  \node[tok] at (16.97, 2.00) {e};
+  \node[tok] at (17.49, 2.00) {w};
+  \node[tokMerge] (m4_3_4) at (18.17, 2.00) {est};
+
+  % Row 4: w i d est
+  \node[tok] at (16.45, 0.60) {w};
+  \node[tok] at (16.97, 0.60) {i};
+  \node[tok] at (17.49, 0.60) {d};
+  \node[tokMerge] at (18.17, 0.60) {est};
+
+  % 标题：基于整组合并 Token 左右边界严格居中
+  \path (m4_2_1.west) -- (m4_3_4.east) coordinate[midway] (c_col6);
+  \node[font=\footnotesize\bfseries, text=black] at (c_col6 |- 0, 6.3) {Merged (R4)};
+
+\end{tikzpicture}
+\end{document}

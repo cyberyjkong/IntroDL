@@ -1,0 +1,96 @@
+\documentclass[border=15pt]{standalone}
+\usepackage{tikz,amsmath,amssymb}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色方案 ==========
+\definecolor{myred}{RGB}{190,60,45}      % 重点色：主向量 v1, v2
+\definecolor{vecColor}{RGB}{35,40,48}     % 石墨黑：投影向量与垂足
+\definecolor{auxColor}{RGB}{140,145,152}  % 浅灰：投影垂线、反向延长线与角度标记
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small, line cap=round, line join=round,
+    >=Stealth,
+    vec/.style={->, line width=1.3pt, myred},
+    projVec/.style={->, line width=1.8pt, vecColor},
+    dashLine/.style={dashed, line width=0.75pt, auxColor},
+    markLine/.style={line width=0.6pt, auxColor}
+  ]
+
+  % 图 1：钝角 (Obtuse Angle)
+  \begin{scope}[shift={(0,0)}]
+    \coordinate (O)   at (0,0);
+    \coordinate (V2)  at (20:3.2);     % v2 仰角 20°
+    \coordinate (V1)  at (150:2.8);    % v1 绝对角 150° (夹角 theta = 130°)
+    \coordinate (P)   at (200:1.80);   % 投影垂足 (负向)
+    \coordinate (Ext) at (200:2.45);   % v2 反向延长线末端
+
+    % 1. v2 反向延长虚线与投影垂线
+    \draw[dashLine] (O) -- (Ext);
+    \draw[dashLine] (V1) -- (P);
+
+    % 2. 垂足直角标记 (边长 0.22cm)
+    \draw[markLine, shift={(P)}, rotate=20] (0.22,0) -- (0.22,0.22) -- (0,0.22);
+
+    % 3. 投影向量 (黑色粗箭头)
+    \draw[projVec] (O) -- (P)
+      node[midway, below right=0pt, font=\footnotesize] {\(\|\mathbf{v}_1\|\cos\theta < 0\)};
+
+    % 4. 基准向量 v2 与 v1 (红色箭头)
+    \draw[vec] (O) -- (V2) node[right=2pt] {\(\mathbf{v}_2\)};
+    \draw[vec] (O) -- (V1) node[above left=1pt] {\(\mathbf{v}_1\)};
+
+    % 5. 夹角弧线与标注 (半径缩小至 0.35cm，贴合直角标记大小)
+    \draw[line width=0.6pt, auxColor] (20:0.35) arc (20:150:0.35);
+    \node[font=\footnotesize] at (85:0.58) {\(\theta\)};
+  \end{scope}
+
+  % 图 2：直角 (Right Angle)
+  \begin{scope}[shift={(6.2,0)}]
+    \coordinate (O)  at (0,0);
+    \coordinate (V2) at (20:3.2);      % v2 仰角 20°
+    \coordinate (V1) at (110:2.6);     % v1 绝对角 110° (夹角 theta = 90°)
+
+    % 1. 原点处的直角标记 (边长 0.25cm)
+    \draw[markLine, rotate=20] (0.25,0) -- (0.25,0.25) -- (0,0.25);
+
+    % 2. 投影重合点 (退化为一个黑点)
+    \fill[vecColor] (O) circle (2.4pt);
+    \node[below right=3pt, font=\footnotesize] at (O) {\(\|\mathbf{v}_1\|\cos\theta = 0\)};
+
+    % 3. 基准向量 v2 与 v1 (红色箭头)
+    \draw[vec] (O) -- (V2) node[right=2pt] {\(\mathbf{v}_2\)};
+    \draw[vec] (O) -- (V1) node[above=2pt] {\(\mathbf{v}_1\)};
+
+    % 4. 夹角数值说明
+    \node[font=\footnotesize] at (65:0.55) {\(\theta = \frac{\pi}{2}\)};
+  \end{scope}
+
+  % 图 3：锐角 (Acute Angle)
+  \begin{scope}[shift={(12.4,0)}]
+    \coordinate (O)  at (0,0);
+    \coordinate (V2) at (20:3.2);      % v2 仰角 20°
+    \coordinate (V1) at (65:2.9);      % v1 绝对角 65° (夹角 theta = 45°)
+    \coordinate (P)  at (20:2.05);     % 投影垂足
+
+    % 1. 投影垂线
+    \draw[dashLine] (V1) -- (P);
+
+    % 2. 垂足直角标记 (边长 0.22cm)
+    \draw[markLine, shift={(P)}, rotate=20] (-0.22,0) -- (-0.22,0.22) -- (0,0.22);
+
+    % 3. 基准向量 v2 与 v1 (红色箭头)
+    \draw[vec] (O) -- (V2) node[right=2pt] {\(\mathbf{v}_2\)};
+    \draw[vec] (O) -- (V1) node[above right=1pt] {\(\mathbf{v}_1\)};
+
+    % 4. 投影向量 (黑色粗箭头，向法线 290° 微移避免遮挡)
+    \draw[projVec, shift={(290:0.07)}] (O) -- (P)
+      node[midway, below right=2pt, font=\footnotesize] {$\|\mathbf{v}_1\|\cos\theta > 0$};
+
+    % 5. 夹角弧线与标注 (半径缩小至 0.38cm，贴合直角标记大小)
+    \draw[line width=0.6pt, auxColor] (20:0.38) arc (20:65:0.38);
+    \node[font=\footnotesize] at (42.5:0.60) {\(\theta\)};
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

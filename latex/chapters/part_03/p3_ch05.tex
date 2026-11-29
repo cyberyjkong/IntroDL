@@ -1,0 +1,287 @@
+% !TEX root = ../../main.tex
+
+\chapter{Seq2Seq}
+
+前面介绍的RNN、LSTM和GRU已经能够处理多种序列任务。例如，在情感分类中，模型依次读入句子中的每个词，在读完整个句子后，根据最终的隐藏状态$h_T$判断整句话的情感：
+$$
+\text{I like this movie very much}
+\quad \rightarrow \quad
+\text{positive}
+$$
+这类任务只需要根据整个输入序列给出一个结果，因此称为多对一（Many-to-One）。而在词性标注中，模型需要为输入序列中的每个词分别预测一个词性标签。例如：
+$$
+\begin{array}{ccc}
+\text{I} & \text{like} & \text{apples} \\
+\downarrow & \downarrow & \downarrow \\
+\text{代词} & \text{动词} & \text{名词}
+\end{array}
+$$
+这类任务的输入与输出长度相同，每个词都对应一个位置上的标签，因此称为同步多对多（Synchronous Many-to-Many）。
+
+尽管这两类任务的输出方式不同，它们的基本处理过程却是一致的：模型按照顺序读入输入序列，并在每个时间步更新隐藏状态$h_t$，逐步积累已经读到的信息。多对一任务利用最终状态$h_T$生成一个结果，而同步多对多任务则在每个时间步根据当前隐藏状态$h_t$生成对应的输出。两种任务的基本结构如\cref{fig:rnn_structures}所示。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch05/rnn_structures.pdf}
+    \caption{RNN的基本单元与典型序列任务结构。左：RNN单元结合当前输入$x_t$与上一隐藏状态$h_{t-1}$算出$h_t$；右：两种任务结构——多对一在读完序列后由最终状态$h_T$生成单个输出，同步多对多则在每个时间步由$h_t$生成对应输出、与输入逐步对齐。}
+    \label{fig:rnn_structures}
+\end{figure}
+
+然而，序列任务并不只有上述两种。还有机器翻译这样的任务：我们希望模型将一句中文转换成一句英文。
+$$
+\text{我喜欢吃又大又红的苹果}
+\quad \rightarrow \quad
+\text{I like to eat big red apples}
+$$
+与前面的情感分类和词性标注不同，机器翻译的输入和输出都是序列，而且二者的长度不一定相同。形式上，我们将输入序列记为：
+$$
+x_1,x_2,\ldots,x_T
+$$
+将输出序列记为：
+$$
+y_1,y_2,\ldots,y_S,
+$$
+其中$T$和$S$分别表示输入与输出的长度。一般而言，输入与输出的长度可以不同，即$T\neq S$。“我喜欢吃又大又红的苹果”这句话，中文包含11个字，而对应的英文“I like to eat big red apples”包含7个词，因此$T=11$、$S=7$。
+
+除了长度不同，翻译还涉及语序的调整，即需要按照目标语言的表达习惯重新组织语序。例如：
+$$
+\text{我昨天在学校遇见了一位老朋友}
+\quad \rightarrow \quad
+\text{I met an old friend at school yesterday}
+$$
+中文中的“昨天”位于句子前部，而英文中的“yesterday”位于句末；“在学校”对应的“at school”也出现在不同的位置。
+
+上述两个翻译任务如\ref{fig:translation_mission}所示，可以看到，翻译并不是简单地将输入序列中的每个词替换成另一个词，而是需要结合整句话的含义，重新组织目标语言的表达。我们不能再简单地沿用词性标注中的同步多对多结构，而需要一种能够根据完整输入序列，灵活生成不同长度输出序列的方法。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch05/translation_mission.pdf}
+    \caption{翻译任务。两个中译英示例：左例源端11字对应目标端7词，右例14字对应8词，输入与输出长度不等（$T\neq S$）；虚线为词级对应关系，左例大致顺序对齐，右例交叉错开。}
+    \label{fig:translation_mission}
+\end{figure}
+
+那我们能不能将整个过程拆分成两个相互配合的部分？一个模型专门负责读入输入序列，将其编码为对整个序列的整体表示；另一个模型则根据这一表示，逐步生成输出序列。这样，读入与写出就可以分别进行，而不必在每个时间步上同步完成。这种架构称为\textbf{编码器—解码器（Encoder-Decoder）架构}，整体结构如\cref{fig:encoder_decoder}所示。我们之前介绍过的U-Net就是一种编码器-解码器架构，只不过它处理的是图像分割任务。在U-Net中，编码器通过卷积和池化逐步降低特征图的空间分辨率，提取更丰富的语义信息；解码器则通过上采样逐步恢复空间分辨率，并结合编码阶段对应层的特征，保留空间细节，最终生成与输入图像空间位置对应的分割结果。尽管两者处理的数据和任务不同，但基本思路是一致的：编码器负责提取和组织输入信息，解码器则利用这些信息生成所需的输出。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.6\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch05/encoder_decoder.pdf}
+    \caption{编码器—解码器（Encoder-Decoder）架构。左侧编码器RNN依次读入源序列$x_1,\ldots,x_T$，将信息压缩进最终隐藏状态$h_T$；该状态传入右侧解码器，解码器RNN以其为起点自回归地逐步生成目标序列$y_1,\ldots,y_S$，即前一步生成的词作为下一步输入。两序列长度$T$与$S$不必相等。}
+    \label{fig:encoder_decoder}
+\end{figure}
+
+接下来，我们就从编码器开始，具体设计一个这样的架构，然后再看解码器如何根据编码结果生成目标序列。
+
+\section{Encoder}
+
+对于编码器，我们之前学过的RNN、LSTM和GRU都可以胜任。它们能够按照顺序读入序列，并通过不断更新隐藏状态来积累输入信息。具体来说，编码器依次处理源序列的词向量$x_1, x_2, \ldots, x_T$，得到对应的隐藏状态：
+$$
+x_1 \rightarrow h_1,\quad x_2 \rightarrow h_2,\quad \cdots,\quad x_T \rightarrow h_T
+$$
+以普通RNN为例，每个时间步的隐藏状态按照下面的公式更新：
+$$
+h_t=f(W_{xh}x_t+W_{hh}h_{t-1}+b), \qquad t=1,2,\ldots,T
+$$
+而如果使用LSTM或GRU，只需将上述公式替换为相应的状态更新方式，整体处理思路不变。将整个过程沿时间方向展开，就得到图\cref{fig:seq2seq_encoder}所示的结构。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch05/seq2seq_encoder.pdf}
+    \caption{编码器沿时间方向展开。词向量$x_1,\ldots,x_T$依次进入参数共享的同一RNN单元，隐藏状态自$h_0$逐步右传为$h_1,\ldots,h_T$；读入过程不产生输出，全部信息浓缩进高亮的$h_T$交给下一模块。单元可替换为LSTM/GRU。}
+    \label{fig:seq2seq_encoder}
+\end{figure}
+
+那编码器读完整个输入序列之后，应该向解码器传递什么信息呢？
+
+我们可以思考一下：编码器每读入一个词，都会更新一次隐藏状态，而这个过程本身就是信息逐步积累的过程。$h_1$是在读入$x_1$后得到的状态，$h_2$则是在依次读入$x_1$和$x_2$后得到的状态，依此类推。直到最后一个时间步，$h_T$已经经过了对整个输入序列的逐步处理。也就是说，$h_T$并不只是记录最后一个词，而是模型读完整句话后形成的状态，可以用来概括整句话的信息。因此，我们只需要将最后一个隐藏状态$h_T$传递给解码器，作为整个输入序列的表示。我们将这个向量记为：
+$$
+c=h_T
+$$
+这个$c$称为\textbf{上下文向量（Context Vector）}。这样，原本长度可变的输入序列就被编码成了一个固定维度的向量：
+$$
+x_1,x_2,\ldots,x_T \longrightarrow c \,, \quad c\in\mathbb{R}^{n}
+$$
+其中，$T$表示输入序列的长度，可以随输入内容变化；$n$表示编码器隐藏状态的维度，由模型结构决定。例如，当编码器的隐藏维度为512时，无论输入包含3个词还是1000个词，最终得到的上下文向量$c$始终是一个512维向量。
+
+至此，编码器就完成了从变长输入序列到固定长度表示的转换。接下来，解码器将根据这个上下文向量$c$，逐步生成目标序列。
+
+\section{Decoder}
+
+接下来，解码器需要根据上下文向量$c$，逐步生成目标序列。首先需要明确的是，模型不能一次性输出完整的句子，例如一次性直接生成\emph{I like to eat big red apples}。这是因为，解码器同样是一个RNN，需要按照时间步依次处理输入。在每个时间步，模型都会结合当前输入和上一时刻的隐藏状态，计算新的隐藏状态，并据此预测当前的输出；而下一时间步又需要利用前一步的计算结果。因此，模型无法直接跳过中间步骤生成完整句子，而是需要从起点开始，逐步生成目标序列。
+
+既然解码器也是一个RNN，接下来我们从它的运行机制出发，看看它是如何一步步生成句子的。
+
+首先，编码器已经将源序列的信息压缩到了上下文向量$c$中，因此我们可以直接用它初始化解码器的隐藏状态：
+$$
+s_0=c
+$$
+这里用$s_t$表示解码器在第$t$个时间步的隐藏状态，以区别于编码器的隐藏状态$h_t$。不过，光有初始隐藏状态还不够，RNN在每个时间步还需要接收一个输入。不过，解码器刚开始生成，还没有产生任何目标词，也就没有现成的词可以作为输入。
+
+为了解决这个问题，我们引入一个特殊的\textbf{启动标记$\langle\mathrm{SOS}\rangle$（Start Of Sequence）}，也常写作$\langle\mathrm{BOS}\rangle$（Beginning Of Sequence），用于标记目标序列的起点。它不是普通的自然语言单词，而是词表中专门添加的一个特殊符号。和普通词一样，它也有对应的词向量：模型通过嵌入层查表，得到启动标记的向量表示，记为$e_0$。这个向量通常是可学习的参数，并不是预先规定的全零向量。这样，解码器就具备了开始运行所需的两个条件：初始隐藏状态$s_0=c$和输入向量$e_0$。在第一个时间步，模型根据这两部分信息计算新的隐藏状态$s_1$，再据此预测第一个词$y_1$。
+
+不过，生成了第一个词之后，下一步还需要一个输入，那这个输入又应该是什么呢？我们可以思考一下，要生成下一个词，模型就需要知道前面已经生成了什么。例如，假设第一步生成了\emph{I}，那么接下来预测什么词，就应该考虑前面已经出现了\emph{I}。在这个基础上，模型可能更倾向于生成\emph{like}，而不是\emph{likes}。当然，具体预测什么，还取决于上下文向量$c$和模型已经积累的历史信息。关键在于，模型不能只根据源序列的整体信息生成每个词，还需要利用目标序列中已经生成的内容，才能逐步组织出符合语义和语法的句子。
+
+因此，每一步生成的词都将作为下一步的输入。第一步生成$y_1$后，模型将它对应的词向量作为第二步的输入，结合上一时刻的隐藏状态$s_1$，计算新的隐藏状态$s_2$，并预测第二个词$y_2$。随后，再将$y_2$对应的词向量作为第三步的输入。如此反复，模型便能够利用不断增长的生成历史，逐步生成完整的目标序列。
+
+假设$e_{t-1}$表示上一步输入词对应的词向量，那么解码器的隐藏状态更新可以写成
+$$
+s_t=f'\left(W'_{xh}e_{t-1}+W'_{hh}s_{t-1}+b'\right) \qquad t=1,2,\ldots
+$$
+其中，$s_0=c$；当$t=1$时，$e_0$是启动标记$\langle\mathrm{SOS}\rangle$对应的词向量；当$t>1$时，$e_{t-1}$则是上一步生成的词$y_{t-1}$对应的词向量。
+
+得到隐藏状态$s_t$后，模型还需要判断当前应该生成哪个词。为此，我们可以通过输出层将隐藏状态映射到目标词表。假设词表中包含$V$个词，输出层会将隐藏状态映射为一个包含$V$个分数的向量，再通过Softmax函数将其转换为概率分布，进而确定当前输出词$y_t$：
+$$
+p_t=\operatorname{softmax}\left(W'_{hy}s_t+b'_y\right)
+$$
+这里的$p_t$是目标词表上的概率分布。例如，在某个时间步，模型可能认为\emph{I}的概率为$0.62$，\emph{like}的概率为$0.15$，而\emph{apples}的概率为$0.08$。这些概率反映了模型对当前词的预测。在最简单的贪心解码策略中，模型直接选择概率最大的词作为当前输出；其他解码策略则可能采用不同的选择方式。
+
+至此，整个生成过程就清楚了：模型根据当前输入和上一时刻的隐藏状态计算新的隐藏状态，再通过输出层得到下一个词的概率分布，选出当前输出，并将其作为下一步的输入。从概率的角度来看，目标序列的生成过程可以写成
+$$
+P(y_1,\ldots,y_S\mid c) = \prod_{t=1}^{S} P(y_t\mid y_1,\ldots,y_{t-1},c)
+$$
+这个公式表明，完整序列的生成概率可以分解为一系列下一词预测的条件概率：每一步都根据此前已经生成的词以及上下文向量$c$，预测当前应该输出什么。这种将前一步生成的词反馈给下一步、逐步生成整个序列的方式，称为\textbf{自回归生成（Autoregressive Generation）}\footnote{其实也可以一次性预测所有目标词，而不依赖前一步的输出。这种范式称为\textbf{非自回归生成（Non-Autoregressive Generation）}。其优势在于推理速度：解码器不需要按时间步串行生成，而是在一次前向计算中并行预测整个序列。但代价是，模型通常假设各目标位置的预测在给定源序列等条件后相互独立，因而无法像自回归模型那样利用已生成的前序词约束后续预测。这使模型更难捕捉目标词之间的依赖关系，生成质量往往不如自回归生成。}。
+
+不过，这里还有一个问题：模型应该在什么时候停止生成呢？如果没有明确的终止机制，解码器就可能不断生成新的词，无法判断句子何时结束。为了解决这个问题，我们可以在目标词表中加入另一个特殊标记：\textbf{结束标记$\langle\mathrm{EOS}\rangle$（End Of Sequence）}。它的作用是表示目标序列已经生成完毕。当解码器在某一步预测并选出$\langle\mathrm{EOS}\rangle$时，生成过程便终止。那模型怎么知道什么时候应该输出这个标记呢？答案是通过训练学习。在训练数据中，我们会在每个目标序列的末尾添加$\langle\mathrm{EOS}\rangle$，让模型学习在生成完最后一个词之后预测这个标记。例如，目标序列可以表示为：
+$$
+\text{I like apples}\rightarrow
+\text{I like apples }\langle\mathrm{EOS}\rangle
+$$
+模型在训练过程中不断学习每一步应该预测什么，因而也会学会在句子结束时输出$\langle\mathrm{EOS}\rangle$。这里的$\langle\mathrm{EOS}\rangle$同样是一个特殊符号，而不是预先规定的全零向量；模型通过输出层预测它的概率，并在生成时根据所采用的解码策略决定是否选出它。解码器沿时间方向展开的生成过程如\cref{fig:seq2seq_decoder}所示。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch05/seq2seq_decoder.pdf}
+    \caption{解码器逐步生成目标序列示意图。上下文向量$c$作为初始状态$s_0$；首个时间步输入启动标记$\langle\mathrm{SOS}\rangle$计算$s_1$并生成$y_1$。此后，每一步将上一步生成的词作为输入，结合上一隐藏状态计算并预测下一个词，直至生成结束标记$\langle\mathrm{EOS}\rangle$终止。}
+    \label{fig:seq2seq_decoder}
+\end{figure}
+
+以生成\emph{I like apples}为例，整个过程可以表示为：
+$$
+\begin{aligned}
+(s_0,\langle\mathrm{SOS}\rangle) &\rightarrow s_1 \rightarrow y_1=\text{I}\\
+(s_1,y_1=\text{I}) &\rightarrow s_2 \rightarrow y_2=\text{like}\\
+(s_2,y_2=\text{like}) &\rightarrow s_3 \rightarrow y_3=\text{apples}\\
+(s_3,y_3=\text{apples}) &\rightarrow s_4 \rightarrow y_4=\langle\mathrm{EOS}\rangle
+\end{aligned}
+$$
+
+至此，解码器的工作过程就完整了：它以编码器提供的上下文向量$c$为起点，通过启动标记开始生成，将每一步生成的词反馈给下一步，并在输出结束标记时停止。编码器负责将源序列编码成固定长度的表示，解码器则根据这一表示，逐步生成长度可变的目标序列。
+
+还需要注意，编码器和解码器虽然都可以由RNN实现，但它们是两个独立的模块，分别使用各自的参数，并不共享。相应地，编码器的隐藏状态$h_0,h_1,\ldots,h_T$与解码器的隐藏状态$s_0,s_1,\ldots$也属于两条不同的状态链：前者记录编码器读入源序列时逐步形成的信息，后者记录解码器生成目标序列时不断更新的状态。将编码器与解码器连接起来，就得到了如\cref{fig:seq2seq_full}所示的\textbf{Seq2Seq（Sequence-to-Sequence）模型}。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch05/seq2seq_full.pdf}
+    \caption{Seq2Seq（编码器—解码器）完整架构。编码器依次读入源序列$x_1,\ldots,x_T$，将最终隐藏状态$h_T$作为上下文向量$c$，用于初始化解码器状态$s_0$。解码器以$\langle\mathrm{SOS}\rangle$为起点，将上一步生成的词作为下一步输入，经输出层与Softmax逐步生成目标序列，直到输出$\langle\mathrm{EOS}\rangle$。编码器与解码器使用各自的参数，输入与输出长度$T$和$S$可以不同。图中以普通RNN为例，也可替换为LSTM或GRU。}
+    \label{fig:seq2seq_full}
+\end{figure}
+
+需要注意的是，Seq2Seq并不是指某一种固定的网络结构，而是一种通用的序列建模框架：编码器负责将输入序列编码为相应的表示，解码器则根据这一表示逐步生成输出序列。只要任务可以看作将一个序列转换为另一个序列，就可以采用这一框架。至于编码器和解码器内部使用RNN、LSTM还是GRU，可以根据具体任务进行选择，而不改变这一基本思路。例如，在机器翻译中，模型将源语言句子转换为目标语言句子；在文本摘要中，模型则根据输入文章生成一段更精简的文本。2014年，Ilya Sutskever等人在论文\href{https://proceedings.neurips.cc/paper_files/paper/2014/file/5a18e133cbf9f257297f410bb7eca942-Paper.pdf}{\textit{Sequence to Sequence Learning with Neural Networks}}中，利用深层LSTM构建编码器和解码器，实现了端到端的序列到序列学习，并在机器翻译任务中取得了令人瞩目的结果。这项工作展示了神经网络直接学习从输入序列到输出序列的映射的潜力，也推动了基于编码器—解码器架构的神经机器翻译（Neural Machine Translation，NMT）\footnote{即用神经网络直接将源语言句子映射为目标语言句子，而非依赖传统的统计翻译方法。传统统计机器翻译通常需要先切分短语、查短语表并进行统计组合，流程繁琐且依赖大量人工特征。}的发展。
+
+至此，Seq2Seq的基本模型结构已经搭建完成，那这个模型又该怎么训练呢？
+
+\section{Seq2Seq的训练}
+
+训练初期，模型的参数通常是随机初始化的，还没有学会如何根据输入生成正确的词，因此预测结果很可能不准确。假设目标句子为\emph{I like apples}，第一步输入$\langle\mathrm{SOS}\rangle$后，模型本应预测\emph{I}，却错误地预测成了\emph{He}。如果直接将这个错误的预测作为第二步的输入，模型就只能在\emph{He}所提供的错误历史上继续预测下一个词；第三步又要依赖第二步的预测结果，如此反复，前面产生的错误就可能不断影响后续预测，使训练变得更加困难。
+
+不过，训练时我们手中是有正确的目标序列的。既然已经知道正确答案，那我们能不能及时纠正模型的输入，不把它刚刚预测出的\emph{He}作为下一步的输入，而是直接将正确的词\emph{I}输入模型，让它在正确的历史基础上继续学习？
+
+这就是\textbf{教师强制（Teacher Forcing）}的核心思想：在训练过程中，每一步都使用目标序列中的真实词作为下一步的输入，而不是使用模型上一步预测的词。这样，即使模型当前预测错误，后续时间步仍然可以根据正确的历史进行训练，而不会因为前一步的错误预测改变输入。教师强制的原理如图\cref{fig:seq2seq_teacher_forcing}所示。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch05/seq2seq_teacher_forcing.pdf}
+    \caption{教师强制的工作原理。左图使用模型自身的预测作为下一步输入，错误预测可能影响后续步骤；右图始终使用目标序列中的真实词作为下一步输入，并将每一步的预测与对应的正确目标进行比较、计算损失。解码器输入为目标序列右移一位后，在开头添加启动标记$\langle\mathrm{SOS}\rangle$。}
+    \label{fig:seq2seq_teacher_forcing}
+\end{figure}
+
+假设正确的目标序列为：
+$$
+\text{I},\ \text{like},\ \text{apples},\ \langle\mathrm{EOS}\rangle
+$$
+采用教师强制时，解码器接收的输入序列为：
+$$
+\langle\mathrm{SOS}\rangle,\ \text{I},\ \text{like},\ \text{apples}
+$$
+而每一步需要预测的正确目标依次为：
+$$
+\text{I},\ \text{like},\ \text{apples},\ \langle\mathrm{EOS}\rangle
+$$
+可以看到，解码器的输入序列就是目标序列整体向右移动一位，并在开头添加启动标记$\langle\mathrm{SOS}\rangle$。第一步输入$\langle\mathrm{SOS}\rangle$，目标是预测\emph{I}；第二步输入正确的\emph{I}，目标是预测\emph{like}；第三步输入正确的\emph{like}，目标是预测\emph{apples}；最后输入正确的\emph{apples}，目标是预测结束标记$\langle\mathrm{EOS}\rangle$。
+
+明确了每一步的输入和预测目标之后，就可以计算模型的训练损失了。我们使用交叉熵衡量模型的预测结果与正确答案之间的差异。以目标句子\emph{I like apples}为例，并将结束标记$\langle\mathrm{EOS}\rangle$也纳入目标序列。采用教师强制时，解码器依次接收$\langle\mathrm{SOS}\rangle$、\emph{I}、\emph{like}和\emph{apples}作为输入，并分别预测\emph{I}、\emph{like}、\emph{apples}和$\langle\mathrm{EOS}\rangle$。我们逐步计算这四个时间步的损失。
+
+首先，预测\emph{I}。解码器接收启动标记$\langle\mathrm{SOS}\rangle$，结合上下文向量$c$，预测第一个词。由于正确答案是\emph{I}，第一步的损失为：
+$$
+\mathcal{L}_1 = -\log P_\theta(\text{I}\mid c,\langle\mathrm{SOS}\rangle)
+$$
+这个公式表示，在给定上下文向量$c$和启动标记$\langle\mathrm{SOS}\rangle$的条件下，模型将第一个词预测为\emph{I}的概率，并对该概率取负对数，得到第一步的损失。例如，如果模型给\emph{I}分配的概率为$0.6$，那么这一项损失就是$-\log 0.6$。模型给正确词分配的概率越高，这一项损失就越小。
+
+接下来，预测\emph{like}。根据教师强制，第二步输入的是正确的词\emph{I}，而不是模型第一步实际预测的词。因此，第二步的损失为：
+$$
+\mathcal{L}_2 = -\log P_\theta(\text{like}\mid c,\text{I})
+$$
+这一步衡量的是模型在已知源序列信息$c$和正确历史\emph{I}的条件下，能否正确预测\emph{like}。即使第一步错误地预测了\emph{He}，这里仍然使用正确的\emph{I}作为输入。需要注意的是，条件概率中只列出此前的目标词，因此不再显式写出启动标记$\langle\mathrm{SOS}\rangle$。$\langle\mathrm{SOS}\rangle$不属于实际生成的目标词序列，因此只在第一步作为输入，用于启动解码器；后续步骤则以此前正确的目标词作为输入。虽然公式中省略了$\langle\mathrm{SOS}\rangle$，它对后续计算的影响仍会通过隐藏状态传递。
+
+之后，预测\emph{apples}。此时，解码器接收正确的词\emph{like}作为输入，而此前的正确历史是\emph{I like}。因此，第三步的损失为
+$$
+\mathcal{L}_3 = -\log P_\theta(\text{apples}\mid c,\text{I},\text{like})
+$$
+这一项衡量模型为正确词\emph{apples}分配的概率。模型越确信下一个词应该是\emph{apples}，这一步的损失就越小。
+
+最后，预测结束标记$\langle\mathrm{EOS}\rangle$。解码器接收正确的词\emph{apples}作为输入，需要预测结束标记$\langle\mathrm{EOS}\rangle$，表示目标序列已经生成完毕。第四步的损失为
+$$
+\mathcal{L}_4 = -\log P_\theta(\langle\mathrm{EOS}\rangle\mid c,\text{I},\text{like},\text{apples})
+$$
+这一步让模型学会在正确的目标序列结束时输出结束标记，而不是继续生成新的词。
+
+至此，四个时间步的损失都已经得到。整个目标序列的损失，就是这四项损失之和：
+$$
+\mathcal{L}=\mathcal{L}_1+\mathcal{L}_2+\mathcal{L}_3+\mathcal{L}_4
+$$
+可以看到，模型需要在每个时间步提高正确目标词的预测概率，从而降低对应的损失；将所有时间步的损失加在一起，就得到了整个序列的训练损失。结束标记同样参与计算，因此模型不仅要学会生成正确的词，还要学会在适当的时候结束序列。
+
+对于任意长度的目标序列，上述计算过程可以统一写成
+$$
+\mathcal{L} = -\sum_{t=1}^{S} \log P_\theta\left(y_t^{\mathrm{true}} \mid y_1^{\mathrm{true}},\ldots, y_{t-1}^{\mathrm{true}},c \right)
+$$
+其中，$y_t^{\mathrm{true}}$表示第$t$步的正确目标词，$S$表示目标序列的长度，并且包含结束标记$\langle\mathrm{EOS}\rangle$。在第一步，解码器以$\langle\mathrm{SOS}\rangle$作为输入；后续每一步则使用此前的正确目标词作为输入。
+
+计算出整个序列的损失后，就可以通过反向传播计算梯度，并更新编码器和解码器的参数，使模型逐渐学会根据输入序列生成正确的输出。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch05/seq2seq_train_infer.pdf}
+    \caption{暴露偏差示意图。左侧为训练阶段，解码器使用真实目标词作为下一步输入；右侧为推理阶段，解码器只能使用自身生成的词，早期预测错误可能沿后续时间步传播，导致训练与推理之间产生差异。}
+    \label{fig:seq2seq_train_infer}
+\end{figure}
+
+训练的时候，我们有正确的目标序列作为参考，能够将正确的词作为下一步的输入；但到了真正推理的时候，模型面对的是一个未知的输入序列，并没有正确答案可以参考，只能将自己上一步生成的词作为下一步的输入。如果模型在某一步预测错误，这个错误就会进入后续的生成过程，影响接下来的预测，甚至导致错误不断累积，使生成结果逐渐偏离预期。如\cref{fig:seq2seq_train_infer}，这种训练与推理之间的差异称为\textbf{暴露偏差（Exposure Bias）}。因此，教师强制虽然能够帮助模型更稳定地训练，却也使模型在训练时很少接触由自身错误预测产生的历史，因而可能难以应对推理时出现的错误。
+
+\section{Seq2Seq的局限}
+
+回顾整个过程：
+$$
+x_1,x_2,\ldots,x_T \quad\longrightarrow\quad \boxed{c} \quad\longrightarrow\quad y_1,y_2,\ldots,y_S
+$$
+编码器会将整个输入序列压缩成一个固定维度的上下文向量$c$，再交给解码器生成目标序列。无论输入序列有多长，编码器都将其中的信息压缩到一个固定维度的向量中。例如，当隐藏维度为512时，无论输入是一句只有3个词的短句，还是一段包含1000个词的长文本，最终得到的上下文向量$c$都只有512维，如图\cref{fig:seq2seq_context}所示。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch05/seq2seq_context.pdf}
+    \caption{Seq2Seq的信息瓶颈。无论输入序列有多长，编码器最终都将其压缩为维度相同的上下文向量$c\in\mathbb{R}^{n}$。随着输入长度增加，单个向量需要承载的信息越来越多，难以充分保留所有细节。}
+    \label{fig:seq2seq_context}
+\end{figure}
+
+不过，一个固定大小的向量，真的能够充分保留任意长度句子中的所有重要信息吗？对于较短的输入，例如只需翻译几句话，这种压缩方式可能已经足够。但当输入变得越来越长，例如需要翻译一整篇英文文献时，模型就需要将大量信息浓缩到同一个固定维度的向量中，难以完整保留原文的细节，也难以充分捕捉词语和句子之间的关系。
+
+更重要的是，编码器本身也是一个RNN，句首的信息需要经过多个时间步的状态更新才能传递到最终状态$h_T$。随着序列变长，远距离信息的传递也会变得更加困难。LSTM和GRU通过门控机制，能够更好地控制历史信息的保留与更新，从而缓解长期依赖问题。但这并不意味着所有输入信息都能被完整保留下来。即使LSTM或GRU成功保留了重要信息，最终仍然需要将整个输入序列的信息汇总到一个固定维度的上下文向量$c$中。无论输入包含10个词还是1000个词，只要隐藏维度不变，$c$的维度就不会改变。随着输入内容增多，模型需要在这个有限维度的表示中保留更多信息，难免会丢失部分细节。这就是经典Seq2Seq模型的\textbf{信息瓶颈（Information Bottleneck）}：整个输入序列的信息都必须通过一个固定长度的上下文向量传递给解码器。
+
+此外，经典Seq2Seq还存在一个问题：解码器在生成不同目标词时，需要参考的源序列信息往往并不相同。例如，
+$$
+\text{我喜欢吃又大又红的苹果} \longrightarrow \emph{I like to eat big and red apples}
+$$
+在翻译这句话时，生成\emph{apples}需要重点关注输入中的“苹果”，而生成\emph{big and red}则需要参考“又大又红”。然而，在经典Seq2Seq中，解码器只能通过同一个上下文向量$c$获取源序列的信息，无法直接访问编码器在各个时间步产生的隐藏状态$h_1,h_2,\ldots,h_T$。因此，解码器难以根据当前生成的词，灵活地获取输入序列中与之相关的信息。
+
+\begin{quote}
+    那我们能不能保留编码器在每个时间步产生的隐藏状态$h_1,h_2,\ldots,h_T$，让解码器在生成每个词时，都能根据当前需要动态关注输入序列中相关的位置，而不再只依赖固定的上下文向量$c$？
+\end{quote}

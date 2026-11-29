@@ -1,0 +1,261 @@
+% \documentclass[border=10pt]{standalone}
+% \usepackage{tikz,amsmath,xcolor}
+% \usetikzlibrary{arrows.meta}
+
+% % ========== 配色（书内统一）==========
+% \definecolor{inFill}{RGB}{183,224,177}
+% \definecolor{inLine}{RGB}{32,102,32}
+% \definecolor{orFill}{RGB}{250,224,180}
+% \definecolor{orLine}{RGB}{190,110,20}
+% \definecolor{hidFill}{RGB}{199,203,243}
+% \definecolor{hidLine}{RGB}{52,58,143}
+% \definecolor{outFill}{RGB}{243,199,199}
+% \definecolor{outLine}{RGB}{143,52,52}
+% \definecolor{neuFill}{RGB}{230,230,230}
+% \definecolor{neuLine}{RGB}{90,90,90}
+
+% \begin{document}
+% \begin{tikzpicture}[
+%     font=\small,
+%     line join=round,
+%     every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+%     arr/.style={-{Stealth[length=2mm, width=1.6mm]}, line width=.6pt},
+%     munit/.style={rounded corners=3pt, line width=.7pt, draw=hidLine, fill=hidFill, fill opacity=.25},
+%     unit/.style={rounded corners=5pt, line width=.9pt, draw=hidLine, fill=hidFill, fill opacity=.25}
+%   ]
+
+%   % ##################################################
+%   % ########## 上半部分：居中的 RNN cell + 公式 ##########
+%   % ##################################################
+
+%   % 外框（水平居中于整幅图）
+%   \draw[unit] (9.65,2.4) rectangle ++(3.2,3.0);
+
+%   % h_{t-1} 进入
+%   \draw[arr] (8.35,3.9) -- (9.65,3.9);
+%   \node[font=\footnotesize, text=hidLine] at (9.0,4.18) {$h_{t-1}$};
+%   \draw[arr] (9.65,3.9) -- (10.28,3.9);
+%   \node[font=\footnotesize, text=hidLine] at (9.95,4.18) {$W_{hh}$};
+
+%   % 偏置 b
+%   \draw[line width=.7pt, draw=neuLine, fill=neuFill] (10.65,4.9) circle (0.25);
+%   \node[font=\scriptsize, text=neuLine] at (10.65,4.9) {$b$};
+%   \draw[arr] (10.65,4.65) -- (10.65,4.3);
+
+%   % x_t 进入
+%   \draw[arr] (10.65,1.75) -- (10.65,2.4);
+%   \draw[arr] (10.65,2.4) -- (10.65,3.5);
+%   \node[font=\footnotesize, text=inLine, anchor=east] at (10.45,3.0) {$W_{xh}$};
+%   \draw[line width=.8pt, draw=inLine, fill=inFill] (10.65,1.2) circle (0.55);
+%   \node[font=\footnotesize] at (10.65,1.2) {$x_t$};
+
+%   % 相加 + 激活
+%   \draw[line width=.8pt, draw=orLine, fill=white] (10.65,3.9) circle (0.35);
+%   \node[font=\footnotesize\bfseries, text=orLine] at (10.65,3.9) {$+$};
+%   \draw[arr] (11.0,3.9) -- (11.38,3.9);
+%   \draw[line width=.8pt, draw=orLine, fill=orFill] (11.75,3.9) circle (0.35);
+%   \node[font=\footnotesize, text=orLine] at (11.75,3.9) {$f$};
+%   \node[font=\scriptsize, text=gray] at (11.75,3.25) {activation};
+
+%   % h_t 输出
+%   \draw[arr] (12.1,3.9) -- (12.85,3.9);
+%   \draw[arr] (12.85,3.9) -- (13.7,3.9);
+%   \node[font=\footnotesize, text=hidLine] at (13.3,4.18) {$h_t$};
+
+%   % 输出层：W_hy 与 b_y 汇合后得到 y_t
+%   \draw[arr] (11.75,5.4) -- (11.75,6.1);
+%   \node[font=\footnotesize, text=outLine, anchor=west] at (11.9,5.8) {$W_{hy}$};
+%   \draw[line width=.8pt, draw=orLine, fill=white] (11.75,6.45) circle (0.3);
+%   \node[font=\footnotesize\bfseries, text=orLine] at (11.75,6.45) {$+$};
+%   \draw[line width=.7pt, draw=neuLine, fill=neuFill] (10.75,6.45) circle (0.25);
+%   \node[font=\scriptsize, text=neuLine] at (10.75,6.45) {$b_y$};
+%   \draw[arr] (11.0,6.45) -- (11.4,6.45);
+%   \draw[arr] (11.75,6.75) -- (11.75,7.15);
+%   \draw[line width=.8pt, draw=outLine, fill=outFill] (11.75,7.65) circle (0.5);
+%   \node[font=\footnotesize] at (11.75,7.65) {$y_t$};
+
+%   % 公式标注（两行）
+%   \node[font=\small, anchor=west] at (14.3,4.45)
+%     {$h_t = f(W_{hh}\,h_{t-1} + W_{xh}\,x_t + b)$\\[2pt] $y_t = W_{hy}\,h_t + b_y$};
+
+%   % 上半部分标题
+%   \node[font=\small, text=neuLine] at (11.25,0.1) {RNN cell with an output layer};
+
+%   % ##################################################
+%   % ########## 下半部分：四种输入输出结构 ##########
+%   % ##################################################
+
+%   % ========== 十个展开单元（1=有输入/输出，0=无）==========
+%   \foreach \bx/\hasx/\hasy in {
+%     1.0/1/1,                          % one-to-one
+%     4.0/1/0, 5.7/1/0, 7.4/1/1,        % many-to-one
+%     10.4/1/1, 12.1/0/1, 13.8/0/1,     % one-to-many
+%     16.8/1/1, 18.5/1/1, 20.2/1/1      % many-to-many
+%   }{%
+%     \draw[munit] (\bx,-3.5) rectangle ++(1.3,1.1);
+%     \ifnum\hasx=1
+%       \draw[line width=.7pt, draw=inLine, fill=inFill] ({\bx+0.65},-4.5) circle (0.4);
+%       \node[font=\scriptsize] at ({\bx+0.65},-4.5) {$x$};
+%       \draw[arr] ({\bx+0.65},-4.1) -- ({\bx+0.65},-3.5);
+%     \fi
+%     \ifnum\hasy=1
+%       \draw[arr] ({\bx+0.65},-2.4) -- ({\bx+0.65},-1.8);
+%       \draw[line width=.7pt, draw=outLine, fill=outFill] ({\bx+0.65},-1.4) circle (0.4);
+%       \node[font=\scriptsize] at ({\bx+0.65},-1.4) {$y$};
+%     \fi
+%   }
+
+%   % ========== 隐藏状态链 ==========
+%   \foreach \a/\b in {5.3/5.7, 7.0/7.4, 11.7/12.1, 13.4/13.8, 18.1/18.5, 19.8/20.2}{%
+%     \draw[arr] (\a,-2.95) -- (\b,-2.95);
+%   }
+
+%   % ========== 四种结构标题（英文）==========
+%   \node[font=\small] at (1.65,-5.4) {one-to-one};
+%   \node[font=\small] at (6.35,-5.4) {many-to-one};
+%   \node[font=\small] at (12.75,-5.4) {one-to-many};
+%   \node[font=\small] at (19.15,-5.4) {many-to-many};
+
+% \end{tikzpicture}
+% \end{document}
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{neuFill}{RGB}{230,230,230}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2mm, width=1.6mm]}, line width=.6pt},
+    munit/.style={rounded corners=3pt, line width=.7pt, draw=hidLine, fill=hidFill, fill opacity=.25},
+    unit/.style={rounded corners=5pt, line width=.9pt, draw=hidLine, fill=hidFill, fill opacity=.25}
+  ]
+
+  % ##################################################
+  % ########## 左侧部分：详细 RNN 单元 ##########
+  % ##################################################
+
+  % 外框
+  \draw[unit] (1.8,2.4) rectangle ++(3.2,3.0);
+
+  % h_{t-1} 进入
+  \draw[arr] (0.5,3.9) -- (1.8,3.9);
+  \node[font=\footnotesize, text=hidLine] at (1.15,4.18) {$h_{t-1}$};
+  \draw[arr] (1.8,3.9) -- (2.43,3.9);
+  \node[font=\footnotesize, text=hidLine] at (2.1,4.18) {$W_{hh}$};
+
+  % 偏置 b
+  \draw[line width=.7pt, draw=neuLine, fill=neuFill] (2.8,4.9) circle (0.25);
+  \node[font=\scriptsize, text=neuLine] at (2.8,4.9) {$b$};
+  \draw[arr] (2.8,4.65) -- (2.8,4.3);
+
+  % x_t 进入
+  \draw[arr] (2.8,1.75) -- (2.8,2.4);
+  \draw[arr] (2.8,2.4) -- (2.8,3.5);
+  \node[font=\footnotesize, text=inLine, anchor=east] at (2.6,3.0) {$W_{xh}$};
+  \draw[line width=.8pt, draw=inLine, fill=inFill] (2.8,1.2) circle (0.55);
+  \node[font=\footnotesize] at (2.8,1.2) {$x_t$};
+
+  % 相加 + 激活
+  \draw[line width=.8pt, draw=orLine, fill=white] (2.8,3.9) circle (0.35);
+  \node[font=\footnotesize\bfseries, text=orLine] at (2.8,3.9) {$+$};
+  \draw[arr] (3.15,3.9) -- (3.53,3.9);
+  \draw[line width=.8pt, draw=orLine, fill=orFill] (3.9,3.9) circle (0.35);
+  \node[font=\footnotesize, text=orLine] at (3.9,3.9) {$f$};
+  \node[font=\scriptsize, text=gray] at (3.9,3.25) {activation};
+
+  % h_t 输出
+  \draw[arr] (4.25,3.9) -- (5.0,3.9);
+  \draw[arr] (5.0,3.9) -- (5.85,3.9);
+  \node[font=\footnotesize, text=hidLine] at (5.45,4.18) {$h_t$};
+
+  % 输出层：W_hy 与 b_y 汇合后得到 y_t
+  \draw[arr] (3.9,5.4) -- (3.9,6.1);
+  \node[font=\footnotesize, text=outLine, anchor=west] at (4.05,5.8) {$W_{hy}$};
+  \draw[line width=.8pt, draw=orLine, fill=white] (3.9,6.45) circle (0.3);
+  \node[font=\footnotesize\bfseries, text=orLine] at (3.9,6.45) {$+$};
+  \draw[line width=.7pt, draw=neuLine, fill=neuFill] (2.9,6.45) circle (0.25);
+  \node[font=\scriptsize, text=neuLine] at (2.9,6.45) {$b_y$};
+  \draw[arr] (3.15,6.45) -- (3.55,6.45);
+  \draw[arr] (3.9,6.75) -- (3.9,7.15);
+  \draw[line width=.8pt, draw=outLine, fill=outFill] (3.9,7.65) circle (0.5);
+  \node[font=\footnotesize] at (3.9,7.65) {$y_t$};
+
+  % 左侧标题
+  \node[font=\small, text=neuLine] at (3.4,0.2) {RNN cell with an output layer};
+
+  % ##################################################
+  % ########## 右侧部分：四种结构 2x2 对齐排列 ##########
+  % ##################################################
+
+  % ---------- 1. one-to-one (第1行，第1列居中) ----------
+  \draw[munit] (8.9,6.0) rectangle ++(1.3,1.1);
+  \draw[line width=.7pt, draw=inLine, fill=inFill] (9.55,5.0) circle (0.4);
+  \node[font=\scriptsize] at (9.55,5.0) {$x$};
+  \draw[arr] (9.55,5.4) -- (9.55,6.0);
+  \draw[arr] (9.55,7.1) -- (9.55,7.7);
+  \draw[line width=.7pt, draw=outLine, fill=outFill] (9.55,8.1) circle (0.4);
+  \node[font=\scriptsize] at (9.55,8.1) {$y$};
+  \node[font=\small] at (9.55,4.1) {one-to-one};
+
+  % ---------- 2. many-to-one (第1行，第2列) ----------
+  \foreach \bx/\hasy in {13.1/0, 14.8/0, 16.5/1}{%
+    \draw[munit] (\bx,6.0) rectangle ++(1.3,1.1);
+    \draw[line width=.7pt, draw=inLine, fill=inFill] ({\bx+0.65},5.0) circle (0.4);
+    \node[font=\scriptsize] at ({\bx+0.65},5.0) {$x$};
+    \draw[arr] ({\bx+0.65},5.4) -- ({\bx+0.65},6.0);
+    \ifnum\hasy=1
+      \draw[arr] ({\bx+0.65},7.1) -- ({\bx+0.65},7.7);
+      \draw[line width=.7pt, draw=outLine, fill=outFill] ({\bx+0.65},8.1) circle (0.4);
+      \node[font=\scriptsize] at ({\bx+0.65},8.1) {$y$};
+    \fi
+  }
+  \draw[arr] (14.4,6.55) -- (14.8,6.55);
+  \draw[arr] (16.1,6.55) -- (16.5,6.55);
+  \node[font=\small] at (15.45,4.1) {many-to-one};
+
+  % ---------- 3. one-to-many (第2行，第1列) ----------
+  \foreach \bx/\hasx in {7.2/1, 8.9/0, 10.6/0}{%
+    \draw[munit] (\bx,1.1) rectangle ++(1.3,1.1);
+    \ifnum\hasx=1
+      \draw[line width=.7pt, draw=inLine, fill=inFill] ({\bx+0.65},0.1) circle (0.4);
+      \node[font=\scriptsize] at ({\bx+0.65},0.1) {$x$};
+      \draw[arr] ({\bx+0.65},0.5) -- ({\bx+0.65},1.1);
+    \fi
+    \draw[arr] ({\bx+0.65},2.2) -- ({\bx+0.65},2.8);
+    \draw[line width=.7pt, draw=outLine, fill=outFill] ({\bx+0.65},3.2) circle (0.4);
+    \node[font=\scriptsize] at ({\bx+0.65},3.2) {$y$};
+  }
+  \draw[arr] (8.5,1.65) -- (8.9,1.65);
+  \draw[arr] (10.2,1.65) -- (10.6,1.65);
+  \node[font=\small] at (9.55,-0.8) {one-to-many};
+
+  % ---------- 4. many-to-many (第2行，第2列) ----------
+  \foreach \bx in {13.1, 14.8, 16.5}{%
+    \draw[munit] (\bx,1.1) rectangle ++(1.3,1.1);
+    \draw[line width=.7pt, draw=inLine, fill=inFill] ({\bx+0.65},0.1) circle (0.4);
+    \node[font=\scriptsize] at ({\bx+0.65},0.1) {$x$};
+    \draw[arr] ({\bx+0.65},0.5) -- ({\bx+0.65},1.1);
+    \draw[arr] ({\bx+0.65},2.2) -- ({\bx+0.65},2.8);
+    \draw[line width=.7pt, draw=outLine, fill=outFill] ({\bx+0.65},3.2) circle (0.4);
+    \node[font=\scriptsize] at ({\bx+0.65},3.2) {$y$};
+  }
+  \draw[arr] (14.4,1.65) -- (14.8,1.65);
+  \draw[arr] (16.1,1.65) -- (16.5,1.65);
+  \node[font=\small] at (15.45,-0.8) {many-to-many};
+
+\end{tikzpicture}
+\end{document}

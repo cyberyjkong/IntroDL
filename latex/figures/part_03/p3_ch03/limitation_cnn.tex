@@ -1,0 +1,108 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内统一，主色为暖橙）==========
+\definecolor{orFill}{RGB}{250,224,180}   % 主色：浅暖橙
+\definecolor{orLine}{RGB}{190,110,20}    % 主色：深暖橙
+\definecolor{neuFill}{RGB}{240,243,246}  % 中性：浅灰
+\definecolor{neuLine}{RGB}{130,140,155}  % 中性：中灰
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    % 节点样式定义：第一行圆增大至 0.88cm
+    inNode/.style={circle, draw=orLine, fill=white, line width=.85pt, minimum size=0.88cm, font=\small},
+    c1Node/.style={circle, draw=orLine, fill=orFill!45, line width=.75pt, minimum size=0.56cm},
+    c2Node/.style={circle, draw=orLine, fill=orFill!80, line width=.75pt, minimum size=0.56cm},
+    c3Node/.style={circle, draw=orLine, fill=orLine, text=white, line width=.75pt, minimum size=0.56cm}
+  ]
+
+  % 1. 各层节点中心坐标（水平间距 1.35cm，垂直间距 1.5cm）
+  % Layer 0: 输入序列 (7 个节点，y = 4.5)
+  \foreach \x [count=\i] in {-4.05, -2.70, -1.35, 0, 1.35, 2.70, 4.05}{
+    \coordinate (in-\i) at (\x, 4.5);
+  }
+
+  % Layer 1: Conv 1 (5 个节点，y = 3.0)
+  \foreach \x [count=\i] in {-2.70, -1.35, 0, 1.35, 2.70}{
+    \coordinate (c1-\i) at (\x, 3.0);
+  }
+
+  % Layer 2: Conv 2 (3 个节点，y = 1.5)
+  \foreach \x [count=\i] in {-1.35, 0, 1.35}{
+    \coordinate (c2-\i) at (\x, 1.5);
+  }
+
+  % Layer 3: Conv 3 (1 个节点，y = 0.0)
+  \coordinate (c3-1) at (0, 0.0);
+
+  % 2. 卷积连接线（核大小 k = 3）
+  % Conv 1 -> Input 连接线
+  \foreach \i in {1,...,5}{
+    \foreach \k in {0,1,2}{
+      \pgfmathtruncatemacro{\idx}{\i+\k}
+      \draw[line width=.45pt, orLine!40] (c1-\i) -- (in-\idx);
+    }
+  }
+
+  % Conv 2 -> Conv 1 连接线
+  \foreach \i in {1,...,3}{
+    \foreach \k in {0,1,2}{
+      \pgfmathtruncatemacro{\idx}{\i+\k}
+      \draw[line width=.55pt, orLine!65] (c2-\i) -- (c1-\idx);
+    }
+  }
+
+  % Conv 3 -> Conv 2 连接线
+  \foreach \idx in {1,2,3}{
+    \draw[line width=.70pt, orLine!90] (c3-1) -- (c2-\idx);
+  }
+
+  % 3. 绘制节点实体
+  % Layer 0: 输入序列大圆节点及两端省略号
+  \node[inNode] at (in-1) {$w_{i-3}$};
+  \node[inNode] at (in-2) {$w_{i-2}$};
+  \node[inNode] at (in-3) {$w_{i-1}$};
+  \node[inNode] at (in-4) {$w_i$};
+  \node[inNode] at (in-5) {$w_{i+1}$};
+  \node[inNode] at (in-6) {$w_{i+2}$};
+  \node[inNode] at (in-7) {$w_{i+3}$};
+
+  \node[font=\normalsize, text=neuLine] at (-5.15, 4.5) {$\cdots$};
+  \node[font=\normalsize, text=neuLine] at (5.15, 4.5) {$\cdots$};
+
+  % Layer 1: Conv 1 节点 (5 个)
+  \foreach \i in {1,...,5}{
+    \node[c1Node] at (c1-\i) {};
+  }
+
+  % Layer 2: Conv 2 节点 (3 个)
+  \foreach \i in {1,...,3}{
+    \node[c2Node] at (c2-\i) {};
+  }
+
+  % Layer 3: Conv 3 节点 (1 个汇聚中心)
+  \node[c3Node] at (c3-1) {};
+
+  % 4. 阶梯式文字说明（紧随每一层最右侧圆节点的外沿）
+  % Layer 0 文字：紧跟最右端省略号 (x = 5.7)
+  \node[font=\footnotesize\bfseries, text=black!85, anchor=west] at (5.7, 4.65) {Input Sequence};
+  \node[font=\scriptsize, text=neuLine, anchor=west] at (5.7, 4.30) {7 tokens ($w_{i-3} \dots w_{i+3}$)};
+
+  % Layer 1 文字：紧跟第 5 个圆节点 (x = 2.70) 的右侧 (x = 3.3)
+  \node[font=\footnotesize\bfseries, text=orLine, anchor=west] at (3.3, 3.15) {Conv Layer 1};
+  \node[font=\scriptsize, text=neuLine!90!black, anchor=west] at (3.3, 2.80) {$\text{Receptive Field} = 3$};
+
+  % Layer 2 文字：紧跟第 3 个圆节点 (x = 1.35) 的右侧 (x = 1.95)
+  \node[font=\footnotesize\bfseries, text=orLine, anchor=west] at (1.95, 1.65) {Conv Layer 2};
+  \node[font=\scriptsize, text=neuLine!90!black, anchor=west] at (1.95, 1.30) {$\text{Receptive Field} = 5$};
+
+  % Layer 3 文字：紧跟中心圆节点 (x = 0.0) 的右侧 (x = 0.6)
+  \node[font=\footnotesize\bfseries, text=orLine, anchor=west] at (0.6, 0.15) {Conv Layer 3};
+  \node[font=\scriptsize, text=neuLine!90!black, anchor=west] at (0.6, -0.20) {$\text{Receptive Field} = 7$};
+
+\end{tikzpicture}
+\end{document}

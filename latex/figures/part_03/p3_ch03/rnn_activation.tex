@@ -1,0 +1,68 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz}
+\usepackage{amsmath}
+\definecolor{myred}{RGB}{190,60,45}
+
+% 1. Sigmoid 激活函数
+\newcommand{\sigmoidfig}{%
+\begin{tikzpicture}[x=2.2cm, y=1.8cm, >=stealth, line width=0.8pt, font=\large, baseline=(origin)]
+  \draw[->] (-1.5,0) -- (1.5,0)   node[below right] {$x$};
+  \draw[->] (0,-0.6) -- (0,1.5)   node[above right] {$y$};
+  \coordinate (origin) at (0,0);
+  % y 轴刻度
+  \draw (0,1) -- ++(-0.08,0);
+  \node[above left, inner sep=1.5pt] at (-0.02,1.02) {$1$};
+  \draw (0,0.5) -- ++(-0.08,0) node[left] {$0.5$};
+  % 渐近线 y=1
+  \draw[dashed, gray!60, line width=0.6pt] (-1.5,1) -- (1.5,1);
+  % Sigmoid 曲线
+  \draw[myred, line width=1.5pt, samples=100, domain=-1.5:1.5] plot (\x, {1/(1+exp(-2.5*\x))});
+  \node[below left] at (-0.03,-0.08) {$O$};
+\end{tikzpicture}}
+
+% 2. ReLU 激活函数
+\newcommand{\relufig}{%
+\begin{tikzpicture}[x=2.2cm, y=1.8cm, >=stealth, line width=0.8pt, font=\large, baseline=(origin)]
+  \draw[->] (-1.5,0) -- (1.5,0)   node[below right] {$x$};
+  \draw[->] (0,-0.6) -- (0,1.5)   node[above right] {$y$};
+  \coordinate (origin) at (0,0);
+  % y 轴刻度
+  \draw (0,1) -- ++(-0.08,0);
+  \node[above left, inner sep=1.5pt] at (-0.02,1.02) {$1$};
+  % 标注虚线
+  \draw[dashed, gray!60, line width=0.6pt] (1,0) -- (1,1) -- (0,1);
+  \draw (1,0) -- (1,0.08) node[below=4pt] {$1$};
+  % ReLU：左水平段 + 斜率 1 射线
+  \draw[myred, line width=1.5pt] (-1.5,0) -- (0,0);
+  \draw[myred, line width=1.5pt, domain=0:1.5] plot (\x, {\x});
+  \fill[myred] (0,0) circle (2.5pt);          % 拐点
+  \node[below left] at (-0.03,-0.08) {$O$};
+\end{tikzpicture}}
+
+% 3. tanh 激活函数
+\newcommand{\tanhfig}{%
+\begin{tikzpicture}[x=2.2cm, y=1.8cm, >=stealth, line width=0.8pt, font=\large, baseline=(origin)]
+  \draw[->] (-1.5,0) -- (1.5,0)   node[below right] {$x$};
+  \draw[->] (0,-1.4) -- (0,1.5)   node[above right] {$y$};
+  \coordinate (origin) at (0,0);
+  % y 轴刻度
+  \draw (0,1) -- ++(-0.08,0);
+  \node[above left, inner sep=1.5pt] at (-0.02,1.02) {$1$};
+  \draw (0,-1) -- ++(-0.08,0);
+  \node[above left, inner sep=1.5pt] at (-0.02,-0.98) {$-1$};
+  % 渐近线 y=1 和 y=-1
+  \draw[dashed, gray!60, line width=0.6pt] (-1.5,1) -- (1.5,1);
+  \draw[dashed, gray!60, line width=0.6pt] (-1.5,-1) -- (1.5,-1);
+  % tanh 曲线
+  \draw[myred, line width=1.5pt, samples=100, domain=-1.5:1.5] plot (\x, {(exp(2.0*\x)-1)/(exp(2.0*\x)+1)});
+  \node[below left] at (-0.03,-0.08) {$O$};
+\end{tikzpicture}}
+
+\begin{document}
+\begin{tabular}{c@{\qquad}c@{\qquad}c}
+  \sigmoidfig & \relufig & \tanhfig \\[10pt]
+  $\displaystyle f(x) = \frac{1}{1 + e^{-x}}$ &
+  $\displaystyle f(x)=\begin{cases}0, & x<0\\ x, & x\ge 0\end{cases}$ &
+  $\displaystyle f(x)=\tanh(x)=\frac{e^x - e^{-x}}{e^x + e^{-x}}$
+\end{tabular}
+\end{document}

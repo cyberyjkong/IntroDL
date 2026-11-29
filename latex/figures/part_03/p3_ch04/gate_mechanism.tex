@@ -1,0 +1,128 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{neuFill}{RGB}{230,230,230}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.2mm, width=1.8mm]}, line width=.5pt}
+  ]
+
+  % 正方形边长统一为 0.4cm
+  \def\sq{0.4}
+
+  % 1. 左侧输入：x_t 与 h_{t-1}（中心距 2.8，间距 0.8）
+  % x_t 向量 (绿，5格，中心高 y=4.6)
+  \foreach \i in {0,1,2,3,4}{
+    \draw[line width=.6pt, draw=inLine, fill=inFill] (0.8, 3.6 + \i*\sq) rectangle ++(\sq, \sq);
+  }
+  \draw[rounded corners=2pt, line width=.8pt, draw=inLine] (0.8, 3.6) rectangle (1.2, 5.6);
+  \node[font=\footnotesize\bfseries, text=inLine] at (1.0, 5.9) {$x_t$};
+
+  % h_{t-1} 向量 (紫，5格，中心高 y=1.8)
+  \foreach \i in {0,1,2,3,4}{
+    \draw[line width=.6pt, draw=hidLine, fill=hidFill] (0.8, 0.8 + \i*\sq) rectangle ++(\sq, \sq);
+  }
+  \draw[rounded corners=2pt, line width=.8pt, draw=hidLine] (0.8, 0.8) rectangle (1.2, 2.8);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (1.0, 0.5) {$h_{t-1}$};
+
+  % 汇合大箭头 1：水平跨度 0.9（拐前 0.4，拐后 0.5）
+  \draw[arr, rounded corners=5pt] (1.2, 4.6) -- (1.6, 4.6) -- (1.6, 3.2) -- (2.1, 3.2);
+  \draw[arr, rounded corners=5pt] (1.2, 1.8) -- (1.6, 1.8) -- (1.6, 3.2) -- (2.1, 3.2);
+
+  % 2. 拼接向量 concat：共 10 个正方形 (上 5 绿 + 下 5 紫)，下方标注 concat
+  % 下半部分 (紫，5格)
+  \foreach \i in {0,1,2,3,4}{
+    \draw[line width=.6pt, draw=hidLine, fill=hidFill] (2.1, 1.2 + \i*\sq) rectangle ++(\sq, \sq);
+  }
+  % 上半部分 (绿，5格)
+  \foreach \i in {0,1,2,3,4}{
+    \draw[line width=.6pt, draw=inLine, fill=inFill] (2.1, 3.2 + \i*\sq) rectangle ++(\sq, \sq);
+  }
+  \draw[rounded corners=2pt, line width=.8pt, draw=neuLine] (2.1, 1.2) rectangle (2.5, 5.2);
+  \draw[line width=.6pt, draw=neuLine] (2.1, 3.2) -- (2.5, 3.2);
+  \node[font=\footnotesize\bfseries, text=neuLine] at (2.3, 0.8) {concat};
+
+  % 普通平直箭头 1（长度统一为 0.6）
+  \draw[arr] (2.5, 3.2) -- (3.1, 3.2);
+
+  % 3. 中间处理：linear 框 -> sigmoid 圆圈
+  % linear 框
+  \draw[rounded corners=2.5pt, line width=.5pt, draw=neuLine, fill=neuFill!45] (3.1, 2.8) rectangle (4.2, 3.6);
+  \node[font=\footnotesize, text=neuLine] at (3.65, 3.2) {linear};
+
+  % 普通平直箭头 2（长度统一为 0.6）
+  \draw[arr] (4.2, 3.2) -- (4.8, 3.2);
+
+  % Sigmoid 圆圈（半径 0.4）
+  \draw[line width=.8pt, draw=orLine, fill=orFill] (5.2, 3.2) circle (0.4);
+  \node[font=\footnotesize, text=orLine] at (5.2, 3.2) {$\sigma$};
+  \node[font=\scriptsize, text=gray] at (5.2, 2.5) {Sigmoid};
+
+  % 普通平直箭头 3（长度统一为 0.6）
+  \draw[arr] (5.6, 3.2) -- (6.2, 3.2);
+
+  % 4. g_t 与 h_{t-1}（y 轴间距对齐左侧：中心距 2.8，间隙 0.8）
+  % 上排：门向量 g_t (中心高 y=3.2，范围 [2.2, 4.2])
+  \foreach \i in {0,1,2,3,4}{
+    \draw[line width=.6pt, draw=orLine, fill=orFill] (6.2, 2.2 + \i*\sq) rectangle ++(\sq, \sq);
+  }
+  \draw[rounded corners=2pt, line width=.8pt, draw=orLine] (6.2, 2.2) rectangle (6.6, 4.2);
+  \node[font=\footnotesize\bfseries, text=orLine] at (6.4, 4.5) {$g_t$};
+
+  % 下排：旧记忆 h_{t-1} (中心高 y=0.4，范围 [-0.6, 1.4])
+  \foreach \i in {0,1,2,3,4}{
+    \draw[line width=.6pt, draw=hidLine, fill=hidFill] (6.2, -0.6 + \i*\sq) rectangle ++(\sq, \sq);
+  }
+  \draw[rounded corners=2pt, line width=.8pt, draw=hidLine] (6.2, -0.6) rectangle (6.6, 1.4);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (6.4, -0.9) {$h_{t-1}$};
+
+  % 汇合大箭头 2：对称汇合到中线 y=1.8（水平跨度 0.9，拐前 0.4，拐后 0.5）
+  \draw[arr, rounded corners=5pt] (6.6, 3.2) -- (7.0, 3.2) -- (7.0, 1.8) -- (7.5, 1.8);
+  \draw[arr, rounded corners=5pt] (6.6, 0.4) -- (7.0, 0.4) -- (7.0, 1.8) -- (7.5, 1.8);
+
+  % 5. 逐元素相乘 ⊙ 运算节点（中心高 y=1.8，半径 0.4）
+  \draw[line width=.8pt, draw=orLine, fill=white] (7.9, 1.8) circle (0.4);
+  \node[font=\footnotesize\bfseries, text=orLine] at (7.9, 1.8) {$\odot$};
+
+  % 普通平直箭头 4（长度统一为 0.6）
+  \draw[arr] (8.3, 1.8) -- (8.9, 1.8);
+
+  % 6. 指向并排的两列（中心高对齐 y=1.8，范围 [0.8, 2.8]）
+  \foreach \i in {0,1,2,3,4}{
+    % 左列：g_t 正方形 (黄)
+    \draw[line width=.6pt, draw=orLine, fill=orFill] (8.9, 0.8 + \i*\sq) rectangle ++(\sq, \sq);
+    % 右列：h_{t-1} 正方形 (紫)
+    \draw[line width=.6pt, draw=hidLine, fill=hidFill] (9.3, 0.8 + \i*\sq) rectangle ++(\sq, \sq);
+  }
+  \draw[rounded corners=2pt, line width=.8pt, draw=orLine] (8.9, 0.8) rectangle (9.3, 2.8);
+  \draw[rounded corners=2pt, line width=.8pt, draw=hidLine] (9.3, 0.8) rectangle (9.7, 2.8);
+  \node[font=\scriptsize\bfseries, text=orLine] at (9.05, 3.1) {$g_t$};
+  \node[font=\scriptsize\bfseries, text=hidLine] at (9.55, 3.1) {$h_{t-1}$};
+
+  % 普通平直箭头 5（长度统一为 0.6）
+  \draw[arr] (9.7, 1.8) -- (10.3, 1.8);
+
+  % 7. 最终输出向量（中心高对齐 y=1.8，范围 [0.8, 2.8]）
+  \foreach \i in {0,1,2,3,4}{
+    \draw[line width=.6pt, draw=outLine, fill=outFill] (10.3, 0.8 + \i*\sq) rectangle ++(\sq, \sq);
+  }
+  \draw[rounded corners=2pt, line width=.8pt, draw=outLine] (10.3, 0.8) rectangle (10.7, 2.8);
+  \node[font=\footnotesize\bfseries, text=outLine] at (10.6, 3.1) {$g_t \odot h_{t-1}$};
+
+\end{tikzpicture}
+\end{document}

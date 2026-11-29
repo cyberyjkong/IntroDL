@@ -1,0 +1,272 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== 配色（全书统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{neuFill}{RGB}{230,230,230}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+% 上下文与打分专属配色（青色系）
+\definecolor{ctxFill}{RGB}{178,223,219}
+\definecolor{ctxLine}{RGB}{0,121,107}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.2mm, width=1.8mm]}, line width=.75pt},
+    opbox/.style={rounded corners=4pt, line width=.8pt, draw=neuLine, fill=neuFill!40, minimum height=0.58cm, font=\footnotesize\bfseries, text=neuLine}
+  ]
+
+  % 1. 顶部三路分支大标题（对齐各分支中轴线：x = -6.0, 0.0, 6.0）
+  \node[font=\large\bfseries, text=orLine]  at (-6.00, 15.60) {Query};
+  \node[font=\large\bfseries, text=hidLine] at ( 0.00, 15.60) {Key};
+  \node[font=\large\bfseries, text=ctxLine] at ( 6.00, 15.60) {Value};
+
+
+  % 2. 顶部：6 个输入与参数矩阵（左侧写行数，上方写列数）
+  % 基准网格单元格：0.28cm
+  % X: 4 行 7 列 (宽 1.96, 高 1.12)
+  % W: 7 行 3 列 (宽 0.84, 高 1.96)
+  % ================================================================
+
+  % ---------- 2.1 Query 分支 (中轴线 x = -6.0) ----------
+  \node[font=\normalsize\bfseries, text=neuLine] at (-6.00, 13.50) {$\times$};
+
+  % X 矩阵
+  \draw[line width=.85pt, draw=inLine, fill=inFill!45] (-8.66, 12.94) rectangle ++(1.96, 1.12);
+  \foreach \k in {1,...,6}{
+    \draw[line width=.35pt, draw=inLine!60] ({-8.66 + \k*0.28}, 12.94) -- ++(0, 1.12);
+  }
+  \foreach \j in {1,2,3}{
+    \draw[line width=.35pt, draw=inLine!60] (-8.66, {12.94 + \j*0.28}) -- ++(1.96, 0);
+  }
+  \node[font=\scriptsize, text=inLine, anchor=east]  at (-8.78, 13.50) {$N$};
+  \node[font=\scriptsize, text=inLine, anchor=south] at (-7.68, 14.14) {$d$};
+  \node[font=\footnotesize\bfseries, text=inLine, anchor=south] at (-7.68, 14.48) {$X$};
+
+  % W^Q 矩阵
+  \draw[line width=.85pt, draw=orLine, fill=orFill!40] (-5.30, 12.52) rectangle ++(0.84, 1.96);
+  \foreach \k in {1,2}{
+    \draw[line width=.35pt, draw=orLine!60] ({-5.30 + \k*0.28}, 12.52) -- ++(0, 1.96);
+  }
+  \foreach \j in {1,...,6}{
+    \draw[line width=.35pt, draw=orLine!60] (-5.30, {12.52 + \j*0.28}) -- ++(0.84, 0);
+  }
+  % d 适度移离矩阵
+  \node[font=\scriptsize, text=orLine, anchor=east]  at (-5.48, 13.50) {$d$};
+  \node[font=\scriptsize, text=orLine, anchor=south] at (-4.88, 14.54) {$d_k$};
+  \node[font=\footnotesize\bfseries, text=orLine, anchor=south] at (-4.88, 14.88) {$W^Q$};
+
+
+  % ---------- 2.2 Key 分支 (中轴线 x = 0.0) ----------
+  \node[font=\normalsize\bfseries, text=neuLine] at (0.00, 13.50) {$\times$};
+
+  % X 矩阵
+  \draw[line width=.85pt, draw=inLine, fill=inFill!45] (-2.66, 12.94) rectangle ++(1.96, 1.12);
+  \foreach \k in {1,...,6}{
+    \draw[line width=.35pt, draw=inLine!60] ({-2.66 + \k*0.28}, 12.94) -- ++(0, 1.12);
+  }
+  \foreach \j in {1,2,3}{
+    \draw[line width=.35pt, draw=inLine!60] (-2.66, {12.94 + \j*0.28}) -- ++(1.96, 0);
+  }
+  \node[font=\scriptsize, text=inLine, anchor=east]  at (-2.78, 13.50) {$N$};
+  \node[font=\scriptsize, text=inLine, anchor=south] at (-1.68, 14.14) {$d$};
+  \node[font=\footnotesize\bfseries, text=inLine, anchor=south] at (-1.68, 14.48) {$X$};
+
+  % W^K 矩阵
+  \draw[line width=.85pt, draw=hidLine, fill=hidFill!40] (0.70, 12.52) rectangle ++(0.84, 1.96);
+  \foreach \k in {1,2}{
+    \draw[line width=.35pt, draw=hidLine!60] ({0.70 + \k*0.28}, 12.52) -- ++(0, 1.96);
+  }
+  \foreach \j in {1,...,6}{
+    \draw[line width=.35pt, draw=hidLine!60] (0.70, {12.52 + \j*0.28}) -- ++(0.84, 0);
+  }
+  % d 适度移离矩阵
+  \node[font=\scriptsize, text=hidLine, anchor=east]  at (0.52, 13.50) {$d$};
+  \node[font=\scriptsize, text=hidLine, anchor=south] at (1.12, 14.54) {$d_k$};
+  \node[font=\footnotesize\bfseries, text=hidLine, anchor=south] at (1.12, 14.88) {$W^K$};
+
+
+  % ---------- 2.3 Value 分支 (中轴线 x = 6.0) ----------
+  \node[font=\normalsize\bfseries, text=neuLine] at (6.00, 13.50) {$\times$};
+
+  % X 矩阵
+  \draw[line width=.85pt, draw=inLine, fill=inFill!45] (3.34, 12.94) rectangle ++(1.96, 1.12);
+  \foreach \k in {1,...,6}{
+    \draw[line width=.35pt, draw=inLine!60] ({3.34 + \k*0.28}, 12.94) -- ++(0, 1.12);
+  }
+  \foreach \j in {1,2,3}{
+    \draw[line width=.35pt, draw=inLine!60] (3.34, {12.94 + \j*0.28}) -- ++(1.96, 0);
+  }
+  \node[font=\scriptsize, text=inLine, anchor=east]  at (3.22, 13.50) {$N$};
+  \node[font=\scriptsize, text=inLine, anchor=south] at (4.32, 14.14) {$d$};
+  \node[font=\footnotesize\bfseries, text=inLine, anchor=south] at (4.32, 14.48) {$X$};
+
+  % W^V 矩阵
+  \draw[line width=.85pt, draw=ctxLine, fill=ctxFill!40] (6.70, 12.52) rectangle ++(0.84, 1.96);
+  \foreach \k in {1,2}{
+    \draw[line width=.35pt, draw=ctxLine!60] ({6.70 + \k*0.28}, 12.52) -- ++(0, 1.96);
+  }
+  \foreach \j in {1,...,6}{
+    \draw[line width=.35pt, draw=ctxLine!60] (6.70, {12.52 + \j*0.28}) -- ++(0.84, 0);
+  }
+  % d 适度移离矩阵
+  \node[font=\scriptsize, text=ctxLine, anchor=east]  at (6.52, 13.50) {$d$};
+  \node[font=\scriptsize, text=ctxLine, anchor=south] at (7.12, 14.54) {$d_v$};
+  \node[font=\footnotesize\bfseries, text=ctxLine, anchor=south] at (7.12, 14.88) {$W^V$};
+
+
+  % 3. 投影生成 Q, K, V 矩阵
+  % ================================================================
+
+  % ---------- 3.1 Q 矩阵 (4 行 3 列: N x d_k) ----------
+  \draw[arr, draw=orLine] (-6.00, 12.90) -- (-6.00, 11.90);
+
+  \draw[line width=.85pt, draw=orLine, fill=orFill!35] (-6.42, 10.38) rectangle ++(0.84, 1.12);
+  \foreach \k in {1,2}{
+    \draw[line width=.35pt, draw=orLine!60] ({-6.42 + \k*0.28}, 10.38) -- ++(0, 1.12);
+  }
+  \foreach \j in {1,2,3}{
+    \draw[line width=.35pt, draw=orLine!60] (-6.42, {10.38 + \j*0.28}) -- ++(0.84, 0);
+  }
+  \node[font=\scriptsize, text=orLine, anchor=east]  at (-6.52, 10.94) {$N$};
+  \node[font=\footnotesize\bfseries, text=orLine, anchor=east] at (-7.00, 10.94) {$Q$};
+  \node[font=\scriptsize, text=orLine, anchor=south] at (-6.00, 11.56) {$d_k$};
+
+  % ---------- 3.2 K 矩阵 (4 行 3 列) 与转置 K^T (3 行 4 列) ----------
+  \draw[arr, draw=hidLine] (0.00, 12.90) -- (0.00, 11.90);
+
+  \draw[line width=.85pt, draw=hidLine, fill=hidFill!35] (-0.42, 10.38) rectangle ++(0.84, 1.12);
+  \foreach \k in {1,2}{
+    \draw[line width=.35pt, draw=hidLine!60] ({-0.42 + \k*0.28}, 10.38) -- ++(0, 1.12);
+  }
+  \foreach \j in {1,2,3}{
+    \draw[line width=.35pt, draw=hidLine!60] (-0.42, {10.38 + \j*0.28}) -- ++(0.84, 0);
+  }
+  \node[font=\scriptsize, text=hidLine, anchor=east]  at (-0.52, 10.94) {$N$};
+  \node[font=\footnotesize\bfseries, text=hidLine, anchor=east] at (-1.00, 10.94) {$K$};
+  \node[font=\scriptsize, text=hidLine, anchor=south] at (0.00, 11.56) {$d_k$};
+
+  % 转置操作
+  \draw[arr, draw=hidLine] (0.00, 10.38) -- (0.00, 9.85);
+  \node[font=\scriptsize\bfseries, text=hidLine, anchor=west] at (0.20, 10.05) {$(\cdot)^\top$};
+
+  % K^T 矩阵 (3 行 4 列)
+  \draw[line width=.85pt, draw=hidLine, fill=hidFill!45] (-0.56, 8.66) rectangle ++(1.12, 0.84);
+  \foreach \k in {1,2,3}{
+    \draw[line width=.35pt, draw=hidLine!60] ({-0.56 + \k*0.28}, 8.66) -- ++(0, 0.84);
+  }
+  \foreach \j in {1,2}{
+    \draw[line width=.35pt, draw=hidLine!60] (-0.56, {8.66 + \j*0.28}) -- ++(1.12, 0);
+  }
+  \node[font=\scriptsize, text=hidLine, anchor=east]  at (-0.66, 9.08) {$d_k$};
+  \node[font=\scriptsize, text=hidLine, anchor=south] at (0.00, 9.54) {$N$};
+  \node[font=\footnotesize\bfseries, text=hidLine, anchor=west] at (0.68, 9.08) {$K^\top$};
+
+  % ---------- 3.3 V 矩阵 (4 行 3 列: N x d_v) ----------
+  \draw[arr, draw=ctxLine] (6.00, 12.90) -- (6.00, 11.90);
+
+  \draw[line width=.85pt, draw=ctxLine, fill=ctxFill!35] (5.58, 10.38) rectangle ++(0.84, 1.12);
+  \foreach \k in {1,2}{
+    \draw[line width=.35pt, draw=ctxLine!60] ({5.58 + \k*0.28}, 10.38) -- ++(0, 1.12);
+  }
+  \foreach \j in {1,2,3}{
+    \draw[line width=.35pt, draw=ctxLine!60] (5.58, {10.38 + \j*0.28}) -- ++(0.84, 0);
+  }
+  \node[font=\scriptsize, text=ctxLine, anchor=east]  at (5.48, 10.94) {$N$};
+  \node[font=\footnotesize\bfseries, text=ctxLine, anchor=west] at (6.75, 10.94) {$V$};
+  \node[font=\scriptsize, text=ctxLine, anchor=south] at (6.00, 11.56) {$d_v$};
+
+
+  % 4. 第一级矩阵乘法：Q x K^T -> Attention Score (S)
+  \node[opbox, minimum width=1.6cm] (matmul1) at (-3.00, 7.60) {$\text{MatMul}$};
+
+  % Q 汇入 MatMul1
+  \draw[arr, draw=orLine, rounded corners=5pt]
+    (-6.00, 10.38) -- (-6.00, 7.60) -- (matmul1.west);
+
+  % K^T 汇入 MatMul1
+  \draw[arr, draw=hidLine, rounded corners=5pt]
+    (0.00, 8.66) -- (0.00, 7.60) -- (matmul1.east);
+
+  % Attention Score 矩阵 S (4 行 4 列)
+  \draw[arr, draw=ctxLine] (matmul1.south) -- (-3.00, 6.85);
+
+  \draw[line width=.85pt, draw=ctxLine, fill=ctxFill!40] (-3.56, 5.38) rectangle ++(1.12, 1.12);
+  \foreach \k in {1,2,3}{
+    \draw[line width=.35pt, draw=ctxLine!60] ({-3.56 + \k*0.28}, 5.38) -- ++(0, 1.12);
+    \draw[line width=.35pt, draw=ctxLine!60] (-3.56, {5.38 + \k*0.28}) -- ++(1.12, 0);
+  }
+  \node[font=\scriptsize, text=ctxLine, anchor=east] at (-3.66, 5.94) {$N$};
+  \node[font=\footnotesize\bfseries, text=ctxLine, anchor=east] at (-3.95, 5.94) {Attention Score ($S$)};
+  \node[font=\scriptsize, text=ctxLine, anchor=south] at (-3.00, 6.54) {$N$};
+
+
+  % 5. 缩放 (Scale) 与 归一化 (Softmax)
+  \draw[arr, draw=ctxLine] (-3.00, 5.38) -- (-3.00, 4.84);
+  \node[opbox, minimum width=2.4cm] (scale) at (-3.00, 4.55) {$\text{Scale} \; (\div \sqrt{d_k})$};
+
+  \draw[arr, draw=neuLine] (scale.south) -- (-3.00, 3.74);
+  \node[opbox, minimum width=1.7cm] (softmax) at (-3.00, 3.45) {$\operatorname{Softmax}$};
+
+
+  % 6. Attention Weights 矩阵 A (4 行 4 列，下移预留出充裕箭头间距)
+  % 箭头落点精准悬停于 N 字符上方 1.8mm 处 (y = 2.30)，彻底避让
+  \draw[arr, draw=orLine] (softmax.south) -- (-3.00, 2.30);
+
+  \draw[line width=.85pt, draw=orLine, fill=orFill!25] (-3.56, 0.78) rectangle ++(1.12, 1.12);
+  % 模拟热力分布（对角线高亮）
+  \fill[orFill!80!orLine] ({-3.56 + 0*0.28}, {0.78 + 3*0.28}) rectangle ++(0.28, 0.28);
+  \fill[orFill!80!orLine] ({-3.56 + 1*0.28}, {0.78 + 2*0.28}) rectangle ++(0.28, 0.28);
+  \fill[orFill!80!orLine] ({-3.56 + 2*0.28}, {0.78 + 1*0.28}) rectangle ++(0.28, 0.28);
+  \fill[orFill!80!orLine] ({-3.56 + 3*0.28}, {0.78 + 0*0.28}) rectangle ++(0.28, 0.28);
+  \fill[orFill!50!orLine] ({-3.56 + 2*0.28}, {0.78 + 2*0.28}) rectangle ++(0.28, 0.28);
+  \fill[orFill!50!orLine] ({-3.56 + 1*0.28}, {0.78 + 1*0.28}) rectangle ++(0.28, 0.28);
+
+  \foreach \k in {1,2,3}{
+    \draw[line width=.35pt, draw=orLine!60] ({-3.56 + \k*0.28}, 0.78) -- ++(0, 1.12);
+    \draw[line width=.35pt, draw=orLine!60] (-3.56, {0.78 + \k*0.28}) -- ++(1.12, 0);
+  }
+  \node[font=\scriptsize, text=orLine, anchor=east] at (-3.66, 1.34) {$N$};
+  \node[font=\footnotesize\bfseries, text=orLine, anchor=east] at (-3.95, 1.34) {Attention Weights ($A$)};
+  \node[font=\scriptsize, text=orLine, anchor=south] at (-3.00, 1.94) {$N$};
+
+
+  % 7. 第二级矩阵乘法：A x V -> Output 表示矩阵 Z
+  \node[opbox, minimum width=1.6cm] (matmul2) at (0.00, -0.40) {$\text{MatMul}$};
+
+  % A 矩阵连线：从底边正下方 (-3.00, 0.78) 垂直向下，平滑右折入 MatMul2 左侧
+  \draw[arr, draw=orLine, rounded corners=6pt]
+    (-3.00, 0.78) -- (-3.00, -0.40) -- (matmul2.west);
+
+  % V 矩阵连线：沿 x = 6.0 垂直下落，平滑左折入 MatMul2 右侧
+  \draw[arr, draw=ctxLine, line width=.85pt, rounded corners=6pt]
+    (6.00, 10.38) -- (6.00, -0.40) -- (matmul2.east);
+
+  % 最终 Output 表示矩阵 Z (4 行 3 列: N x d_v)
+  % 箭头落点精准悬停于 d_v 字符上方 1.8mm 处 (y = -1.55)，彻底避让
+  \draw[arr, draw=outLine, line width=.9pt] (matmul2.south) -- (0.00, -1.55);
+
+  \draw[line width=.85pt, draw=outLine, fill=outFill!65] (-0.42, -3.07) rectangle ++(0.84, 1.12);
+  \foreach \k in {1,2}{
+    \draw[line width=.35pt, draw=outLine!70] ({-0.42 + \k*0.28}, -3.07) -- ++(0, 1.12);
+  }
+  \foreach \j in {1,2,3}{
+    \draw[line width=.35pt, draw=outLine!70] (-0.42, {-3.07 + \j*0.28}) -- ++(0.84, 0);
+  }
+  \node[font=\scriptsize, text=outLine, anchor=east]  at (-0.52, -2.51) {$N$};
+  \node[font=\scriptsize, text=outLine, anchor=south] at (0.00, -1.91) {$d_v$};
+  \node[font=\footnotesize\bfseries, text=outLine, anchor=west] at (0.55, -2.51) {Output ($Z$)};
+
+\end{tikzpicture}
+\end{document}

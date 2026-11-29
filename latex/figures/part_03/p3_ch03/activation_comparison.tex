@@ -1,0 +1,148 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+
+% ========== x 轴刻度小工具（固定毫米长度）==========
+\newcommand{\xticks}[1]{%
+  \foreach \t in {#1}{%
+    \draw (\t,0) -- ++(0,-1.5mm);
+    \node[below, font=\footnotesize, yshift=-2mm] at (\t,0) {$\t$};
+  }%
+}
+% y 轴刻度（固定毫米长度）
+\newcommand{\ytick}[2]{%
+  \draw (0,#1) -- ++(-1.5mm,0);
+  \node[left, font=\footnotesize] at (-0.12,#2) {};%
+}
+
+% ========== sigmoid ==========
+\newcommand{\sigfig}{%
+\begin{tikzpicture}[x=0.45cm, y=1.75cm, >=stealth, line width=0.8pt, font=\small, baseline=(origin)]
+  \fill[orFill, fill opacity=.35] (-6,0) rectangle (6,1);
+  \draw[->] (-6,0) -- (6,0) node[below right] {$z$};
+  \draw[->] (0,-0.5) -- (0,1.4) node[right] {$f(z)$};
+  \coordinate (origin) at (0,0);
+  \xticks{-4,-2,2,4}
+  \draw (0,1)   -- ++(-1.5mm,0);
+  \draw (0,0.5) -- ++(-1.5mm,0);
+  \draw[orLine!60, dashed, line width=.6pt] (-6,1) -- (6,1);
+  \draw[orLine, line width=1pt, domain=-6:6, samples=120]
+       plot (\x, {1/(1+exp(-\x))});
+  \fill[orLine] (0,0.5) circle (2pt);
+  \node[left, font=\footnotesize] at (-0.15,1.05)  {$1$};
+  \node[left, font=\footnotesize] at (-0.15,0.55)  {$0.5$};
+  \node[below left, font=\footnotesize] at (-0.08,0.02) {$O$};
+\end{tikzpicture}}
+
+% ========== sigmoid 导数（与 tanh/ReLU 导数同比例 y=1.6cm）==========
+\newcommand{\sigdfig}{%
+\begin{tikzpicture}[x=0.45cm, y=1.6cm, >=stealth, line width=0.8pt, font=\small, baseline=(origin)]
+  \draw[->] (-6,0) -- (6,0) node[below right] {$z$};
+  \draw[->] (0,-0.15) -- (0,1.4) node[right] {$f'(z)$};
+  \coordinate (origin) at (0,0);
+  \xticks{-4,-2,2,4}
+  \draw (0,0.25) -- ++(-1.5mm,0);
+  \draw[orLine!60, dashed, line width=.6pt] (-6,0.25) -- (6,0.25);
+  \draw[orLine, line width=1pt, domain=-6:6, samples=120]
+       plot (\x, {1/(1+exp(-\x))*(1-1/(1+exp(-\x)))});
+  \fill[orLine] (0,0.25) circle (2pt);
+  \node[left, font=\footnotesize] at (-0.15,0.3) {$0.25$};
+  \node[below left, font=\footnotesize] at (-0.08,0.02) {$O$};
+\end{tikzpicture}}
+
+% ========== ReLU ==========
+\newcommand{\relufig}{%
+\begin{tikzpicture}[x=0.8cm, y=0.8cm, >=stealth, line width=0.8pt, font=\small, baseline=(origin)]
+  \draw[->] (-3,0) -- (3,0) node[below right] {$z$};
+  \draw[->] (0,-1) -- (0,3) node[right] {$f(z)$};
+  \coordinate (origin) at (0,0);
+  \xticks{-2,2}
+  \draw (0,2) -- ++(-1.5mm,0);
+  \draw[inLine, line width=1pt] (-3,0) -- (0,0) -- (2.5,2.5);
+  \fill[inLine] (0,0) circle (2pt);
+  \node[left, font=\footnotesize] at (-0.15,2.1) {$2$};
+  \node[below left, font=\footnotesize] at (-0.08,0.5) {$O$};
+\end{tikzpicture}}
+
+% ========== ReLU 导数 ==========
+\newcommand{\reludfig}{%
+\begin{tikzpicture}[x=0.8cm, y=1.6cm, >=stealth, line width=0.8pt, font=\small, baseline=(origin)]
+  \draw[->] (-3,0) -- (3,0) node[below right] {$z$};
+  \draw[->] (0,-0.4) -- (0,1.4) node[right] {$f'(z)$};
+  \coordinate (origin) at (0,0);
+  \xticks{-2,2}
+  \draw (0,1) -- ++(-1.5mm,0);
+  \draw[inLine, line width=1pt] (-3,0) -- (0,0);
+  \draw[inLine, line width=1pt] (0,1) -- (3,1);
+  \draw[inLine!60, dashed, line width=.6pt] (0,0) -- (0,1);
+  \fill[inLine] (0,0) circle (2pt);
+  \draw[inLine, fill=white, line width=.8pt] (0,1) circle (2pt);
+  \node[left, font=\footnotesize] at (-0.15,1.05) {$1$};
+  \node[below left, font=\footnotesize] at (-0.08,0.02) {$O$};
+\end{tikzpicture}}
+
+% ========== tanh ==========
+\newcommand{\tanhfig}{%
+\begin{tikzpicture}[x=0.45cm, y=1.3cm, >=stealth, line width=0.8pt, font=\small, baseline=(origin)]
+  \fill[hidFill, fill opacity=.45] (-6,-1) rectangle (6,1);
+  \draw[->] (-6,0) -- (6,0) node[below right] {$z$};
+  \draw[->] (0,-1.6) -- (0,1.6) node[right] {$f(z)$};
+  \coordinate (origin) at (0,0);
+  \xticks{-4,-2,2,4}
+  \draw (0,1)  -- ++(-1.5mm,0);
+  \draw (0,-1) -- ++(-1.5mm,0);
+  \draw[hidLine!60, dashed, line width=.6pt] (-6,1) -- (6,1);
+  \draw[hidLine!60, dashed, line width=.6pt] (-6,-1) -- (6,-1);
+  \draw[hidLine, line width=1pt, domain=-6:6, samples=120]
+       plot (\x, {tanh(\x)});
+  \fill[hidLine] (0,0) circle (2pt);
+  \node[left, font=\footnotesize] at (-0.15,1.05)  {$1$};
+  \node[left, font=\footnotesize] at (-0.15,-0.95) {$-1$};
+  \node[below left, font=\footnotesize] at (-0.08,0.02) {$O$};
+  \node[font=\footnotesize, text=hidLine, anchor=west] at (0.25,0.35) {zero-centered};
+\end{tikzpicture}}
+
+% ========== tanh 导数 ==========
+\newcommand{\tanhdfig}{%
+\begin{tikzpicture}[x=0.45cm, y=1.6cm, >=stealth, line width=0.8pt, font=\small, baseline=(origin)]
+  \draw[->] (-6,0) -- (6,0) node[below right] {$z$};
+  \draw[->] (0,-0.4) -- (0,1.4) node[right] {$f'(z)$};
+  \coordinate (origin) at (0,0);
+  \xticks{-4,-2,2,4}
+  \draw (0,1) -- ++(-1.5mm,0);
+  \draw[hidLine!60, dashed, line width=.6pt] (-6,1) -- (6,1);
+  \draw[hidLine, line width=1pt, domain=-6:6, samples=120]
+       plot (\x, {1-tanh(\x)*tanh(\x)});
+  \fill[hidLine] (0,1) circle (2pt);
+  \node[left, font=\footnotesize] at (-0.15,1.05) {$1$};
+  \node[below left, font=\footnotesize] at (-0.08,0.02) {$O$};
+\end{tikzpicture}}
+
+\begin{document}
+\begin{tabular}{c@{\qquad}c@{\qquad}c}
+  \textbf{\color{orLine} sigmoid}
+  & \textbf{\color{inLine} ReLU}
+  & \textbf{\color{hidLine} tanh} \\[10pt]
+  % 1) 函数表达式
+  $\sigma(z)=\dfrac{1}{1+e^{-z}}$
+  & $\mathrm{ReLU}(z)=\max(0,z)$
+  & $\tanh(z)=\dfrac{e^{z}-e^{-z}}{e^{z}+e^{-z}}$ \\[10pt]
+  % 2) 函数图像
+  \sigfig & \relufig & \tanhfig \\[24pt]
+  % 3) 导数表达式
+  $\sigma'(z)=\sigma(z)\big(1-\sigma(z)\big)$
+  & $\mathrm{ReLU}'(z)=\begin{cases}1, & z>0\\ 0, & z<0\end{cases}$
+  & $\tanh'(z)=1-\tanh^{2}(z)$ \\[14pt]
+  % 4) 导数图像（下移）
+  \sigdfig & \reludfig & \tanhdfig
+\end{tabular}
+\end{document}

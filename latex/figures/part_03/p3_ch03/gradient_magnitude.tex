@@ -1,0 +1,69 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+\begin{document}
+\begin{tikzpicture}[
+    x=0.6cm, y=0.55cm,
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.4mm, width=1.9mm]}, line width=.8pt},
+    stage/.style={font=\footnotesize, text=gray}
+  ]
+
+  % ========== 阴影：有效梯度区间 vs 远处死区 ==========
+  \fill[inFill, fill opacity=.25] (0,0) rectangle (3,8.2);
+  \fill[outFill, fill opacity=.2] (3.5,0) rectangle (10,8.2);
+
+  % ========== 坐标轴 ==========
+  \draw[arr] (0,0) -- (10.8,0) node[below right] {steps back $k$};
+  \draw[arr] (0,0) -- (0,8.5);
+  % y 轴标签：横着放左上
+  \node[anchor=north east, font=\small] at (-0.35,8.9)
+    {$\lVert \partial \mathcal L/\partial h_{t-k}\rVert$};
+  % 两端说明
+  \node[stage, anchor=north west] at (0.15,8.9) {current step ($t=T$)};
+  \node[stage, anchor=north east] at (10.2,8.9) {earlier steps ($t=1$)};
+
+  % x 刻度
+  \foreach \k in {2,4,6,8,10}{%
+    \draw (\k,0) -- ++(0,-1.5mm);
+    \node[below, font=\footnotesize, yshift=-2mm] at (\k,0) {$\k$};
+  }
+  % y 刻度
+  \foreach \v in {1,2,4,6,8}{%
+    \draw (0,\v) -- ++(-1.5mm,0);
+    \node[left, font=\footnotesize] at (-0.15,\v) {$\v$};
+  }
+  \node[below left, font=\footnotesize] at (-0.08,0.02) {$O$};
+
+  % 基准线（当前步附近）
+  \draw[gray, dashed, line width=.6pt] (0,1) -- (10,1);
+
+  % ========== 梯度消失：指数骤坠 ==========
+  \draw[hidLine, line width=1pt, domain=0:10, samples=100]
+       plot (\x, {exp(-0.8*\x)});
+  \node[font=\footnotesize, text=hidLine, anchor=west] at (3.2,0.6) {vanishing};
+
+  % ========== 梯度爆炸：陡直上扬，直接到顶，无箭头 ==========
+  \draw[outLine, line width=1pt, domain=0:2.8, samples=100]
+       plot (\x, {exp(0.75*\x)});
+  \node[font=\footnotesize, text=outLine, anchor=west] at (3.0,8.0) {exploding};
+
+  % 公共起点
+  \fill[neuLine] (0,1) circle (2pt);
+
+\end{tikzpicture}
+\end{document}

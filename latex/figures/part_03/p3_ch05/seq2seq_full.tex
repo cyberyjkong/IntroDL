@@ -1,0 +1,198 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（全书统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{neuFill}{RGB}{230,230,230}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.2mm, width=1.8mm]}, line width=.7pt},
+    unit/.style={rounded corners=4pt, line width=.8pt, draw=hidLine, fill=hidFill, fill opacity=.25},
+    dashbox/.style={rounded corners=6pt, dashed, line width=.6pt, draw=neuLine},
+    arc/.style={-{Stealth[length=2mm, width=1.5mm]}, line width=.7pt, draw=orLine, dashed}
+  ]
+
+  % ##################################################
+  % ########## 上排：编码器（Encoder）##############
+  % ##################################################
+  
+  % 初始状态 h_0
+  \draw[arr] (0.6,3.9) -- (1.6,3.9);
+  \node[font=\footnotesize, text=hidLine] at (0.9,4.15) {$h_0$};
+
+  % 4 个 Encoder RNN 单元（x1, x2, x_t, x_T）
+  \foreach \bx/\lb in {1.6/1, 5.4/2, 9.6/t, 13.8/T}{%
+    % 单元外框
+    \draw[unit] (\bx,2.8) rectangle ++(2.6,2.5);
+    
+    % h 进入，标 W_hh
+    \draw[arr] (\bx,3.9) -- ({\bx+0.72},3.9);
+    \node[font=\scriptsize, text=hidLine] at ({\bx+0.35},4.2) {$W_{hh}$};
+    
+    % 偏置 b
+    \draw[line width=.6pt, draw=neuLine, fill=neuFill] ({\bx+1.05},5.0) circle (0.2);
+    \node[font=\scriptsize, text=neuLine] at ({\bx+1.05},5.0) {$b$};
+    \draw[arr] ({\bx+1.05},4.8) -- ({\bx+1.05},4.24);
+    
+    % 输入 x 箭头
+    \draw[arr] ({\bx+1.05},2.8) -- ({\bx+1.05},3.56);
+    \node[font=\scriptsize, text=inLine, anchor=east] at ({\bx+0.95},3.15) {$W_{xh}$};
+    
+    % 相加 + 激活
+    \draw[line width=.7pt, draw=orLine, fill=white] ({\bx+1.05},3.9) circle (0.3);
+    \node[font=\scriptsize\bfseries, text=orLine] at ({\bx+1.05},3.9) {$+$};
+    \draw[arr] ({\bx+1.35},3.9) -- ({\bx+1.58},3.9);
+    \draw[line width=.7pt, draw=orLine, fill=orFill] ({\bx+1.9},3.9) circle (0.3);
+    \node[font=\scriptsize, text=orLine] at ({\bx+1.9},3.9) {$f$};
+    \node[font=\scriptsize, text=gray] at ({\bx+1.9},3.45) {activation};
+    \draw[arr] ({\bx+2.2},3.9) -- ({\bx+2.6},3.9);
+    
+    % 底部输入词向量
+    \draw[line width=.8pt, draw=inLine, fill=inFill] ({\bx+1.05},1.6) circle (0.5);
+    \node[font=\footnotesize] at ({\bx+1.05},1.6) {$x_{\lb}$};
+    \draw[arr] ({\bx+1.05},2.1) -- ({\bx+1.05},2.8);
+  }
+
+  % 编码器状态传递链
+  \draw[arr] (4.2,3.9) -- (5.4,3.9);
+  \node[font=\footnotesize, text=hidLine] at (4.8,4.15) {$h_1$};
+
+  \draw[arr] (8.0,3.9) -- (8.6,3.9);
+  \node[font=\footnotesize] at (8.6,4.3) {$\cdots$};
+  \node[font=\footnotesize, text=hidLine] at (8.6,3.5) {$h_2$};
+  \draw[arr] (9.0,3.9) -- (9.6,3.9);
+
+  \draw[arr] (12.2,3.9) -- (12.8,3.9);
+  \node[font=\footnotesize] at (12.8,4.3) {$\cdots$};
+  \node[font=\footnotesize, text=hidLine] at (12.8,3.5) {$h_t$};
+  \draw[arr] (13.2,3.9) -- (13.8,3.9);
+
+  % 底部输入序列省略号
+  \node[font=\footnotesize] at (8.6,1.6) {$\cdots$};
+  \node[font=\footnotesize] at (12.8,1.6) {$\cdots$};
+
+  % 编码器外框与标题
+  \draw[dashbox] (1.2,2.4) rectangle (16.8,5.6);
+  \node[font=\small, text=neuLine] at (9.0,6.0) {编码器（Encoder）};
+
+  % ##################################################
+  % ########## 下排：解码器（Decoder）##############
+  % ##################################################
+  \begin{scope}[yshift=-10.0cm]
+    
+    % 4 个 Decoder 单元（步 1, 步 2, 步 t, 步 T）
+    \foreach \bx/\inlb/\outlb in {
+      1.6/{\langle\mathrm{SOS}\rangle}/{y_1},
+      5.4/{y_1}/{y_2},
+      9.6/{y_{t-1}}/{y_t},
+      13.8/{y_{T-1}}/{\langle\mathrm{EOS}\rangle}
+    }{%
+      % 单元外框
+      \draw[unit] (\bx, 2.8) rectangle ++(2.6, 2.5);
+      
+      % 隐藏状态 s 进入 (水平)
+      \draw[arr] (\bx, 3.9) -- ({\bx+0.72}, 3.9);
+      \node[font=\scriptsize, text=hidLine] at ({\bx+0.35}, 4.2) {$W_{sh}$};
+      
+      % 输入箭头：插到加号底部
+      \draw[arr] ({\bx+1.05}, 1.55) -- ({\bx+1.05}, 3.6);
+      \node[font=\scriptsize, text=inLine, anchor=east] at ({\bx+0.95}, 2.4) {$W_{xh}$};
+      
+      % 偏置 b
+      \draw[line width=.6pt, draw=neuLine, fill=neuFill] ({\bx+1.05}, 4.9) circle (0.2);
+      \node[font=\scriptsize, text=neuLine] at ({\bx+1.05}, 4.9) {$b$};
+      \draw[arr] ({\bx+1.05}, 4.7) -- ({\bx+1.05}, 4.24);
+      
+      % 相加 + 激活 f
+      \draw[line width=.7pt, draw=orLine, fill=white] ({\bx+1.05}, 3.9) circle (0.3);
+      \node[font=\scriptsize\bfseries, text=orLine] at ({\bx+1.05}, 3.9) {$+$};
+      \draw[arr] ({\bx+1.35}, 3.9) -- ({\bx+1.58}, 3.9);
+      \draw[line width=.7pt, draw=orLine, fill=orFill] ({\bx+1.9}, 3.9) circle (0.3);
+      \node[font=\scriptsize, text=orLine] at ({\bx+1.9}, 3.9) {$f$};
+      \node[font=\scriptsize, text=gray] at ({\bx+1.9}, 3.45) {activation};
+      \draw[arr] ({\bx+2.2}, 3.9) -- ({\bx+2.6}, 3.9);
+      
+      % 底部输入球 (绿色)
+      \draw[line width=.8pt, draw=inLine, fill=inFill] ({\bx+1.05}, 1.0) circle (0.55);
+      \node[font=\footnotesize, text=inLine] at ({\bx+1.05}, 1.0) {$\inlb$};
+      
+      % 顶部输出路径: cell 顶 -> classifier(椭圆) -> 输出球
+      \draw[arr] ({\bx+1.3}, 5.3) -- ({\bx+1.3}, 5.83);
+      \node[font=\scriptsize, text=outLine, anchor=west] at ({\bx+1.44}, 5.5) {$W_{hy}$};
+      
+      % classifier + softmax 椭圆
+      \draw[line width=.8pt, draw=neuLine, fill=neuFill] ({\bx+1.3}, 6.55) ellipse (1.0 and 0.72);
+      \node[font=\footnotesize, text=neuLine] at ({\bx+1.3}, 6.55) {classifier\\ $+$ softmax};
+      
+      % 输出箭头
+      \draw[arr] ({\bx+1.3}, 7.27) -- ({\bx+1.3}, 7.62);
+      
+      % 顶部输出球 (红色)
+      \draw[line width=.8pt, draw=outLine, fill=outFill] ({\bx+1.3}, 8.1) circle (0.48);
+      \node[font=\footnotesize, text=outLine] at ({\bx+1.3}, 8.1) {$\outlb$};
+    }
+
+    % 解码器隐藏状态传递链
+    \draw[arr] (4.2, 3.9) -- (5.4, 3.9);
+    \node[font=\footnotesize, text=hidLine] at (4.8, 4.2) {$s_1$};
+
+    \draw[arr] (8.0, 3.9) -- (8.5, 3.9);
+    \node[font=\footnotesize] at (8.8, 4.3) {$\cdots$};
+    \node[font=\footnotesize, text=hidLine] at (8.5, 3.5) {$s_2$};
+    \draw[arr] (9.1, 3.9) -- (9.6, 3.9);
+
+    \draw[arr] (12.2, 3.9) -- (12.7, 3.9);
+    \node[font=\footnotesize] at (13.0, 4.3) {$\cdots$};
+    \node[font=\footnotesize, text=hidLine] at (12.7, 3.5) {$s_t$};
+    \draw[arr] (13.3, 3.9) -- (13.8, 3.9);
+
+    \draw[arr] (16.4, 3.9) -- (17.6, 3.9);
+    \node[font=\footnotesize, text=hidLine] at (17.1, 4.2) {$s_T$};
+
+    % 输入与输出层省略号
+    \node[font=\footnotesize] at (8.8, 1.0) {$\cdots$};
+    \node[font=\footnotesize] at (13.0, 1.0) {$\cdots$};
+    \node[font=\footnotesize] at (8.8, 8.1) {$\cdots$};
+    \node[font=\footnotesize] at (13.0, 8.1) {$\cdots$};
+
+    % 自回归反馈虚线弧线
+    \draw[arc] (3.38, 8.1) .. controls (4.6, 9.6) and (5.2, 1.0) .. (5.9, 1.0);
+    \draw[arc] (7.18, 8.1) .. controls (8.1, 9.4) and (8.5, 7.8) .. (8.6, 6.2);
+    \draw[arc] (9.0, 2.8) .. controls (9.2, 1.4) and (9.5, 1.0) .. (10.1, 1.0);
+    \draw[arc] (11.38, 8.1) .. controls (12.3, 9.4) and (12.7, 7.8) .. (12.8, 6.2);
+    \draw[arc] (13.2, 2.8) .. controls (13.4, 1.4) and (13.7, 1.0) .. (14.3, 1.0);
+
+    % 解码器外框与标题
+    \draw[dashbox] (1.2, 0.2) rectangle (16.8, 8.8);
+    \node[font=\small, text=neuLine] at (9.0, 9.2) {解码器（Decoder）};
+  \end{scope}
+
+  % ##################################################
+  % ########## 上下文向量传递折线（h_T -> s_0）######
+  % ##################################################
+  % 从 Encoder 的末尾单元 (16.4, 3.9) 穿出虚线框至 17.5，
+  % 沿中央通道 (y = 0.25) 绕回左侧 (-0.2)，注入 Decoder 的起始状态 (1.6, -6.1)
+  \draw[arr, rounded corners=8pt, line width=.85pt, draw=hidLine]
+    (16.4, 3.9) -- (17.5, 3.9) -- (17.5, 0.25) -- (-0.2, 0.25) -- (-0.2, -6.1) -- (1.6, -6.1);
+
+  % 折线关键节点标注
+  \node[font=\footnotesize\bfseries, text=hidLine, anchor=west] at (17.65, 2.3) {$h_T$};
+
+  % 解码器入口初始状态标记
+  \node[font=\footnotesize, text=hidLine] at (0.6, -5.8) {$s_0 = c$};
+
+\end{tikzpicture}
+\end{document}

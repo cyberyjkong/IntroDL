@@ -1,0 +1,236 @@
+% !TEX root = 09_gpt_oss_120b.tex
+% Model: gpt-oss-120b
+% Official model specification / document: https://deploymentsafety.openai.com/gpt-oss/architecture
+% 图例：左侧主干，中间 Transformer Block 放大图，右侧参数与关键结构。
+% 配色及布局沿用原始 GPT-1、GPT-2、GPT-3 图。
+% 注意：Model Configuration 中 Max Positions (cfg) 是配置项值，
+% 不等价于每个推理实现实际支持的最大输入长度。
+\documentclass[border={22pt 12pt 22pt 12pt}]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta,calc}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿色（输入层 / Softmax / Weighted Sum 填充）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿色（输入层边框）
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（注意力 / Router 填充）
+\definecolor{orFillLight}{RGB}{253,240,224}  % 浅奶油杏（RMSNorm 填充）
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕（橙色系边框与 + 号）
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（隐藏层 / Experts 填充）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝色（隐藏层边框）
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红色（Embedding 填充）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红色（输出层 / 注释边框）
+\definecolor{neuFill}{RGB}{230,230,230}      % 浅银灰色（中性填充）
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色（中性边框）
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2mm, width=1.6mm]}, line width=.7pt, draw=neuLine},
+    ln/.style={line width=.7pt, draw=neuLine},
+    box/.style={rounded corners=2pt, line width=.8pt},
+    blk/.style={rounded corners=8pt, dashed, line width=.8pt, draw=neuLine!55, fill=neuFill, fill opacity=.18},
+    addnode/.style={circle, draw=orLine, fill=white, line width=.8pt, minimum size=.40cm, font=\footnotesize, text=orLine}
+  ]
+
+  % =========================================================================
+  % 【左侧主流程】gpt-oss-120b Decoder-Only 纵向计算链路 (中轴 x = 3.70)
+  % =========================================================================
+
+  % 1. 底部输入与 Token Embedding（RoPE 在注意力内部生效，无加法位置嵌入）
+  \node[font=\footnotesize, text=neuLine] at (3.70, .05) {Token IDs ($T$)};
+  \draw[arr] (3.70, .27) -- (3.70, .96);
+
+  \draw[box, fill=outFill] (2.00, .96) rectangle (5.40, 1.91);
+  \node[font=\footnotesize] at (3.70, 1.435) {Token Embedding ($W_e$)};
+  \node[font=\scriptsize, text=outLine, anchor=west] at (5.56, 1.48) {No additive position embedding};
+
+  \draw[arr] (3.70, 1.91) -- (3.70, 3.62);
+  \node[font=\scriptsize, text=black!85, anchor=west] at (3.88, 2.66)
+    {$X^{(0)} \in \mathbb{R}^{T \times 2880}$};
+
+  % 2. 36 层 Transformer Block 堆叠虚线框
+  \draw[blk] (1.75, 3.37) rectangle (5.65, 8.22);
+  \node[font=\footnotesize\bfseries, text=neuLine] at (1.34, 5.795) {$36\times$};
+
+  \draw[box, fill=hidFill!65] (2.00, 3.62) rectangle (5.40, 4.37);
+  \node[font=\footnotesize] at (3.70, 3.995) {Block 1: Window GQA};
+  \draw[arr] (3.70, 4.37) -- (3.70, 4.97);
+  \node[font=\scriptsize, text=neuLine, anchor=west] at (3.88, 4.68) {$X^{(1)}$};
+
+  \draw[box, fill=hidFill!65] (2.00, 4.97) rectangle (5.40, 5.72);
+  \node[font=\footnotesize] at (3.70, 5.345) {Block 2: Full GQA};
+  \draw[arr] (3.70, 5.72) -- (3.70, 6.19);
+
+  \node[font=\small\bfseries, text=neuLine] at (3.70, 6.45) {$\vdots$};
+  \draw[arr] (3.70, 6.69) -- (3.70, 7.22);
+
+  \draw[box, fill=hidFill!65] (2.00, 7.22) rectangle (5.40, 7.97);
+  \node[font=\footnotesize] at (3.70, 7.595) {Block 36: Full GQA};
+
+  % 3. 末端 Final RMSNorm + 输出投影 + Softmax
+  \draw[arr] (3.70, 7.97) -- (3.70, 8.82);
+  \node[font=\scriptsize, text=black!85, anchor=west] at (3.88, 8.45)
+    {$X^{(36)} \in \mathbb{R}^{T \times 2880}$};
+
+  \draw[box, fill=orFillLight] (2.00, 8.82) rectangle (5.40, 9.38);
+  \node[font=\footnotesize] at (3.70, 9.10) {Final RMSNorm};
+
+  \draw[arr] (3.70, 9.38) -- (3.70, 9.88);
+
+  \draw[box, fill=hidFill, fill opacity=.5] (2.00, 9.88) rectangle (5.40, 10.60);
+  \node[font=\footnotesize] at (3.70, 10.24) {Linear/LM Head ($W_{\mathrm{out}}$)};
+
+  \draw[arr] (3.70, 10.60) -- (3.70, 11.12);
+  \node[font=\scriptsize, text=neuLine, anchor=west] at (3.88, 10.84)
+    {Logits ($\mathbb{R}^{T \times V}$)};
+
+  \draw[box, fill=inFill] (2.00, 11.12) rectangle (5.40, 11.70);
+  \node[font=\footnotesize] at (3.70, 11.41) {Softmax};
+
+  \draw[arr] (3.70, 11.70) -- (3.70, 12.18);
+  \node[font=\footnotesize, text=neuLine] at (3.70, 12.56)
+    {Next-Token Probabilities\\[-1pt]\scriptsize($\mathbb{R}^{T \times V}$)};
+
+  % =========================================================================
+  % 【中部放大框】单个 Decoder Block 内部计算路径 (中轴 x = 8.55)
+  % =========================================================================
+  \draw[dashed, line width=.65pt, draw=hidLine!70] (5.40, 5.72) -- (6.95, 10.15);
+  \draw[dashed, line width=.65pt, draw=hidLine!70] (5.40, 4.97) -- (6.95, 2.25);
+
+  \draw[rounded corners=8pt, dashed, line width=.8pt, draw=hidLine!65, fill=hidFill, fill opacity=.08]
+    (6.95, 2.25) rectangle (10.55, 10.15);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (8.75, 9.88)
+    {Decoder Block $l$};
+
+  % 层输入 X^(l-1)
+  \node[font=\scriptsize, text=black!85] at (8.55, 2.55)
+    {$X^{(l-1)} \in \mathbb{R}^{T \times 2880}$};
+  \draw[arr] (8.55, 2.75) -- (8.55, 3.55);
+
+  % 子层 1：RMSNorm -> Masked GQA (Local / Full + Sink) -> Add (+)
+  \draw[box, fill=orFillLight] (7.30, 3.55) rectangle (9.80, 4.05);
+  \node[font=\footnotesize] at (8.55, 3.80) {RMSNorm};
+  \draw[ln] (8.55, 4.05) -- (8.55, 4.35);
+
+  \draw[arr, rounded corners=3pt] (8.55, 4.35) -- (8.05, 4.35) -- (8.05, 4.70);
+  \draw[arr] (8.55, 4.35) -- (8.55, 4.70);
+  \draw[arr, rounded corners=3pt] (8.55, 4.35) -- (9.05, 4.35) -- (9.05, 4.70);
+
+  \draw[box, fill=orFillDark] (7.30, 4.70) rectangle (9.80, 5.75);
+  \node[font=\footnotesize] at (8.55, 5.225) {Masked GQA\\[-1pt]\scriptsize Local / Full + Sink};
+
+  \node[addnode] (add1) at (8.55, 6.25) {$+$};
+  \draw[arr] (8.55, 5.75) -- (add1.south);
+
+  % 残差绕线 1
+  \fill[neuLine] (8.55, 3.08) circle (1.2pt);
+  \draw[arr, rounded corners=3pt] (8.55, 3.08) -- (10.18, 3.08) -- (10.18, 6.25) -- (add1.east);
+
+  % 子层 2：RMSNorm -> Sparse MoE -> Add (+)
+  \draw[arr] (add1.north) -- (8.55, 7.12);
+
+  \draw[box, fill=orFillLight] (7.30, 7.12) rectangle (9.80, 7.62);
+  \node[font=\footnotesize] at (8.55, 7.37) {RMSNorm};
+  \draw[arr] (8.55, 7.62) -- (8.55, 7.95);
+
+  \draw[box, fill=hidFill] (7.30, 7.95) rectangle (9.80, 8.70);
+  \node[font=\footnotesize] at (8.55, 8.325) {Sparse MoE};
+
+  \node[addnode] (add2) at (8.55, 9.15) {$+$};
+  \draw[arr] (8.55, 8.70) -- (add2.south);
+
+  % 残差绕线 2
+  \fill[neuLine] (8.55, 6.72) circle (1.2pt);
+  \draw[arr, rounded corners=3pt] (8.55, 6.72) -- (10.18, 6.72) -- (10.18, 9.15) -- (add2.east);
+
+  % 层输出箭头
+  \draw[arr] (add2.north) -- (8.55, 9.65);
+
+  % =========================================================================
+  % 【右侧面板】模型配置参数与 Sparse MoE Router 结构 (中轴 x = 14.57)
+  % =========================================================================
+  \node[font=\large\bfseries, text=hidLine] at (14.57, 11.16) {gpt-oss-120b};
+
+  \draw[rounded corners=5pt, line width=.8pt, draw=neuLine!65, fill=neuFill!28]
+    (11.20, 4.02) rectangle (17.94, 10.15);
+  \node[font=\footnotesize\bfseries, text=black!88] at (14.57, 9.87) {Model Configuration};
+  \draw[line width=.6pt, draw=neuLine!45] (11.46, 9.62) -- (17.68, 9.62);
+
+  \node[font=\footnotesize, text=neuLine!95!black, anchor=west] at (11.50, 9.240) {Layers ($L$)};
+  \node[font=\footnotesize\bfseries, text=black!88, anchor=east]    at (17.64, 9.240) {36};
+
+  \node[font=\footnotesize, text=neuLine!95!black, anchor=west] at (11.50, 8.784) {Hidden Size ($d$)};
+  \node[font=\footnotesize\bfseries, text=black!88, anchor=east]    at (17.64, 8.784) {2,880};
+
+  \node[font=\footnotesize, text=neuLine!95!black, anchor=west] at (11.50, 8.328) {Q / KV Heads};
+  \node[font=\footnotesize\bfseries, text=black!88, anchor=east]    at (17.64, 8.328) {64 / 8};
+
+  \node[font=\footnotesize, text=neuLine!95!black, anchor=west] at (11.50, 7.872) {Attention Head Dim};
+  \node[font=\footnotesize\bfseries, text=black!88, anchor=east]    at (17.64, 7.872) {64};
+
+  \node[font=\footnotesize, text=neuLine!95!black, anchor=west] at (11.50, 7.416) {Routed Experts};
+  \node[font=\footnotesize\bfseries, text=black!88, anchor=east]    at (17.64, 7.416) {128};
+
+  \node[font=\footnotesize, text=neuLine!95!black, anchor=west] at (11.50, 6.960) {Experts / Token};
+  \node[font=\footnotesize\bfseries, text=black!88, anchor=east]    at (17.64, 6.960) {4};
+
+  \node[font=\footnotesize, text=neuLine!95!black, anchor=west] at (11.50, 6.504) {Expert FFN Dim};
+  \node[font=\footnotesize\bfseries, text=black!88, anchor=east]    at (17.64, 6.504) {2,880};
+
+  \node[font=\footnotesize, text=neuLine!95!black, anchor=west] at (11.50, 6.048) {Max Positions};
+  \node[font=\footnotesize\bfseries, text=black!88, anchor=east]    at (17.64, 6.048) {131,072};
+
+  \node[font=\footnotesize, text=neuLine!95!black, anchor=west] at (11.50, 5.592) {Local Window};
+  \node[font=\footnotesize\bfseries, text=black!88, anchor=east]    at (17.64, 5.592) {128};
+
+  \node[font=\footnotesize, text=neuLine!95!black, anchor=west] at (11.50, 5.136) {Vocabulary Size};
+  \node[font=\footnotesize\bfseries, text=black!88, anchor=east]    at (17.64, 5.136) {201,088};
+
+  \node[font=\footnotesize, text=neuLine!95!black, anchor=west] at (11.50, 4.680) {Normalization};
+  \node[font=\footnotesize\bfseries, text=black!88, anchor=east]    at (17.64, 4.680) {Pre-RMSNorm};
+
+  % =========================================================================
+  % 【右下角面板】Sparse Mixture of Experts: Router (纵向加长 + 三路正交圆角)
+  % =========================================================================
+  \draw[rounded corners=5pt, line width=.8pt, draw=neuLine!65, fill=neuFill!16]
+    (11.20, .12) rectangle (17.94, 3.72);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (14.57, 3.46)
+    {Sparse Mixture of Experts: Router};
+  \draw[line width=.55pt, draw=neuLine!35] (11.50, 3.22) -- (17.64, 3.22);
+
+  \node[font=\scriptsize, text=neuLine] at (14.57, 2.98)
+    {Token $x$: choose Top-4 of 128 routed experts};
+
+  % Top-k Router 框
+  \draw[box, fill=orFillDark] (13.45, 2.34) rectangle (15.69, 2.79);
+  \node[font=\scriptsize] at (14.57, 2.565) {Top-$k$ Router};
+
+  % 路由主干垂直向下，正交圆角三路分叉 (左 x=12.47, 中 x=14.57, 右 x=16.67)
+  \draw[ln] (14.57, 2.34) -- (14.57, 2.08);
+  \draw[arr, rounded corners=3pt] (14.57, 2.08) -- (12.47, 2.08) -- (12.47, 1.72);
+  \draw[arr] (14.57, 2.08) -- (14.57, 1.72);
+  \draw[arr, rounded corners=3pt] (14.57, 2.08) -- (16.67, 2.08) -- (16.67, 1.72);
+
+  % 并排三框：Expert i、Expert j、右侧虚线省略框（严格对称于 x = 14.57）
+  \draw[box, fill=hidFill!70] (11.63, 1.24) rectangle (13.31, 1.72);
+  \node[font=\scriptsize] at (12.47, 1.48) {Expert $i$};
+
+  \draw[box, fill=hidFill!70] (13.73, 1.24) rectangle (15.41, 1.72);
+  \node[font=\scriptsize] at (14.57, 1.48) {Expert $j$};
+
+  \draw[box, dashed, draw=hidLine!70, fill=hidFill!28] (15.83, 1.24) rectangle (17.51, 1.72);
+  \node[font=\footnotesize\bfseries, text=neuLine] at (16.67, 1.48) {$\cdots$};
+
+  % 三路输出垂直向下、圆角折向中间汇合并进入 Weighted Sum
+  \draw[ln, rounded corners=3pt] (12.47, 1.24) -- (12.47, .98) -- (14.57, .98);
+  \draw[ln, dashed, rounded corners=3pt] (16.67, 1.24) -- (16.67, .98) -- (14.57, .98);
+  \draw[arr] (14.57, 1.24) -- (14.57, .74);
+
+  % Weighted Sum 框
+  \draw[box, fill=inFill!85] (13.45, .26) rectangle (15.69, .74);
+  \node[font=\scriptsize] at (14.57, .50) {Weighted Sum};
+
+\end{tikzpicture}
+\end{document}

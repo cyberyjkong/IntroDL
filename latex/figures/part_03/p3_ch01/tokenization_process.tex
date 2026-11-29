@@ -1,0 +1,123 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== 配色规范（全书统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（Tokens）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFill}{RGB}{250,224,180}       % 柔杏暖橙（Tokenization / 特殊 Token）
+\definecolor{orLine}{RGB}{190,110,20}        % 金棕色
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（Vocabulary / Lookup 算子）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红（Token IDs / 输出张量）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{neuFill}{RGB}{232,232,232}      % 浅银灰
+\definecolor{neuLine}{RGB}{100,105,115}      % 中灰色
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=neuLine},
+    arrHid/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.85pt, draw=hidLine, dashed},
+    box/.style={rounded corners=3.5pt, line width=0.8pt},
+    tok/.style={rounded corners=3.5pt, line width=0.8pt, draw=inLine, fill=inFill, minimum height=0.72cm, font=\small\ttfamily, text=inLine},
+    idbox/.style={rounded corners=3.5pt, line width=0.8pt, draw=outLine, fill=outFill, minimum height=0.72cm, font=\small\ttfamily, text=outLine}
+]
+
+  % =========================================================================
+  % 【左侧主流水线】Raw Text -> Tokenization -> Tokens -> Lookup -> IDs
+  % =========================================================================
+
+  % 1. 原始文本输入 (Raw Text 标签移至左外侧)
+  \node[font=\footnotesize\bfseries, text=neuLine!90!black, anchor=east] at (-0.10, 6.15) {Raw Text};
+  \node[box, draw=neuLine!80, fill=white, minimum width=7.6cm, minimum height=0.75cm] 
+    (rawBox) at (3.95, 6.15) {
+      \normalsize\texttt{"I love deep learning."}
+    };
+
+  % 2. 分词操作框 (Tokenization)
+  \node[box, draw=orLine, fill=orFill!35, minimum width=2.8cm, minimum height=0.55cm, font=\scriptsize\bfseries, text=orLine] 
+    (tokBox) at (3.95, 5.00) {Tokenization};
+  
+  \draw[arr] (rawBox.south) -- (tokBox.north);
+  \draw[arr] (tokBox.south) -- (3.95, 4.22);
+
+  % 3. 切分词元序列 (Tokens 标签移至左外侧)
+  \node[font=\footnotesize\bfseries, text=inLine, anchor=east] at (-0.10, 3.80) {Tokens};
+
+  \node[tok, minimum width=1.0cm] (tok1) at (0.8, 3.80) {"I"};
+  \node[tok, minimum width=1.3cm] (tok2) at (2.2, 3.80) {"love"};
+  \node[tok, minimum width=1.3cm] (tok3) at (3.7, 3.80) {"deep"};
+  \node[tok, minimum width=1.7cm] (tok4) at (5.5, 3.80) {"learning"};
+  \node[tok, minimum width=0.8cm, draw=orLine, fill=orFill!55, text=orLine] (tok5) at (7.1, 3.80) {"."};
+
+  % 4. 查表映射大框 (Vocabulary Lookup，全宽设计)
+  \node[box, draw=hidLine, fill=hidFill!25, minimum width=7.6cm, minimum height=0.62cm, font=\small\bfseries, text=hidLine] 
+    (lookup) at (3.95, 2.50) {Vocabulary Lookup};
+
+  % 5. 词元编号序列 (Token IDs 标签移至左外侧，彻底规避垂直箭头穿模)
+  \node[font=\footnotesize\bfseries, text=outLine, anchor=east] at (-0.10, 1.20) {Token IDs};
+
+  \node[idbox, minimum width=1.0cm] (id1) at (0.8, 1.20) {42};
+  \node[idbox, minimum width=1.3cm] (id2) at (2.2, 1.20) {815};
+  \node[idbox, minimum width=1.3cm] (id3) at (3.7, 1.20) {1340};
+  \node[idbox, minimum width=1.7cm] (id4) at (5.5, 1.20) {2769};
+  \node[idbox, minimum width=0.8cm] (id5) at (7.1, 1.20) {18};
+
+  % 各 Token 先垂直向下射入 Lookup，再从 Lookup 垂直向下射入对应 Token ID
+  \foreach \idx in {1,...,5} {
+    \draw[arr] (tok\idx.south) -- (tok\idx.south |- lookup.north);
+    \draw[arr] (tok\idx.south |- lookup.south) -- (id\idx.north);
+  }
+
+  % 6. 底部张量输出
+  \draw[arr] (3.95, 0.84) -- (3.95, 0.28);
+  \node[box, draw=outLine!80, fill=outFill!25, font=\footnotesize\bfseries, text=outLine, inner sep=4.5pt] 
+    at (3.95, -0.05) {
+      $\mathbf{x} = [42,\, 815,\, 1340,\, 2769,\, 18]^\top \in \mathbb{N}^5$
+    };
+
+  % =========================================================================
+  % 【右侧】词表卡片 (Vocabulary Table)
+  % =========================================================================
+  \begin{scope}[shift={(10.4, 3.4)}]
+    % 词表外框
+    \node[box, draw=hidLine!70, fill=white, line width=0.85pt, minimum width=3.3cm, minimum height=4.9cm] 
+      (vocabBox) at (0, 0) {};
+    
+    % 表头
+    \node[box, draw=hidLine, fill=hidFill!35, line width=0.85pt, minimum width=3.3cm, minimum height=0.65cm] 
+      at (0, 2.125) {\textbf{Vocabulary} $\mathcal{V}$};
+
+    \node[font=\scriptsize\bfseries, text=neuLine!90!black] at (-0.75, 1.50) {Token};
+    \node[font=\scriptsize\bfseries, text=neuLine!90!black] at ( 0.75, 1.50) {ID};
+    \draw[line width=0.4pt, draw=neuLine!40] (-1.45, 1.30) -- (1.45, 1.30);
+
+    % 词表内容条目
+    \node[font=\scriptsize\ttfamily] at (-0.75,  0.95) {"I"};
+    \node[font=\scriptsize\bfseries, text=outLine] at ( 0.75,  0.95) {42};
+
+    \node[font=\scriptsize\ttfamily] at (-0.75,  0.45) {"love"};
+    \node[font=\scriptsize\bfseries, text=outLine] at ( 0.75,  0.45) {815};
+
+    \node[font=\scriptsize\ttfamily] at (-0.75, -0.05) {"deep"};
+    \node[font=\scriptsize\bfseries, text=outLine] at ( 0.75, -0.05) {1340};
+
+    \node[font=\scriptsize\ttfamily] at (-0.75, -0.55) {"learning"};
+    \node[font=\scriptsize\bfseries, text=outLine] at ( 0.75, -0.55) {2769};
+
+    \node[font=\scriptsize\ttfamily, text=orLine] at (-0.75, -1.05) {"."};
+    \node[font=\scriptsize\bfseries, text=orLine]  at ( 0.75, -1.05) {18};
+
+    \node[font=\scriptsize, text=neuLine] at (0, -1.55) {$\vdots \qquad\qquad \vdots$};
+    \node[font=\tiny, text=neuLine!80!black] at (0, -2.10) {$|\mathcal{V}| = V$};
+
+    % 词表卡片水平射入 Vocabulary Lookup 框右缘
+    \draw[arrHid] (vocabBox.west |- lookup) -- (lookup.east);
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

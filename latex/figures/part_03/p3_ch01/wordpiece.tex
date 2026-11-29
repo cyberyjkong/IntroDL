@@ -1,0 +1,494 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== 配色规范（全书统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（基础字符 Token）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFill}{RGB}{250,224,180}       % 柔杏暖橙（最高评分对 / 新合并子词）
+\definecolor{orLine}{RGB}{190,110,20}        % 金棕色
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（词语节点）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红（评分标识）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{neuLine}{RGB}{100,105,115}      % 中灰色
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=neuLine},
+    arrOr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.9pt, draw=orLine},
+    % 单词圆角矩形节点
+    wordbox/.style={rounded corners=3.5pt, draw=hidLine, fill=hidFill!25, line width=0.75pt, minimum height=0.60cm, minimum width=1.45cm, font=\footnotesize\bfseries\ttfamily, text=hidLine},
+    % 单字符矩形 Token
+    tok/.style={rounded corners=2.5pt, draw=inLine, fill=inFill, line width=0.65pt, minimum height=0.52cm, minimum width=0.52cm, inner sep=1.5pt, font=\scriptsize\ttfamily, text=inLine},
+    % 合并生成的新子词 Token
+    tokMerge/.style={rounded corners=2.5pt, draw=orLine, fill=orFill, line width=0.75pt, minimum height=0.52cm, inner sep=2.5pt, font=\scriptsize\bfseries\ttfamily, text=orLine!90!black},
+    % 符号对基础框（高度0.40cm，配合0.54cm步长留出舒适透气空隙）
+    pairbox/.style={rounded corners=2.5pt, draw=neuLine!40, fill=white, line width=0.5pt, minimum height=0.40cm, inner sep=2.2pt, font=\scriptsize\ttfamily, text=neuLine!90!black},
+    % 最高评分符号对高亮框
+    topbox/.style={rounded corners=2.5pt, draw=orLine, fill=orFill!45, line width=0.75pt, minimum height=0.42cm, inner sep=2.2pt, font=\scriptsize\bfseries\ttfamily, text=orLine!90!black},
+    % 评分徽章（与符号对框保持恒定 2.6mm 净间距）
+    fbadge/.style={rounded corners=2pt, font=\tiny\bfseries, text=outLine, draw=outLine!80, fill=outFill!35, inner sep=1.8pt, minimum height=0.36cm}
+]
+
+  % #########################################################################
+  % 【上半区】WordPiece 第一轮与第二轮（Round 1 & Round 2）
+  %  - 语料中心高度严格为 y = 10.00，所有推进箭头与 Pairs 中心共线于 y = 10.00
+  % #########################################################################
+
+  % =========================================================================
+  % 【列 1】Words & Counts
+  % =========================================================================
+  \node[font=\footnotesize\bfseries, text=black] at (1.05, 13.55) {Words};
+
+  % Row 1: low (x 5)
+  \node[fbadge, anchor=east] at (0.20, 12.10) {$\times 5$};
+  \node[wordbox] (w1) at (1.05, 12.10) {low};
+
+  % Row 2: lower (x 2)
+  \node[fbadge, anchor=east] at (0.20, 10.70) {$\times 2$};
+  \node[wordbox] (w2) at (1.05, 10.70) {lower};
+
+  % Row 3: newest (x 6)
+  \node[fbadge, anchor=east] at (0.20, 9.30) {$\times 6$};
+  \node[wordbox] (w3) at (1.05, 9.30) {newest};
+
+  % Row 4: widest (x 3)
+  \node[fbadge, anchor=east] at (0.20, 7.90) {$\times 3$};
+  \node[wordbox] (w4) at (1.05, 7.90) {widest};
+
+  % =========================================================================
+  % 【列 2】Initial Tokens
+  % =========================================================================
+  \node[font=\footnotesize\bfseries, text=black] at (3.95, 13.55) {Initial Tokens};
+
+  % Row 1: l ##o ##w
+  \node[tok] (t1_1) at (2.45, 12.10) {l};
+  \node[tok] (t1_2) at (3.05, 12.10) {\#\#o};
+  \node[tok] (t1_3) at (3.65, 12.10) {\#\#w};
+  \draw[arr] (w1.east) -- (t1_1.west);
+
+  % Row 2: l ##o ##w ##e ##r
+  \node[tok] (t2_1) at (2.45, 10.70) {l};
+  \node[tok] (t2_2) at (3.05, 10.70) {\#\#o};
+  \node[tok] (t2_3) at (3.65, 10.70) {\#\#w};
+  \node[tok] (t2_4) at (4.25, 10.70) {\#\#e};
+  \node[tok] (t2_5) at (4.85, 10.70) {\#\#r};
+  \draw[arr] (w2.east) -- (t2_1.west);
+
+  % Row 3: n ##e ##w ##e ##s ##t
+  \node[tok] (t3_1) at (2.45, 9.30) {n};
+  \node[tok] (t3_2) at (3.05, 9.30) {\#\#e};
+  \node[tok] (t3_3) at (3.65, 9.30) {\#\#w};
+  \node[tok] (t3_4) at (4.25, 9.30) {\#\#e};
+  \node[tok] (t3_5) at (4.85, 9.30) {\#\#s};
+  \node[tok] (t3_6) at (5.45, 9.30) {\#\#t};
+  \draw[arr] (w3.east) -- (t3_1.west);
+
+  % Row 4: w ##i ##d ##e ##s ##t (w, ##i 高亮)
+  \node[tok, draw=orLine, fill=orFill!65] (t4_1) at (2.45, 7.90) {w};
+  \node[tok, draw=orLine, fill=orFill!65] (t4_2) at (3.05, 7.90) {\#\#i};
+  \node[tok] (t4_3) at (3.65, 7.90) {\#\#d};
+  \node[tok] (t4_4) at (4.25, 7.90) {\#\#e};
+  \node[tok] (t4_5) at (4.85, 7.90) {\#\#s};
+  \node[tok] (t4_6) at (5.45, 7.90) {\#\#t};
+  \draw[arr] (w4.east) -- (t4_1.west);
+
+  % 列间推进箭头 1 -> 2
+  \draw[arr] (5.85, 10.00) -- (6.65, 10.00);
+
+  % =========================================================================
+  % 【列 3】Pairs & Scores (Round 1：11项，统一步长 0.54cm，中间项位于 y = 10.00)
+  % =========================================================================
+  \node[font=\footnotesize\bfseries, text=black] at (8.15, 13.55) {Pairs (R1)};
+
+  % 1. (w, ##i) Top Pair (1/3)
+  \node[topbox, anchor=east] at (8.20, 12.70) {(w, \#\#i)};
+  \node[fbadge, fill=outFill!65, text=outLine!90!black, anchor=west] (b1_1) at (8.46, 12.70) {$1/3$};
+  \node[font=\tiny\bfseries, text=orLine, anchor=west] at ([xshift=2.5pt]b1_1.east) {$\star$};
+
+  % 2. (##i, ##d) (1/3)
+  \node[pairbox, anchor=east] at (8.20, 12.16) {(\#\#i, \#\#d)};
+  \node[fbadge, anchor=west] at (8.46, 12.16) {$1/3$};
+
+  % 3. (l, ##o) (1/7)
+  \node[pairbox, anchor=east] at (8.20, 11.62) {(l, \#\#o)};
+  \node[fbadge, anchor=west] at (8.46, 11.62) {$1/7$};
+
+  % 4. (##s, ##t) (1/9)
+  \node[pairbox, anchor=east] at (8.20, 11.08) {(\#\#s, \#\#t)};
+  \node[fbadge, anchor=west] at (8.46, 11.08) {$1/9$};
+
+  % 5. (##o, ##w) (1/13)
+  \node[pairbox, anchor=east] at (8.20, 10.54) {(\#\#o, \#\#w)};
+  \node[fbadge, anchor=west] at (8.46, 10.54) {$1/13$};
+
+  % 6. (##d, ##e) (1/17) —— 第6项严格与水平箭头共线 (y = 10.00)
+  \node[pairbox, anchor=east] at (8.20, 10.00) {(\#\#d, \#\#e)};
+  \node[fbadge, anchor=west] at (8.46, 10.00) {$1/17$};
+
+  % 7. (n, ##e) (1/17)
+  \node[pairbox, anchor=east] at (8.20, 9.46) {(n, \#\#e)};
+  \node[fbadge, anchor=west] at (8.46, 9.46) {$1/17$};
+
+  % 8. (##e, ##s) (1/17)
+  \node[pairbox, anchor=east] at (8.20, 8.92) {(\#\#e, \#\#s)};
+  \node[fbadge, anchor=west] at (8.46, 8.92) {$1/17$};
+
+  % 9. (##e, ##r) (1/17)
+  \node[pairbox, anchor=east] at (8.20, 8.38) {(\#\#e, \#\#r)};
+  \node[fbadge, anchor=west] at (8.46, 8.38) {$1/17$};
+
+  % 10. (##w, ##e) (8/221)
+  \node[pairbox, anchor=east] at (8.20, 7.84) {(\#\#w, \#\#e)};
+  \node[fbadge, anchor=west] at (8.46, 7.84) {$8/221$};
+
+  % 11. (##e, ##w) (6/221)
+  \node[pairbox, anchor=east] at (8.20, 7.30) {(\#\#e, \#\#w)};
+  \node[fbadge, anchor=west] at (8.46, 7.30) {$6/221$};
+
+  % 列间推进箭头 2 -> 3 (合并操作：严格水平居中于 y = 10.00)
+  \draw[arrOr] (9.25, 10.00) -- (10.75, 10.00) 
+    node[midway, above=3pt, font=\scriptsize\bfseries\ttfamily, text=orLine] {w + \#\#i}
+    node[midway, below=3pt, font=\scriptsize\bfseries\ttfamily, text=orLine] {$\to$ wi};
+
+  % =========================================================================
+  % 【列 4】Merged Result (Round 1)
+  % =========================================================================
+  \node[font=\footnotesize\bfseries, text=black] at (12.70, 13.55) {Merged (R1)};
+
+  % Row 1: l ##o ##w
+  \node[tok] at (11.20, 12.10) {l};
+  \node[tok] at (11.80, 12.10) {\#\#o};
+  \node[tok] at (12.40, 12.10) {\#\#w};
+
+  % Row 2: l ##o ##w ##e ##r
+  \node[tok] at (11.20, 10.70) {l};
+  \node[tok] at (11.80, 10.70) {\#\#o};
+  \node[tok] at (12.40, 10.70) {\#\#w};
+  \node[tok] at (13.00, 10.70) {\#\#e};
+  \node[tok] at (13.60, 10.70) {\#\#r};
+
+  % Row 3: n ##e ##w ##e ##s ##t
+  \node[tok] at (11.20, 9.30) {n};
+  \node[tok] at (11.80, 9.30) {\#\#e};
+  \node[tok] at (12.40, 9.30) {\#\#w};
+  \node[tok] at (13.00, 9.30) {\#\#e};
+  \node[tok] at (13.60, 9.30) {\#\#s};
+  \node[tok] at (14.20, 9.30) {\#\#t};
+
+  % Row 4: wi ##d ##e ##s ##t
+  \node[tokMerge] at (11.25, 7.90) {wi};
+  \node[tok] at (11.90, 7.90) {\#\#d};
+  \node[tok] at (12.50, 7.90) {\#\#e};
+  \node[tok] at (13.10, 7.90) {\#\#s};
+  \node[tok] at (13.70, 7.90) {\#\#t};
+
+  % 列间推进箭头 3 -> 4 (处于中心高度 y = 10.00，两端安全不碰框)
+  \draw[arr] (14.60, 10.00) -- (15.35, 10.00);
+
+  % =========================================================================
+  % 【列 5】New Pairs & Scores (Round 2：10项，统一步长 0.54cm，对称中心严格为 y = 10.00)
+  % =========================================================================
+  \node[font=\footnotesize\bfseries, text=black] at (16.85, 13.55) {Pairs (R2)};
+
+  % 1. (wi, ##d) Top Pair (1/3)
+  \node[topbox, anchor=east] at (16.90, 12.43) {(wi, \#\#d)};
+  \node[fbadge, fill=outFill!65, text=outLine!90!black, anchor=west] (b2_1) at (17.16, 12.43) {$1/3$};
+  \node[font=\tiny\bfseries, text=orLine, anchor=west] at ([xshift=2.5pt]b2_1.east) {$\star$};
+
+  % 2. (l, ##o) (1/7)
+  \node[pairbox, anchor=east] at (16.90, 11.89) {(l, \#\#o)};
+  \node[fbadge, anchor=west] at (17.16, 11.89) {$1/7$};
+
+  % 3. (##s, ##t) (1/9)
+  \node[pairbox, anchor=east] at (16.90, 11.35) {(\#\#s, \#\#t)};
+  \node[fbadge, anchor=west] at (17.16, 11.35) {$1/9$};
+
+  % 4. (##o, ##w) (1/13)
+  \node[pairbox, anchor=east] at (16.90, 10.81) {(\#\#o, \#\#w)};
+  \node[fbadge, anchor=west] at (17.16, 10.81) {$1/13$};
+
+  % 5. (##d, ##e) (1/17)
+  \node[pairbox, anchor=east] at (16.90, 10.27) {(\#\#d, \#\#e)};
+  \node[fbadge, anchor=west] at (17.16, 10.27) {$1/17$};
+
+  % 6. (n, ##e) (1/17)
+  \node[pairbox, anchor=east] at (16.90, 9.73) {(n, \#\#e)};
+  \node[fbadge, anchor=west] at (17.16, 9.73) {$1/17$};
+
+  % 7. (##e, ##s) (1/17)
+  \node[pairbox, anchor=east] at (16.90, 9.19) {(\#\#e, \#\#s)};
+  \node[fbadge, anchor=west] at (17.16, 9.19) {$1/17$};
+
+  % 8. (##e, ##r) (1/17)
+  \node[pairbox, anchor=east] at (16.90, 8.65) {(\#\#e, \#\#r)};
+  \node[fbadge, anchor=west] at (17.16, 8.65) {$1/17$};
+
+  % 9. (##w, ##e) (8/221)
+  \node[pairbox, anchor=east] at (16.90, 8.11) {(\#\#w, \#\#e)};
+  \node[fbadge, anchor=west] at (17.16, 8.11) {$8/221$};
+
+  % 10. (##e, ##w) (6/221)
+  \node[pairbox, anchor=east] at (16.90, 7.57) {(\#\#e, \#\#w)};
+  \node[fbadge, anchor=west] at (17.16, 7.57) {$6/221$};
+
+  % 列间推进箭头 4 -> 5 (合并操作：严格水平居中于 y = 10.00)
+  \draw[arrOr] (17.95, 10.00) -- (19.45, 10.00) 
+    node[midway, above=3pt, font=\scriptsize\bfseries\ttfamily, text=orLine] {wi + \#\#d}
+    node[midway, below=3pt, font=\scriptsize\bfseries\ttfamily, text=orLine] {$\to$ wid};
+
+  % =========================================================================
+  % 【列 6】Merged Result (Round 2)
+  % =========================================================================
+  \node[font=\footnotesize\bfseries, text=black] at (21.40, 13.55) {Merged (R2)};
+
+  % Row 1: l ##o ##w
+  \node[tok] at (19.90, 12.10) {l};
+  \node[tok] at (20.50, 12.10) {\#\#o};
+  \node[tok] at (21.10, 12.10) {\#\#w};
+
+  % Row 2: l ##o ##w ##e ##r
+  \node[tok] at (19.90, 10.70) {l};
+  \node[tok] at (20.50, 10.70) {\#\#o};
+  \node[tok] at (21.10, 10.70) {\#\#w};
+  \node[tok] at (21.70, 10.70) {\#\#e};
+  \node[tok] at (22.30, 10.70) {\#\#r};
+
+  % Row 3: n ##e ##w ##e ##s ##t
+  \node[tok] at (19.90, 9.30) {n};
+  \node[tok] at (20.50, 9.30) {\#\#e};
+  \node[tok] at (21.10, 9.30) {\#\#w};
+  \node[tok] at (21.70, 9.30) {\#\#e};
+  \node[tok] at (22.30, 9.30) {\#\#s};
+  \node[tok] at (22.90, 9.30) {\#\#t};
+
+  % Row 4: wid ##e ##s ##t
+  \node[tokMerge] at (20.00, 7.90) {wid};
+  \node[tok] at (20.70, 7.90) {\#\#e};
+  \node[tok] at (21.30, 7.90) {\#\#s};
+  \node[tok] at (21.90, 7.90) {\#\#t};
+
+
+  % #########################################################################
+  % 【下半区】WordPiece 第三轮与第四轮（Round 3 & Round 4）
+  %  - 整体下移 0.80cm，上下段间距自然扩大至约 1.1cm
+  % #########################################################################
+  \begin{scope}[shift={(0, -0.80)}]
+
+    % =======================================================================
+    % 【列 1】Words & Counts
+    % =======================================================================
+    \node[font=\footnotesize\bfseries, text=black] at (1.05, 6.65) {Words};
+
+    % Row 1: low (x 5)
+    \node[fbadge, anchor=east] at (0.20, 5.75) {$\times 5$};
+    \node[wordbox] (w1_bot) at (1.05, 5.75) {low};
+
+    % Row 2: lower (x 2)
+    \node[fbadge, anchor=east] at (0.20, 4.35) {$\times 2$};
+    \node[wordbox] (w2_bot) at (1.05, 4.35) {lower};
+
+    % Row 3: newest (x 6)
+    \node[fbadge, anchor=east] at (0.20, 2.95) {$\times 6$};
+    \node[wordbox] (w3_bot) at (1.05, 2.95) {newest};
+
+    % Row 4: widest (x 3)
+    \node[fbadge, anchor=east] at (0.20, 1.55) {$\times 3$};
+    \node[wordbox] (w4_bot) at (1.05, 1.55) {widest};
+
+    % =======================================================================
+    % 【列 2】Tokens (R2)
+    % =======================================================================
+    \node[font=\footnotesize\bfseries, text=black] at (3.95, 6.65) {Tokens (R2)};
+
+    % Row 1: l ##o ##w (l, ##o 高亮)
+    \node[tok, draw=orLine, fill=orFill!65] (b_t1_1) at (2.45, 5.75) {l};
+    \node[tok, draw=orLine, fill=orFill!65] (b_t1_2) at (3.05, 5.75) {\#\#o};
+    \node[tok] (b_t1_3) at (3.65, 5.75) {\#\#w};
+    \draw[arr] (w1_bot.east) -- (b_t1_1.west);
+
+    % Row 2: l ##o ##w ##e ##r (l, ##o 高亮)
+    \node[tok, draw=orLine, fill=orFill!65] (b_t2_1) at (2.45, 4.35) {l};
+    \node[tok, draw=orLine, fill=orFill!65] (b_t2_2) at (3.05, 4.35) {\#\#o};
+    \node[tok] (b_t2_3) at (3.65, 4.35) {\#\#w};
+    \node[tok] (b_t2_4) at (4.25, 4.35) {\#\#e};
+    \node[tok] (b_t2_5) at (4.85, 4.35) {\#\#r};
+    \draw[arr] (w2_bot.east) -- (b_t2_1.west);
+
+    % Row 3: n ##e ##w ##e ##s ##t
+    \node[tok] (b_t3_1) at (2.45, 2.95) {n};
+    \node[tok] (b_t3_2) at (3.05, 2.95) {\#\#e};
+    \node[tok] (b_t3_3) at (3.65, 2.95) {\#\#w};
+    \node[tok] (b_t3_4) at (4.25, 2.95) {\#\#e};
+    \node[tok] (b_t3_5) at (4.85, 2.95) {\#\#s};
+    \node[tok] (b_t3_6) at (5.45, 2.95) {\#\#t};
+    \draw[arr] (w3_bot.east) -- (b_t3_1.west);
+
+    % Row 4: wid ##e ##s ##t
+    \node[tokMerge] (b_t4_1) at (2.50, 1.55) {wid};
+    \node[tok] (b_t4_2) at (3.20, 1.55) {\#\#e};
+    \node[tok] (b_t4_3) at (3.80, 1.55) {\#\#s};
+    \node[tok] (b_t4_4) at (4.40, 1.55) {\#\#t};
+    \draw[arr] (w4_bot.east) -- (b_t4_1.west);
+
+    % 列间推进箭头 1 -> 2
+    \draw[arr] (5.85, 3.65) -- (6.65, 3.65);
+
+    % =======================================================================
+    % 【列 3】Pairs & Scores (Round 3：9项，统一步长 0.54cm，中间项位于 y = 3.65)
+    % =======================================================================
+    \node[font=\footnotesize\bfseries, text=black] at (8.15, 6.65) {Pairs (R3)};
+
+    % 1. (l, ##o) Top Pair (1/7)
+    \node[topbox, anchor=east] at (8.20, 5.81) {(l, \#\#o)};
+    \node[fbadge, fill=outFill!65, text=outLine!90!black, anchor=west] (b3_1) at (8.46, 5.81) {$1/7$};
+    \node[font=\tiny\bfseries, text=orLine, anchor=west] at ([xshift=2.5pt]b3_1.east) {$\star$};
+
+    % 2. (##s, ##t) (1/9)
+    \node[pairbox, anchor=east] at (8.20, 5.27) {(\#\#s, \#\#t)};
+    \node[fbadge, anchor=west] at (8.46, 5.27) {$1/9$};
+
+    % 3. (##o, ##w) (1/13)
+    \node[pairbox, anchor=east] at (8.20, 4.73) {(\#\#o, \#\#w)};
+    \node[fbadge, anchor=west] at (8.46, 4.73) {$1/13$};
+
+    % 4. (wid, ##e) (1/17)
+    \node[pairbox, anchor=east] at (8.20, 4.19) {(wid, \#\#e)};
+    \node[fbadge, anchor=west] at (8.46, 4.19) {$1/17$};
+
+    % 5. (n, ##e) (1/17) —— 第5项严格与水平箭头共线 (y = 3.65)
+    \node[pairbox, anchor=east] at (8.20, 3.65) {(n, \#\#e)};
+    \node[fbadge, anchor=west] at (8.46, 3.65) {$1/17$};
+
+    % 6. (##e, ##s) (1/17)
+    \node[pairbox, anchor=east] at (8.20, 3.11) {(\#\#e, \#\#s)};
+    \node[fbadge, anchor=west] at (8.46, 3.11) {$1/17$};
+
+    % 7. (##e, ##r) (1/17)
+    \node[pairbox, anchor=east] at (8.20, 2.57) {(\#\#e, \#\#r)};
+    \node[fbadge, anchor=west] at (8.46, 2.57) {$1/17$};
+
+    % 8. (##w, ##e) (8/221)
+    \node[pairbox, anchor=east] at (8.20, 2.03) {(\#\#w, \#\#e)};
+    \node[fbadge, anchor=west] at (8.46, 2.03) {$8/221$};
+
+    % 9. (##e, ##w) (6/221)
+    \node[pairbox, anchor=east] at (8.20, 1.49) {(\#\#e, \#\#w)};
+    \node[fbadge, anchor=west] at (8.46, 1.49) {$6/221$};
+
+    % 列间推进箭头 2 -> 3 (合并操作：严格水平居中于 y = 3.65)
+    \draw[arrOr] (9.25, 3.65) -- (10.75, 3.65) 
+      node[midway, above=3pt, font=\scriptsize\bfseries\ttfamily, text=orLine] {l + \#\#o}
+      node[midway, below=3pt, font=\scriptsize\bfseries\ttfamily, text=orLine] {$\to$ lo};
+
+    % =======================================================================
+    % 【列 4】Merged Result (Round 3)
+    % =======================================================================
+    \node[font=\footnotesize\bfseries, text=black] at (12.70, 6.65) {Merged (R3)};
+
+    % Row 1: lo ##w
+    \node[tokMerge] at (11.25, 5.75) {lo};
+    \node[tok] at (11.90, 5.75) {\#\#w};
+
+    % Row 2: lo ##w ##e ##r
+    \node[tokMerge] at (11.25, 4.35) {lo};
+    \node[tok] at (11.90, 4.35) {\#\#w};
+    \node[tok] at (12.50, 4.35) {\#\#e};
+    \node[tok] at (13.10, 4.35) {\#\#r};
+
+    % Row 3: n ##e ##w ##e ##s ##t (##s, ##t 高亮)
+    \node[tok] at (11.20, 2.95) {n};
+    \node[tok] at (11.80, 2.95) {\#\#e};
+    \node[tok] at (12.40, 2.95) {\#\#w};
+    \node[tok] at (13.00, 2.95) {\#\#e};
+    \node[tok, draw=orLine, fill=orFill!65] at (13.60, 2.95) {\#\#s};
+    \node[tok, draw=orLine, fill=orFill!65] at (14.20, 2.95) {\#\#t};
+
+    % Row 4: wid ##e ##s ##t (##s, ##t 高亮)
+    \node[tokMerge] at (11.25, 1.55) {wid};
+    \node[tok] at (11.95, 1.55) {\#\#e};
+    \node[tok, draw=orLine, fill=orFill!65] at (12.55, 1.55) {\#\#s};
+    \node[tok, draw=orLine, fill=orFill!65] at (13.15, 1.55) {\#\#t};
+
+    % 列间推进箭头 3 -> 4
+    \draw[arr] (14.60, 3.65) -- (15.35, 3.65);
+
+    % =======================================================================
+    % 【列 5】New Pairs & Scores (Round 4：8项，统一步长 0.54cm，对称中心严格为 y = 3.65)
+    % =======================================================================
+    \node[font=\footnotesize\bfseries, text=black] at (16.85, 6.65) {Pairs (R4)};
+
+    % 1. (##s, ##t) Top Pair (1/9)
+    \node[topbox, anchor=east] at (16.90, 5.54) {(\#\#s, \#\#t)};
+    \node[fbadge, fill=outFill!65, text=outLine!90!black, anchor=west] (b4_1) at (17.16, 5.54) {$1/9$};
+    \node[font=\tiny\bfseries, text=orLine, anchor=west] at ([xshift=2.5pt]b4_1.east) {$\star$};
+
+    % 2. (lo, ##w) (1/13)
+    \node[pairbox, anchor=east] at (16.90, 5.00) {(lo, \#\#w)};
+    \node[fbadge, anchor=west] at (17.16, 5.00) {$1/13$};
+
+    % 3. (wid, ##e) (1/17)
+    \node[pairbox, anchor=east] at (16.90, 4.46) {(wid, \#\#e)};
+    \node[fbadge, anchor=west] at (17.16, 4.46) {$1/17$};
+
+    % 4. (n, ##e) (1/17)
+    \node[pairbox, anchor=east] at (16.90, 3.92) {(n, \#\#e)};
+    \node[fbadge, anchor=west] at (17.16, 3.92) {$1/17$};
+
+    % 5. (##e, ##s) (1/17)
+    \node[pairbox, anchor=east] at (16.90, 3.38) {(\#\#e, \#\#s)};
+    \node[fbadge, anchor=west] at (17.16, 3.38) {$1/17$};
+
+    % 6. (##e, ##r) (1/17)
+    \node[pairbox, anchor=east] at (16.90, 2.84) {(\#\#e, \#\#r)};
+    \node[fbadge, anchor=west] at (17.16, 2.84) {$1/17$};
+
+    % 7. (##w, ##e) (8/221)
+    \node[pairbox, anchor=east] at (16.90, 2.30) {(\#\#w, \#\#e)};
+    \node[fbadge, anchor=west] at (17.16, 2.30) {$8/221$};
+
+    % 8. (##e, ##w) (6/221)
+    \node[pairbox, anchor=east] at (16.90, 1.76) {(\#\#e, \#\#w)};
+    \node[fbadge, anchor=west] at (17.16, 1.76) {$6/221$};
+
+    % 列间推进箭头 4 -> 5 (合并操作：严格水平居中于 y = 3.65)
+    \draw[arrOr] (17.95, 3.65) -- (19.45, 3.65) 
+      node[midway, above=3pt, font=\scriptsize\bfseries\ttfamily, text=orLine] {\#\#s + \#\#t}
+      node[midway, below=3pt, font=\scriptsize\bfseries\ttfamily, text=orLine] {$\to$ \#\#st};
+
+    % =======================================================================
+    % 【列 6】Merged Result (Round 4)
+    % =======================================================================
+    \node[font=\footnotesize\bfseries, text=black] at (21.40, 6.65) {Merged (R4)};
+
+    % Row 1: lo ##w
+    \node[tokMerge] at (19.95, 5.75) {lo};
+    \node[tok] at (20.60, 5.75) {\#\#w};
+
+    % Row 2: lo ##w ##e ##r
+    \node[tokMerge] at (19.95, 4.35) {lo};
+    \node[tok] at (20.60, 4.35) {\#\#w};
+    \node[tok] at (21.20, 4.35) {\#\#e};
+    \node[tok] at (21.80, 4.35) {\#\#r};
+
+    % Row 3: n ##e ##w ##e ##st
+    \node[tok] at (19.90, 2.95) {n};
+    \node[tok] at (20.50, 2.95) {\#\#e};
+    \node[tok] at (21.10, 2.95) {\#\#w};
+    \node[tok] at (21.70, 2.95) {\#\#e};
+    \node[tokMerge] at (22.40, 2.95) {\#\#st};
+
+    % Row 4: wid ##e ##st
+    \node[tokMerge] at (19.95, 1.55) {wid};
+    \node[tok] at (20.65, 1.55) {\#\#e};
+    \node[tokMerge] at (21.35, 1.55) {\#\#st};
+
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

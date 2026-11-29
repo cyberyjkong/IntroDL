@@ -1,0 +1,87 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{neuFill}{RGB}{230,230,230}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.4mm, width=1.9mm]}, line width=.75pt},
+    mainarr/.style={-{Stealth[length=2.8mm, width=2.1mm]}, line width=1.0pt, draw=hidLine},
+    op/.style={circle, line width=.8pt, draw=orLine, fill=white, minimum size=8mm},
+    gate/.style={rounded corners=4pt, line width=.6pt, draw=outLine, fill=outFill, fill opacity=.3},
+    dashbox/.style={rounded corners=6pt, dashed, line width=.6pt, draw=neuLine}
+  ]
+
+  % ##################################################
+  % ########## 顶部：细胞状态主线 c_{t-1} -> c_t（保持不动）##########
+  % ##################################################
+  \draw[mainarr] (0.8,5.0) -- (2.65,5.0);
+  \draw[op] (3.0,5.0) circle (0.35);
+  \node[font=\footnotesize\bfseries, text=orLine] at (3.0,5.0) {$\odot$};
+
+  \draw[mainarr] (3.35,5.0) -- (6.15,5.0);
+  \draw[op] (6.5,5.0) circle (0.35);
+  \node[font=\footnotesize\bfseries, text=orLine] at (6.5,5.0) {$+$};
+
+  \draw[mainarr] (6.85,5.0) -- (12.4,5.0);
+
+  \node[font=\footnotesize, text=hidLine] at (1.15,5.35) {$c_{t-1}$};
+  \node[font=\footnotesize, text=hidLine] at (12.05,5.35) {$c_t$};
+
+  % ##################################################
+  % ########## 中部：三个门（红框，与橙色运算节点区分）##########
+  % ##################################################
+
+  % ========== Forget Gate ==========
+  \draw[gate] (1.8,2.55) rectangle (4.2,3.35);
+  \node[font=\small\bfseries, text=outLine] at (3.0,2.95) {Forget Gate};
+  \draw[arr, draw=outLine] (3.0,3.35) -- (3.0,4.65);
+  \node[font=\scriptsize, text=outLine, anchor=west] at (3.12,4.05) {how much to keep};
+
+  % ========== Input Gate ==========
+  \draw[gate] (5.3,2.55) rectangle (7.7,3.35);
+  \node[font=\small\bfseries, text=outLine] at (6.5,2.95) {Input Gate};
+  \draw[arr, draw=outLine] (6.5,3.35) -- (6.5,4.65);
+  \node[font=\scriptsize, text=outLine, anchor=west] at (6.62,4.05) {what to write};
+
+  % ========== Output Gate ==========
+  \draw[gate] (9.0,2.55) rectangle (11.4,3.35);
+  \node[font=\small\bfseries, text=outLine] at (10.2,2.95) {Output Gate};
+  % 从更新后的 c_t 分支向下读入输出门
+  \draw[arr, draw=hidLine] (10.2,5.0) -- (10.2,3.35);
+  \node[font=\scriptsize, text=hidLine, anchor=west] at (10.32,4.05) {read from $c_t$};
+  % 右边输出 h_t
+  \draw[arr, draw=hidLine] (11.4,2.95) -- (11.9,2.95);
+  \draw[line width=.8pt, draw=hidLine, fill=hidFill, fill opacity=.35] (12.35,2.95) circle (0.45);
+  \node[font=\footnotesize, text=hidLine] at (12.35,2.95) {$h_t$};
+
+  % ##################################################
+  % ########## 底部：居中虚线框（x_t、h_{t-1}）分发到三个门 ##########
+  % ##################################################
+  \draw[dashbox] (5.15,0.35) rectangle (7.85,1.65);
+  \draw[line width=.8pt, draw=inLine, fill=inFill, fill opacity=.35] (5.9,1.0) circle (0.45);
+  \node[font=\footnotesize] at (5.9,1.0) {$x_t$};
+  \draw[line width=.8pt, draw=hidLine, fill=hidFill, fill opacity=.35] (7.1,1.0) circle (0.45);
+  \node[font=\footnotesize] at (7.1,1.0) {$h_{t-1}$};
+
+  % 三路圆角箭头指向三个门（到框底为止）
+  \draw[arr, draw=neuLine, rounded corners=5pt] (5.15,1.0) -- (3.0,1.0) -- (3.0,2.55);
+  \draw[arr, draw=neuLine] (6.5,1.65) -- (6.5,2.55);
+  \draw[arr, draw=neuLine, rounded corners=5pt] (7.85,1.0) -- (10.2,1.0) -- (10.2,2.55);
+
+\end{tikzpicture}
+\end{document}

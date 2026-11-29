@@ -1,0 +1,224 @@
+\documentclass[tikz, border=0pt]{standalone}
+\usepackage[UTF8]{ctex}
+\usetikzlibrary{calc, shapes.geometric, arrows.meta, positioning}
+
+% --- 科技蓝高对比配色（B站封面视觉优化） ---
+\definecolor{bgDeep}{HTML}{05122B}       % 深邃科技蓝底色
+\definecolor{bgMid}{HTML}{0B2960}        % 皇家科技蓝过渡
+\definecolor{bgGlow}{HTML}{154EB3}       % 中心宝石蓝环境光
+\definecolor{techCyan}{HTML}{38BDF8}     % 亮青科技线条
+\definecolor{techLight}{HTML}{BAE6FD}    % 浅冰蓝矢量图元素
+\definecolor{gridLine}{HTML}{1E4B9A}     % 背景科技网格线
+\definecolor{titleYellow}{HTML}{FFE600}  % 醒目明黄主字
+\definecolor{titleBlack}{HTML}{060A12}   % 厚重纯黑描边
+\definecolor{boxFill}{HTML}{061738}      % 底部标签框深蓝底
+
+% --- 黄色大字 + 双层360度纯黑描边 + 立体投影宏 ---
+\newcommand{\outlineText}[4]{% #1=x, #2=y, #3=字号(pt), #4=文字内容
+  % 1. 右下方立体黑投影
+  \node[anchor=center, inner sep=0pt, text=black!95, font=\sffamily\bfseries\fontsize{#3}{#3}\selectfont] 
+    at (#1+0.09, #2-0.10) {#4};
+  % 2. 内圈黑描边（防止笔画拐角漏白）
+  \foreach \ang in {0,20,...,340} {
+    \node[anchor=center, inner sep=0pt, text=titleBlack, font=\sffamily\bfseries\fontsize{#3}{#3}\selectfont] 
+      at ($(#1,#2) + (\ang:0.045cm)$) {#4};
+  }
+  % 3. 外圈加粗黑描边
+  \foreach \ang in {0,15,...,345} {
+    \node[anchor=center, inner sep=0pt, text=titleBlack, font=\sffamily\bfseries\fontsize{#3}{#3}\selectfont] 
+      at ($(#1,#2) + (\ang:0.085cm)$) {#4};
+  }
+  % 4. 亮黄色主文字
+  \node[anchor=center, inner sep=0pt, text=titleYellow, font=\sffamily\bfseries\fontsize{#3}{#3}\selectfont] 
+    at (#1, #2) {#4};
+}
+
+\begin{document}
+% 严格 16:9 画布尺寸 (16cm x 9cm，适合哔哩哔哩封面)
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % ==================== 1. 科技蓝渐变背景与网格 ====================
+  \clip (0, 0) rectangle (16, 9);
+  \shade[top color=bgDeep, bottom color=bgMid] (0, 0) rectangle (16, 9);
+  
+  % 中心科技蓝径向光晕
+  \shade[inner color=bgGlow, outer color=bgDeep, opacity=0.75] (8, 4.5) circle (7.2);
+
+  % 浅色科技坐标网格与微光点阵
+  \draw[gridLine, line width=0.35pt, opacity=0.45, step=0.8] (0, 0) grid (16, 9);
+  \foreach \x in {0.8, 1.6, ..., 15.2} {
+    \foreach \y in {0.8, 1.6, ..., 8.2} {
+      \fill[techCyan, opacity=0.22] (\x, \y) circle (0.65pt);
+    }
+  }
+
+  % ==================== 2. 周边浅色矢量科技图 ====================
+  % ---------- [左上] 浅色 CNN 卷积神经网络特征图 ----------
+  \begin{scope}[opacity=0.28, techLight]
+    % 输入像素矩阵 (5x5 网格，左边缘与框内文字对齐在 x=0.65)
+    \draw[line width=0.6pt, fill=techCyan, fill opacity=0.08] (0.65, 6.25) rectangle (1.90, 7.50);
+    \foreach \i in {1,...,4} {
+      \draw[line width=0.4pt] (0.65 + \i*0.25, 6.25) -- (0.65 + \i*0.25, 7.50);
+      \draw[line width=0.4pt] (0.65, 6.25 + \i*0.25) -- (1.90, 6.25 + \i*0.25);
+    }
+    % 卷积核高亮框与投影线
+    \draw[techCyan, line width=1pt, fill=techCyan, fill opacity=0.25] (1.15, 6.75) rectangle (1.65, 7.25);
+    \draw[dashed, line width=0.55pt] (1.65, 7.25) -- (2.25, 7.10);
+    \draw[dashed, line width=0.55pt] (1.65, 6.75) -- (2.25, 6.90);
+
+    % 多层卷积特征图堆栈 (3D 叠层效果)
+    \foreach \k in {0, 1, 2} {
+      \draw[line width=0.65pt, fill=bgMid, fill opacity=0.55] 
+        (2.15 + \k*0.18, 6.38 - \k*0.12) rectangle (2.95 + \k*0.18, 7.35 - \k*0.12);
+    }
+    % 池化后特征图堆栈
+    \foreach \k in {0, 1} {
+      \draw[line width=0.65pt, fill=techCyan, fill opacity=0.18] 
+        (3.28 + \k*0.16, 6.55 - \k*0.10) rectangle (3.75 + \k*0.16, 7.15 - \k*0.10);
+    }
+    % 左对齐标注（严格在框内）
+    \node[anchor=west, inner xsep=0pt, font=\sffamily\bfseries\fontsize{6.8pt}{8pt}\selectfont] 
+      at (0.65, 7.95) {CNN · CONV2D / POOLING};
+  \end{scope}
+
+  % ---------- [左下] 浅色深度神经网络拓扑图 (MLP) ----------
+  \begin{scope}[opacity=0.28, techLight]
+    % 4层神经元连线
+    \foreach \yA in {1.3, 2.0, 2.7, 3.4} {
+      \foreach \yB in {1.15, 1.75, 2.35, 2.95, 3.55} {
+        \draw[line width=0.35pt] (0.72, \yA) -- (1.45, \yB);
+      }
+    }
+    \foreach \yB in {1.15, 1.75, 2.35, 2.95, 3.55} {
+      \foreach \yC in {1.45, 2.05, 2.65, 3.25} {
+        \draw[line width=0.35pt] (1.45, \yB) -- (2.18, \yC);
+      }
+    }
+    \foreach \yC in {1.45, 2.05, 2.65, 3.25} {
+      \foreach \yD in {1.85, 2.85} {
+        \draw[line width=0.45pt] (2.18, \yC) -- (2.88, \yD);
+      }
+    }
+    % 神经元节点
+    \foreach \yA in {1.3, 2.0, 2.7, 3.4} {
+      \filldraw[fill=bgDeep, draw=techCyan, line width=0.8pt] (0.72, \yA) circle (2.8pt);
+    }
+    \foreach \yB in {1.15, 1.75, 2.35, 2.95, 3.55} {
+      \filldraw[fill=techCyan!40, draw=techLight, line width=0.8pt] (1.45, \yB) circle (2.8pt);
+    }
+    \foreach \yC in {1.45, 2.05, 2.65, 3.25} {
+      \filldraw[fill=bgDeep, draw=techCyan, line width=0.8pt] (2.18, \yC) circle (2.8pt);
+    }
+    \foreach \yD in {1.85, 2.85} {
+      \filldraw[fill=techCyan!70, draw=white, line width=0.9pt] (2.88, \yD) circle (3.2pt);
+    }
+    % 左对齐标注（与左上文字严格左对齐，完全在框内）
+    \node[anchor=west, inner xsep=0pt, font=\sffamily\bfseries\fontsize{6.8pt}{8pt}\selectfont] 
+      at (0.65, 0.78) {DEEP NEURAL NETWORK};
+  \end{scope}
+
+  % ---------- [右上] 浅色 NLP 词向量与自注意力弧线图 ----------
+  \begin{scope}[opacity=0.28, techLight]
+    % Token 序列块（右边缘对齐在 x=15.35）
+    \foreach \idx/\tok in {0/{[CLS]}, 1/{Token}, 2/{Embed}, 3/{[SEP]}} {
+      \pgfmathsetmacro{\bx}{12.17 + \idx*0.82}
+      \draw[line width=0.65pt, rounded corners=1.5pt, fill=techCyan, fill opacity=0.12] 
+        (\bx, 6.45) rectangle (\bx+0.72, 6.85);
+      \node[font=\ttfamily\bfseries\fontsize{5.6pt}{7pt}\selectfont] at (\bx+0.36, 6.65) {\tok};
+      % 下方词向量柱状条
+      \foreach \bar in {0,1,2,3} {
+        \draw[line width=0.45pt, fill=techLight, fill opacity=0.35] 
+          (\bx + 0.08 + \bar*0.15, 5.85) rectangle (\bx + 0.18 + \bar*0.15, 6.32);
+      }
+    }
+    % Self-Attention 注意力关联曲线
+    \draw[techCyan, line width=0.8pt] (12.53, 6.88) to[out=55, in=125] (13.35, 6.88);
+    \draw[techCyan, line width=1.0pt] (12.53, 6.88) to[out=65, in=115] (14.17, 6.88);
+    \draw[techLight, line width=0.7pt] (13.35, 6.88) to[out=55, in=125] (14.99, 6.88);
+    \draw[techLight, line width=0.6pt] (12.53, 6.88) to[out=75, in=105] (14.99, 6.88);
+    % 右对齐标注（严格在框内）
+    \node[anchor=east, inner xsep=0pt, font=\sffamily\bfseries\fontsize{6.8pt}{8pt}\selectfont] 
+      at (15.35, 7.95) {NLP · SELF-ATTENTION};
+  \end{scope}
+
+  % ---------- [右下] 浅色 LLM / Transformer 架构图 ----------
+  \begin{scope}[opacity=0.32, techLight]
+    \node[
+      draw=techLight, line width=0.75pt, rounded corners=2pt,
+      fill=techCyan, fill opacity=0.12,
+      minimum width=2.40cm, minimum height=0.46cm, inner xsep=3pt,
+      font=\sffamily\bfseries\fontsize{5.4pt}{6.4pt}\selectfont
+    ] (mha) at (14.05, 1.40) {Multi-Head Attention};
+
+    \node[
+      draw=techLight, line width=0.75pt, rounded corners=2pt,
+      fill=techCyan, fill opacity=0.16,
+      minimum width=2.40cm, minimum height=0.46cm, inner xsep=3pt,
+      font=\sffamily\bfseries\fontsize{5.4pt}{6.4pt}\selectfont
+    ] (ffn) at (14.05, 2.18) {Feed Forward (FFN)};
+
+    \node[
+      draw=techCyan, line width=0.85pt, rounded corners=2pt,
+      fill=techCyan, fill opacity=0.22,
+      minimum width=2.40cm, minimum height=0.46cm, inner xsep=3pt,
+      font=\sffamily\bfseries\fontsize{5.4pt}{6.4pt}\selectfont
+    ] (tb) at (14.05, 2.96) {Transformer Block $\times N$};
+
+    % 主干数据流向箭头
+    \draw[-{Stealth[length=4pt]}, line width=0.65pt] (14.05, 0.98) -- (mha.south);
+    \draw[-{Stealth[length=4pt]}, line width=0.65pt] (mha.north) -- (ffn.south);
+    \draw[-{Stealth[length=4pt]}, line width=0.65pt] (ffn.north) -- (tb.south);
+    \draw[-{Stealth[length=4pt]}, line width=0.65pt] (tb.north) -- (14.05, 3.55);
+
+    % 右侧残差连接线 (Residual Skip Connection，收在 x=15.35 以内)
+    \draw[dashed, line width=0.55pt] (14.05, 1.06) -| (15.35, 1.79) -> (14.05, 1.79);
+    \draw[dashed, line width=0.55pt] (14.05, 1.84) -| (15.35, 2.57) -> (14.05, 2.57);
+
+    % 右对齐标注（与右上文字严格右对齐，完全在框内）
+    \node[anchor=east, inner xsep=0pt, font=\sffamily\bfseries\fontsize{6.8pt}{8pt}\selectfont] 
+      at (15.35, 0.78) {LLM · TRANSFORMER};
+  \end{scope}
+
+  % ==================== 3. 四角科技定位框线 ====================
+  \newcommand{\drawCorner}[4]{
+    \draw[techCyan, line width=1.4pt] 
+      (#1 + #3*0.65, #2) -- (#1, #2) -- (#1, #2 + #4*0.65);
+    \fill[titleYellow] (#1, #2) circle (1.5pt);
+  }
+  \drawCorner{0.45}{0.45}{1}{1}       % 左下角
+  \drawCorner{0.45}{8.55}{1}{-1}      % 左上角
+  \drawCorner{15.55}{0.45}{-1}{1}     % 右下角
+  \drawCorner{15.55}{8.55}{-1}{-1}    % 右上角
+
+  \draw[techCyan!60, line width=0.5pt] (1.4, 8.55) -- (14.6, 8.55);
+  \draw[techCyan!60, line width=0.5pt] (1.4, 0.45) -- (14.6, 0.45);
+
+  % ==================== 4. 居中核心主标题（适当拉开行距，中心对称于 y=4.70） ====================
+  % 中心深色聚光暗晕，衬托亮黄大字
+  \shade[inner color=bgDeep, outer color=bgGlow, opacity=0.48] (8, 4.70) ellipse (4.8cm and 2.45cm);
+
+  % 第一行：深度学习
+  \outlineText{8}{5.95}{60pt}{深度学习}
+
+  % 第二行：入门教程
+  \outlineText{8}{3.45}{60pt}{入门教程}
+
+  % ==================== 5. 底部自适应科技标签框 ====================
+  \node[
+    anchor=center,
+    draw=techCyan,
+    line width=1.25pt,
+    fill=boxFill,
+    fill opacity=0.92,
+    text opacity=1.0,
+    rounded corners=6pt,
+    inner xsep=16pt,
+    inner ysep=8pt,
+    text=white,
+    font=\sffamily\bfseries\fontsize{14.5pt}{16pt}\selectfont
+  ] at (8, 1.40) {%
+    \textcolor{techCyan}{$\bullet$}\hspace{0.4em}Neural Network\hspace{0.45em}\textcolor{techCyan}{$\bullet$}\hspace{0.45em}CNN\hspace{0.45em}\textcolor{techCyan}{$\bullet$}\hspace{0.45em}NLP\hspace{0.45em}\textcolor{techCyan}{$\bullet$}\hspace{0.45em}LLM%
+  };
+
+\end{tikzpicture}
+\end{document}

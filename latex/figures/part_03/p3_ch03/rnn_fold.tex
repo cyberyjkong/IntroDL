@@ -1,0 +1,95 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{neuFill}{RGB}{230,230,230}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.2mm, width=1.8mm]}, line width=.7pt}
+  ]
+
+  % ========== 唯一的 RNN 单元 ==========
+  \draw[rounded corners=4pt, line width=.6pt, draw=hidLine, fill=hidFill, fill opacity=.25]
+    (3.0,4.6) rectangle (6.4,6.8);
+
+  % 内部：+ -> f
+  \draw[line width=.7pt, draw=orLine, fill=white] (4.7,5.4) circle (0.3);
+  \node[font=\scriptsize\bfseries, text=orLine] at (4.7,5.4) {$+$};
+  \draw[arr] (5.0,5.4) -- (5.37,5.4);
+  \draw[line width=.7pt, draw=orLine, fill=orFill] (5.7,5.4) circle (0.3);
+  \node[font=\scriptsize, text=orLine] at (5.7,5.4) {$f$};
+  \node[font=\scriptsize, text=gray] at (5.7,4.95) {activation};
+
+  % b：正上方，竖直插进 +
+  \draw[line width=.6pt, draw=neuLine, fill=neuFill] (4.7,6.4) circle (0.2);
+  \node[font=\scriptsize, text=neuLine] at (4.7,6.4) {$b$};
+  \draw[arr] (4.7,6.2) -- (4.7,5.73);
+
+  % h 反馈：左缘水平进 +，标 W_hh
+  \draw[arr] (3.0,5.4) -- (4.37,5.4);
+  \node[font=\scriptsize, text=hidLine] at (3.6,5.65) {$W_{hh}$};
+
+  % x 进入 + 的箭头（W_xh）
+  \draw[arr] (4.7,4.6) -- (4.7,5.07);
+  \node[font=\scriptsize, text=inLine, anchor=east] at (4.55,4.85) {$W_{xh}$};
+
+  % ========== h 自环：f 右出 -> 右 -> 下 -> 左 -> 上 -> 左缘进 ==========
+  \draw[arr, rounded corners=6pt, draw=hidLine, line width=.7pt]
+    (6.4,5.4) -- (7.2,5.4) -- (7.2,3.6) -- (2.2,3.6) -- (2.2,5.4) -- (3.0,5.4);
+  \node[font=\footnotesize, text=hidLine] at (6.8,5.65) {$h$};
+
+  % ========== 上面：classifier + softmax -> y ==========
+  \draw[arr] (4.7,6.8) -- (4.7,7.5);
+  \node[font=\footnotesize, text=hidLine, anchor=west] at (4.85,7.15) {$h_T$};
+  \draw[line width=.8pt, draw=neuLine, fill=neuFill] (4.7,8.25) circle (0.75);
+  \node[font=\footnotesize, text=neuLine] at (4.7,8.25) {classifier\\ $+$ softmax};
+  \draw[arr] (4.7,9.0) -- (4.7,9.45);
+  \draw[line width=.8pt, draw=outLine, fill=outFill] (4.7,9.9) circle (0.45);
+  \node[font=\footnotesize] at (4.7,9.9) {$y$};
+
+  % ========== 下面：x 序列排队，当前为 x_t 进框 ==========
+  % 左边：已处理的前序 token (x_1 ... x_{t-1})
+  \draw[line width=.8pt, draw=inLine, fill=inFill] (1.0,1.7) circle (0.45);
+  \node[font=\footnotesize] at (1.0,1.7) {$x_1$};
+
+  \node[font=\footnotesize] at (2.2,1.7) {$\cdots$};
+  \draw[arr] (2.95,1.7) -- (2.6,1.7);
+  \draw[arr] (1.8,1.7) -- (1.47,1.7);
+
+  \draw[line width=.8pt, draw=inLine, fill=inFill] (3.4,1.7) circle (0.45);
+  \node[font=\footnotesize] at (3.4,1.7) {$x_{t-1}$};
+  \draw[arr] (4.25,1.7) -- (3.87,1.7);
+
+  % 中间：当前输入 x_t
+  \draw[line width=.8pt, draw=inLine, fill=inFill] (4.7,1.7) circle (0.45);
+  \node[font=\footnotesize] at (4.7,1.7) {$x_t$};
+  \draw[arr] (4.7,2.15) -- (4.7,4.6);
+
+  % 右边：等待输入的后序 token (x_{t+1} ... x_T)
+  \draw[line width=.8pt, draw=inLine, fill=inFill] (6.0,1.7) circle (0.45);
+  \node[font=\footnotesize] at (6.0,1.7) {$x_{t+1}$};
+  \draw[arr] (5.55,1.7) -- (5.17,1.7);
+
+  \node[font=\footnotesize] at (7.2,1.7) {$\cdots$};
+  \draw[arr] (7.95,1.7) -- (7.6,1.7);
+  \draw[arr] (6.8,1.7) -- (6.47,1.7);
+
+  \draw[line width=.8pt, draw=inLine, fill=inFill] (8.4,1.7) circle (0.45);
+  \node[font=\footnotesize] at (8.4,1.7) {$x_T$};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,466 @@
+% !TEX root = ../../main.tex*
+
+\chapter{循环神经网络}
+
+我们已经知道如何将文本划分成一系列Token，并将它们转换为固定维度的稠密向量。为了便于说明，这里采用词语级分词，以\emph{I like this movie very much}这个句子为例，假设每个词都表示为一个300维的向量，那么整句话就可以表示为一个按照词语顺序排列的向量序列：
+$$
+\mathbf X = [\mathbf v_{\text{I}}, \mathbf v_{\text{like}}, \mathbf v_{\text{this}}, \mathbf v_{\text{movie}}, \mathbf v_{\text{very}}, \mathbf v_{\text{much}}] \qquad \mathbf v_t \in \mathbb R^{300}
+$$
+有了这样的表示，文本就从一串文字转换成了模型可以处理的数值序列。接下来，我们可以尝试利用这些序列完成具体的任务。例如，给定一条电影评论，判断这条评论是好评还是差评。那么，我们要如何利用神经网络对这样的文本序列进行建模，并据此判断评论是好评还是差评呢？
+
+\section{序列模型}
+
+首先，我们要知道，文本序列的长度是不固定的。有的电影评论可能只有一个词，例如\emph{Good}；有的评论则可能长篇大论，包含几十甚至上百个词。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch03/limitation_fcn.pdf}
+    \caption{全连接网络处理变长文本序列的局限性。其输入层固定为6个节点，文本须先装入固定6槽窗口：长度1的序列要填充5个PAD（引入多余信息），长度6恰好填满，长度9则被截断、丢失3个token（丢弃原始信息）。填充与截断正是全连接网络无法直接接收变长序列的代价。}
+    \label{fig:limitation_fcn}
+\end{figure}
+
+我们可以尝试使用全连接神经网络处理这类文本，如\cref{fig:limitation_fcn}所示。然而，全连接网络的输入维度需要在搭建模型时确定，无法直接接收长度不同的文本序列。为了满足输入维度的要求，我们通常需要对较短的序列进行填充，对较长的序列进行截断，这可能导致输入中包含多余信息或丢失部分原始内容。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch03/limitation_cnn.pdf}
+    \caption{卷积网络处理变长文本序列时的局限性。卷积核在序列上滑动提取局部特征，感受野逐层扩大（3、5、7）：本例需堆叠三层，最深层的单个单元才覆盖全部7个token。感受野窗口固定，相距更远的词依赖要靠继续堆层捕捉，且最终仍须把特征压缩成固定长度的表示。}
+    \label{fig:limitation_cnn}
+\end{figure}
+
+我们接着用卷积神经网络试试。如\cref{fig:limitation_cnn}所示，卷积网络可以通过卷积核在序列上滑动，提取相邻词语构成的局部特征。但卷积核的感受野受到窗口大小的限制，单个卷积层难以直接捕捉相距较远的词语之间的依赖关系。此外，对于文本分类这类需要输出固定维度结果的任务，卷积网络通常还需要通过池化等操作，将不同长度的特征序列转换为固定长度的表示。因此，虽然卷积网络能够有效提取文本中的局部特征，但在建模长距离依赖关系方面仍存在一定的局限性。
+
+\begin{cyanBox}{CNN在自然语言处理中的应用}
+与图像任务相比，CNN并不特别适合文本序列建模。卷积核主要提取局部特征，难以直接捕捉相距较远的词语之间的依赖关系；同时，CNN缺少RNN那样随序列逐步更新的显式隐藏状态。因此，在长距离依赖建模和变长序列生成等任务中，CNN通常不如RNN和Transformer灵活。
+
+尽管如此，CNN在自然语言处理及相关序列任务中仍有不少代表性工作。2014年，Yoon Kim发表了论文\href{https://aclanthology.org/D14-1181/}{\textit{Convolutional Neural Networks for Sentence Classification}}，提出了TextCNN模型用于句子分类，并取得了良好的效果。2015年，Xiang Zhang等人发表了\href{https://papers.nips.cc/paper_files/paper/2015/hash/250cf8b51c773f3f8dc8b4be867a9a02-Abstract.html}{\textit{Character-level Convolutional Networks for Text Classification}}，提出字符级卷积网络用于文本分类，在多个大规模数据集上取得了具有竞争力的结果。2016年，Aaron van den Oord等人发表了\href{https://arxiv.org/abs/1609.03499}{\textit{WaveNet: A Generative Model for Raw Audio}}，提出WaveNet模型，用于原始音频生成，在语音合成任务上取得了优秀的效果。2017年，Jonas Gehring等人发表了\href{https://proceedings.mlr.press/v70/gehring17a.html}{\textit{Convolutional Sequence to Sequence Learning}}，提出基于卷积网络的序列到序列模型，在机器翻译任务中取得了良好的效果，同时显著提高了训练速度。2018年，Shaojie Bai等人在\href{https://arxiv.org/abs/1803.01271}{\textit{An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling}}中，系统比较了卷积网络与循环网络的序列建模能力，实验表明，设计合理的时序卷积网络在多个任务上能够取得优于LSTM等循环网络的结果。
+
+由于CNN在自然语言处理中的应用并不是本书的重点，这里不再进一步展开，后续也不作详细介绍。感兴趣的读者可以阅读上述论文，进一步了解CNN在文本分类、序列建模和语音合成等任务中的应用。
+\end{cyanBox}
+
+另外，我们需要意识到，\redbf{文本序列中词语的排列顺序本身就携带重要信息}。我们来看下面两个句子：
+$$
+\begin{gathered}
+\text{The cat caught the mouse.}\\
+\text{The mouse caught the cat.}
+\end{gathered}
+$$
+这两个句子包含的词语完全相同，但由于排列顺序不同，表达的含义也截然不同。第一句话表示猫抓住了老鼠，第二句话则表示老鼠抓住了猫。如果我们只关注一句话中出现了哪些词，而忽略它们的排列顺序，那么这两个句子都可以表示为同一个词集合：
+$$
+\{\text{the}, \ \text{cat}, \ \text{caught}, \ \text{mouse}\}
+$$
+这样的表示就无法区分到底是谁抓住了谁。因此，处理文本时，我们不仅需要知道句子中包含哪些词，还必须保留它们的排列顺序。
+
+此外，词语的含义还可能随上下文发生变化。例如，bank既可以表示“银行”，也可以表示“河岸”，具体含义需要结合上下文来判断。所以处理文本时，模型不仅需要保留词语的排列顺序，还需要结合上下文理解词语的含义。因此，我们需要一种能够利用序列顺序和上下文信息进行建模的神经网络，即\textbf{序列模型（Sequence Model）}。
+
+\section{循环神经网络}
+
+因此，对于一个长度为$T$的输入序列：
+$$
+x_1,\ x_2,\ \ldots,\ x_T
+$$
+我们可以让模型按照顺序逐个处理输入。在处理当前输入$x_t$时，当模型不能只考虑$x_t$本身，还需要考虑此前已经出现的输入：
+$$
+x_1,\ x_2,\ \ldots,\ x_{t-1}
+$$
+也就是说，模型需要能够不断积累历史信息，并利用这些信息理解当前时刻的输入。
+
+那么，问题来了，如果当前词需要参考前面的所有信息，我们是不是需要把前面的整个序列都保存下来？显然，这种做法并不现实。随着序列不断变长，需要保存的信息也会越来越多。我们真正需要的是一种更加紧凑的表示，将截至当前时刻已经看到的历史信息压缩成一个固定长度的向量，并随着新输入的到来不断更新它。例如，当模型按照顺序依次读入：
+$$
+x_1\rightarrow x_2\rightarrow x_3\rightarrow\cdots\rightarrow x_t
+$$
+它可以在每一步都维护一个表示当前历史信息的向量：
+$$
+h_1,\ h_2,\ h_3,\ \ldots,\ h_t.
+$$
+其中，$h_t$表示模型读入$x_1$到$x_t$之后所形成的\textbf{历史状态}。它不是简单地表示当前词$x_t$，而是对截至当前时刻已经看到的信息进行综合概括。当新的输入$x_{t+1}$到来时，模型便可以结合此前的状态$h_t$和当前输入$x_{t+1}$，进一步得到新的状态$h_{t+1}$。
+
+于是，整个处理过程就变成了：
+$$
+\begin{gathered}
+(x_1,h_0)\rightarrow h_1 \\
+(x_2,h_1)\rightarrow h_2 \\
+\vdots\\
+(x_t,h_{t-1})\rightarrow h_t
+\end{gathered}
+$$
+模型不需要一次性看到整个序列，而是按照顺序逐个读取输入，在每读取一个新的元素之后，就更新一次自己对历史信息的理解。这正是序列模型需要具备的核心能力：按照序列顺序处理输入，并在处理当前信息的同时保留此前的信息。
+
+现在我们尝试从零开始设计这样一个模型。假设我们正在逐词阅读一个句子。在处理第1个词的时候，我们还没有任何历史信息；在处理第2个词的时候，我们需要记住第1个词的信息；在处理第3个词的时候，我们需要记住前两个词的信息；以此类推。也就是说，在处理每一个新词的时候，我们需要两样东西：当前这个词的向量$x_t$，以及一个代表到目前为止所有历史的向量。我们把这个代表历史的向量称为\textbf{隐藏状态（hidden state）}，记为$h_{t-1}$，下标$t-1$表示它是处理完前$t-1$个词之后得到的。
+
+\begin{figure}[H]
+    \boxedimage[width=0.6\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch03/rnn_cell.pdf}
+    \caption{循环神经网络在单个时间步上的计算过程。当前时刻的输入$x_t$与上一时刻的隐藏状态$h_{t-1}$分别经过线性变换后进行融合，再通过非线性激活函数得到当前隐藏状态$h_t$。其中，$h_{t-1}$用于携带此前序列中积累的历史信息，$x_t$表示当前时刻输入的新信息。}
+    \label{fig:rnn_cell}
+\end{figure}
+
+那么，如何把当前输入和历史状态结合起来，得到一个新的、更新后的历史状态呢？最直接的做法就是把它们分别进行线性变换，将结果相加后通过一个非线性激活函数。如\cref{fig:rnn_cell}所示，这种将当前输入与上一时刻的隐藏状态相结合，并不断更新隐藏状态的网络结构，就是\textbf{循环神经网络（Recurrent Neural Network，RNN）}\footnote{我们介绍的这种RNN来源于Jeffrey Elman于1990年发表的论文\href{https://doi.org/10.1207/s15516709cog1402_1}{\textit{Finding Structure in Time}}。该结构在学术上通常称为Elman RNN，又称vanilla RNN。“vanilla”意为基础、默认版本，这里指最基础、无门控机制的RNN，以区别于LSTM、GRU等增强型RNN。}。我们可以将其计算过程表示为：
+$$
+h_t = f\!\left(W_{xh}\, x_t + W_{hh}\, h_{t-1} + b\right)
+$$
+其中$W_{xh} \in \mathbb R^{n_h \times d}$是当前输入的权重矩阵，$W_{hh} \in \mathbb R^{n_h \times n_h}$是历史状态的权重矩阵，$b \in \mathbb R^{n_h}$是偏置向量，$f$是一个非线性激活函数（通常使用$\tanh$，至于为什么选它，我们在后面讲反向传播和梯度问题时再详细讨论），$n_h$是隐藏状态的维度。这个公式的含义非常直观：新的隐藏状态$h_t$是由当前输入经过线性变换和旧隐藏状态经过线性变换相加之后再通过非线性函数得到的。$W_{xh}$负责吸收新信息，$W_{hh}$负责保留旧信息，两者融合后形成截至当前时刻的状态表示。
+
+这里有一个非常关键的点需要强调：隐藏状态就是RNN对过去信息的一种压缩表示。无论前面的序列有多长——10个词、100个词、甚至1000个词——隐藏状态始终是一个固定维度的向量，比如256维或512维。这意味着，所有历史信息都被挤压进了这个有限维度的向量中。这种压缩既是RNN的优势，使得处理任意长度的序列成为可能，也是它后来遭遇困难的根源：有限的容量不可能完美保留所有历史细节，这一点我们后面会详细讨论。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch03/rnn_architecture.pdf}
+    \caption{循环神经网络沿时间展开的计算过程。每个时间步接收当前词向量$x_t$与上一隐藏状态$h_{t-1}$，经权重映射与激活函数$f$融合，更新为当前隐藏状态$h_t$。图中所有时间步的计算单元完全相同，共享同一组参数（$W_{xh}, W_{hh}, b, f$）。读取完最后一个词后，末态$h_T$经分类器输出最终预测$y_T$。}
+    \label{fig:rnn_architecture}
+\end{figure}
+
+其实，整个过程非常朴素：RNN就像一个逐词阅读的阅读器。它从第一个词开始，每读入一个词，就用上面那个公式更新一次自己的隐藏状态；读完第二个词，再更新一次；一直读到句子末尾。整个过程中，RNN始终只维护一份隐藏状态。这份状态随着阅读的推进不断更新，用于概括截至当前时刻的历史信息。也就是说，一个RNN处理一个序列，就是把这个更新公式在时间上反复执行多次。把这个反复执行的过程沿时间方向画出来，就是\cref{fig:rnn_architecture}。图中每个时间步画着同一个计算单元——当前词$x_t$与上一步的隐藏状态$h_{t-1}$分别经$W_{xh}$、$W_{hh}$送入加法节点，加上偏置$b$，再通过激活函数$f$得到$h_t$；从$h_0$出发依次算出$h_1, h_2, \cdots, h_T$，最后把$h_T$送进分类器得到输出$y_T$。
+
+这里有一点必须说清楚：自始至终只有一个RNN单元，而不是每个词配一个RNN。\cref{fig:rnn_architecture}里画出的几个一模一样的方框，很容易让人误以为有好几个网络，其实它们只是同一个单元在不同时刻的样子。如果把展开的图重新卷起来，就得到更本质的画法，即\cref{fig:rnn_fold}：图中只有一个方框，方框内部有一条指向自身的环形箭头，这条箭头就是“循环”二字的含义——隐藏状态会参与下一时刻的状态更新。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.4\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch03/rnn_fold.pdf}
+    \caption{循环神经网络的折叠（循环）画法：自始至终只有一个计算单元，词向量$x_1,\ldots,x_T$按时间顺序逐个送入；隐藏状态$h$不交给其他单元，而是沿环形箭头回到自身输入端，在下一时间步参与计算——这条指向自身的环即``循环''的含义。读完序列后$h$（即$h_T$）送入classifier+softmax得输出$y$。该图与\cref{fig:rnn_architecture}是同一模型的两种画法：一为展开，一为折叠。}
+    \label{fig:rnn_fold}
+\end{figure}
+
+处理一个具体的句子时，词向量$x_1,x_2,\ldots,x_T$按时间顺序依次送入这同一个单元：读入$x_1$时，结合初始状态$h_0$算出$h_1$；读入$x_2$时，结合$h_1$算出$h_2$；以此类推，直到读入$x_T$，得到$h_T$。也就是说，不同的词是先后进入同一个RNN的，RNN本身只有一个，只是在不同的时刻被反复使用。随着阅读不断推进，隐藏状态$h$被一次次更新，承载的历史信息也随之变化。读完最后一个词得到的$h_T$，就可以作为对整句话的一个总结。如果任务是对整句话进行判断，比如情感分类，那么就可以将$h_T$送入分类器和Softmax，得到最终的预测结果$y_T$。
+
+\begin{orangeBox}{RNN的参数共享}
+从\cref{fig:rnn_architecture}和\cref{fig:rnn_fold}可以看到，虽然RNN在展开图中表现为多个计算单元，但它们实际上是同一个单元在不同时刻的展开，使用的始终是同一组参数$W_{xh}$、$W_{hh}$和$b$。无论处理第1个词还是第100个词，这些参数都不会改变。这种在不同时间步重复使用同一组参数的机制，称为\textbf{参数共享（Parameter Sharing）}。我们之前在CNN中也见过类似的设计，不过CNN是在图像的不同空间位置共享卷积核参数，而RNN是在序列的不同时间步共享状态更新参数。
+
+为什么RNN要这样设计呢？直觉上，语言中的许多组合规律并不依赖词语出现在句子的哪个位置。例如，形容词修饰名词这一规律，无论出现在句子的第2个位置还是第20个位置，都可以用相同的规则来理解。对于RNN而言，无论当前处理的是第几个词，每一步执行的都是相同的操作：将当前输入与此前积累的历史信息结合，更新隐藏状态。因此，我们不需要为每个时间步单独学习一套参数，而是可以学习一套通用的状态更新规则，并在整个序列中反复使用。
+
+参数共享带来了两个重要的好处。其一，模型的参数量与序列长度无关。如果每个时间步都使用独立的参数，那么序列越长，需要学习的参数就越多；采用参数共享后，无论序列长度$T$是多少，RNN单元的参数量都保持不变。其二，模型能够处理不同长度的序列。例如，即使训练时输入的句子长度通常为20个词，推理时遇到50个词的句子，RNN仍然可以按照相同的规则逐词处理，无需为新增的时间步设置额外的参数。
+
+我们可以通过一个具体的例子，看看参数共享究竟能节省多少参数。假设输入的词向量维度为300，隐藏状态的维度为256，那么RNN单元的参数主要包括三个部分：输入权重矩阵$W_{xh}$，包含$300\times256$个参数；隐藏状态权重矩阵$W_{hh}$，包含$256\times256$个参数；以及包含256个参数的偏置向量$b$。因此，RNN单元的总参数量为：
+$$
+N=300\times256+256\times256+256=142592
+$$
+也就是说，无论输入序列有20个词还是50个词，这个RNN单元都只需要142592个参数。反过来，如果每个时间步都使用一套独立的参数，那么处理长度为20的序列就需要$20\times142592=2851840$个参数，是采用参数共享时的20倍。随着序列长度不断增加，两种方式在参数量上的差距也会越来越大。
+\end{orangeBox}
+
+\section{RNN的反向传播}
+
+现在，我们已经了解了RNN的具体结构，接下来看看它是如何训练的。当然，RNN的训练同样采用反向传播算法，但由于RNN当前时刻的隐藏状态依赖于上一时刻的隐藏状态，因此最终的损失会沿着这条依赖链影响此前各个时间步。计算梯度时，我们就需要沿着时间展开后的计算图，从后往前逐步传递梯度。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch03/rnn_forward.pdf}
+    \caption{RNN的前向传播示意图（3个词的情感分类示例）。隐藏状态沿时间步递推：$x_1$算出$h_1$，$x_2$与$h_1$算出$h_2$，$x_3$与$h_2$算出$h_3$，各时间步共享同一组参数；末尾$h_3$经输出层得预测$\hat y$，与真实标签$y$算出损失$\mathcal L$。前向计算顺时间链从前往后，为逆向回传梯度做铺垫。}
+    \label{fig:rnn_forward}
+\end{figure}
+
+我们用一个具体的例子走一遍整个过程。假设输入是一条由三个词构成的电影评论，表示为$x_1,x_2,x_3$，模型需要判断这条评论是好评还是差评，标签$y$表示对应的类别。这是一个典型的序列分类任务：模型读完整个序列后，再给出最终判断，整个前向过程如\cref{fig:rnn_forward}所示。
+
+\textbf{第一步：前向传播。}RNN依次读入三个词，计算出对应的隐藏状态：
+$$
+\begin{aligned}
+h_1 &= f(W_{xh}\,x_1 + W_{hh}\,h_0 + b), \\
+h_2 &= f(W_{xh}\,x_2 + W_{hh}\,h_1 + b), \\
+h_3 &= f(W_{xh}\,x_3 + W_{hh}\,h_2 + b).
+\end{aligned}
+$$
+读完整条评论后，模型利用最后一个隐藏状态$h_3$作为整条评论的表示，生成预测$\hat y$，再与真实标签$y$比较，计算损失$\mathcal L$。
+
+如果把前向过程中的每一次乘法、加法和激活操作都画成一个节点，就得到\cref{fig:rnn_computation}所示的计算图。它可以帮助我们直观地理解反向传播：梯度沿着前向计算的路径反方向逐节点传递，每个节点的梯度都可以根据链式法则计算得到。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch03/rnn_computation.pdf}
+    \caption{RNN前向计算图（3词情感分类示例）：将基本运算拆为独立节点。每个时间步结合$h_{t-1}$与$x_t$经乘加与激活$f$算出$h_t$，各步复用同一组参数（参数共享）。末态$h_3$经输出层得预测$\hat y$，与真实标签$y$算出损失$\mathcal L$。反向传播即梯度沿箭头逆向逐节点回传，按链式法则累加下游贡献。}
+    \label{fig:rnn_computation}
+\end{figure}
+
+\textbf{第二步：反向传播。}训练的目标是减小损失$\mathcal L$，因此我们需要计算损失对模型参数的梯度，再利用梯度下降更新参数。下面重点推导RNN单元中共享参数的梯度，输出层参数的梯度则可以按照标准反向传播方法计算。不过我们首先要确定，损失究竟依赖于哪些变量？从前向计算来看，损失$\mathcal L$由预测$\hat y$计算得到，$\hat y$由$h_3$决定；而$h_3$依赖于$x_3$和$h_2$，$h_2$依赖于$x_2$和$h_1$，$h_1$则依赖于$x_1$和$h_0$。与此同时，每个时间步的隐藏状态都由同一组参数$W_{xh}$、$W_{hh}$和$b$计算得到。因此，损失会通过这条依赖链与此前各个时间步的计算过程产生联系。反向传播就是沿着这些依赖关系，逐步向前传递梯度：
+$$
+\frac{\partial \mathcal L}{\partial h_3} \ \longrightarrow\ \frac{\partial \mathcal L}{\partial h_2} \ \longrightarrow\ \frac{\partial \mathcal L}{\partial h_1}
+$$
+具体来说，$\partial\mathcal L/\partial h_3$可以通过输出层计算得到。如果要继续将梯度传回$h_2$，根据链式法则，需要乘上$h_3$对$h_2$的导数：
+$$
+\frac{\partial \mathcal L}{\partial h_2} = \frac{\partial \mathcal L}{\partial h_3} \cdot \frac{\partial h_3}{\partial h_2}
+$$
+由于$h_2$和$h_3$都是向量，因此$\partial h_3/\partial h_2$并不是一个普通的数，而是描述各个分量之间变化关系的\textbf{雅可比矩阵（Jacobian Matrix）}。接下来，我们$\partial h_3/\partial h_2$的计算过程拆分成两步，分别求出线性变换和非线性激活的导数，再利用链式法则将它们组合起来。首先，记：
+$$
+z_3=W_{xh}\,x_3+W_{hh}\,h_2+b \qquad h_3=f(z_3)
+$$
+
+\begin{orangeBox}{雅可比矩阵}
+一元微积分里，$y$对$x$的导数是一个数，表示$x$变化一点时，$y$会如何变化。但如果$x$和$y$都是向量，那么$x$的每个分量都可能影响$y$的每个分量。因此，我们需要的不再是一个数，而是一张变化率表，表中第$(i,j)$个元素记录的是
+$$
+\frac{\partial y_i}{\partial x_j},
+$$
+也就是当$x$的第$j$个分量稍微变化一点时，$y$的第$i$个分量大约变化多少。这个矩阵称为\textbf{雅可比矩阵（Jacobian Matrix）}。
+
+举个具体例子。设
+$$
+x=\begin{pmatrix} u\\\ v \end{pmatrix} \qquad
+y=\begin{pmatrix} y_1\\\ y_2 \end{pmatrix}
+=\begin{pmatrix} u^2+3v\\\ 2uv \end{pmatrix}
+$$
+那么，$y$对$x$的雅可比矩阵为
+$$
+\frac{\partial y}{\partial x} = \begin{pmatrix}
+\dfrac{\partial y_1}{\partial u} & \dfrac{\partial y_1}{\partial v} \\[8pt]
+\dfrac{\partial y_2}{\partial u} & \dfrac{\partial y_2}{\partial v}
+\end{pmatrix} =
+\begin{pmatrix} 2u & 3\\\ 2v & 2u \end{pmatrix}
+$$
+比如，当$u=1,\ v=2$时，
+$$
+\frac{\partial y}{\partial x} = \begin{pmatrix} 2 & 3\\\ 4 & 2 \end{pmatrix}
+$$
+这里右上角的$3$表示：如果$v$增加一个很小的量$\Delta v$，那么$y$的第一个分量大约会增加$3\,\Delta v$；左下角的$4$表示：如果$u$增加$\Delta u$，那么$y$的第二个分量大约会增加$4\,\Delta u$。
+
+因此，向量对向量求导得到矩阵，是因为输入和输出都有多个分量，需要用一个矩阵才能完整描述每个输入分量如何影响每个输出分量。相应地，链式法则也需要通过矩阵乘法来计算。例如，如果向量$z$依赖于$y$，而$y$又依赖于$x$，那么
+$$
+\frac{\partial z}{\partial x} = \frac{\partial z}{\partial y} \cdot \frac{\partial y}{\partial x}
+$$
+\end{orangeBox}
+
+\textbf{首先，求线性部分$z_3$对$h_2$的导数。}将$z_3$的第$i$个分量展开，可以写成：
+$$
+(z_3)_i = \sum_j (W_{hh})_{ij}(h_2)_j + \text{不含$h_2$的项}
+$$
+对$(h_2)_j$求导时，求和中只有第$j$项保留下来，因此：
+$$
+\frac{\partial (z_3)_i}{\partial (h_2)_j} = (W_{hh})_{ij}
+$$
+这说明，$z_3$对$h_2$的雅可比矩阵就是$W_{hh}$本身。这与标量情形下$y=ax$对$x$的导数为$a$类似，只不过在向量情形中，描述变化关系的斜率变成了一个矩阵。
+
+\textbf{其次，求非线性部分$h_3$对$z_3$的导数。}由于激活函数$f$是逐分量作用于$z_3$的：
+$$
+(h_3)_i=f\big((z_3)_i\big)
+$$
+第$i$个输出只依赖第$i$个输入。因此，当$i\ne j$时，
+$$
+\frac{\partial (h_3)_i}{\partial (z_3)_j}=0
+$$
+而当$i=j$时，
+$$
+\frac{\partial (h_3)_i}{\partial (z_3)_i} = f'\big((z_3)_i\big)
+$$
+所以，$h_3$对$z_3$的雅可比矩阵是一个对角矩阵：
+$$
+\frac{\partial h_3}{\partial z_3} = \operatorname{diag}\!\big(f'(z_3)\big) = \begin{pmatrix}
+f'\big((z_3)_1\big) & & \\
+& \ddots & \\
+& & f'\big((z_3)_{n_h}\big)
+\end{pmatrix}
+$$
+其中，$\operatorname{diag}$表示将各个分量的导数放在矩阵的对角线上。由于激活函数是逐分量作用的，不同分量之间没有直接的导数联系，因此非对角元素均为$0$。
+
+\textbf{将两步合并。}根据链式法则，$h_3$对$h_2$的雅可比矩阵为：
+$$
+\frac{\partial h_3}{\partial h_2} = \frac{\partial h_3}{\partial z_3} \cdot \frac{\partial z_3}{\partial h_2} = \operatorname{diag}\!\big(f'(z_3)\big)\,W_{hh}
+$$
+将它代入前面的梯度传递公式，就得到：
+$$
+\frac{\partial \mathcal L}{\partial h_2} = \frac{\partial \mathcal L}{\partial h_3} \cdot \operatorname{diag}\!\big(f'(z_3)\big)\,W_{hh}
+$$
+
+为了更直观地理解这个结果，我们再看一个$n_h=2$的小例子。设
+$$
+W_{hh} = \begin{pmatrix}
+w_{11} & w_{12}\\
+w_{21} & w_{22}
+\end{pmatrix} \qquad f'(z_3)=(f'_1,f'_2)
+$$
+那么，$\partial h_3/\partial h_2$的四个元素分别为：
+$$
+\begin{aligned}
+\frac{\partial (h_3)_1}{\partial (h_2)_1} &= f'_1 w_{11} &\qquad \frac{\partial (h_3)_1}{\partial (h_2)_2} &= f'_1 w_{12}\\
+\frac{\partial (h_3)_2}{\partial (h_2)_1} &= f'_2 w_{21} &\qquad \frac{\partial (h_3)_2}{\partial (h_2)_2} &= f'_2 w_{22}
+\end{aligned}
+$$
+将它们排列成矩阵，就得到：
+$$
+\begin{pmatrix}
+f'_1 & 0\\
+0 & f'_2
+\end{pmatrix}
+\begin{pmatrix}
+w_{11} & w_{12}\\
+w_{21} & w_{22}
+\end{pmatrix}
+=
+\begin{pmatrix}
+f'_1w_{11} & f'_1w_{12}\\
+f'_2w_{21} & f'_2w_{22}
+\end{pmatrix}.
+$$
+可以看到，左乘对角矩阵$\operatorname{diag}(f')$，相当于分别用对应的激活函数导数缩放$W_{hh}$的每一行。这正是前面推导出的雅可比矩阵的具体含义。
+
+继续向前传递梯度，同样可以得到：
+$$
+\frac{\partial \mathcal L}{\partial h_1}
+=
+\frac{\partial \mathcal L}{\partial h_2}
+\cdot
+\operatorname{diag}\!\big(f'(z_2)\big)\,W_{hh},
+$$
+其中，$z_t=W_{xh}\,x_t+W_{hh}\,h_{t-1}+b$。
+
+至此，梯度每向前传递一个时间步所经过的因子就清楚了：先乘以激活函数导数构成的对角矩阵，再乘以隐藏状态权重矩阵$W_{hh}$。当$f=\tanh$时，其导数为$f'(z)=1-\tanh^2(z)\in(0,1]$。当激活函数进入饱和区时，导数会接近$0$，使梯度在反向传播过程中逐渐衰减。不过，梯度整体是逐渐变小还是变大，还取决于$W_{hh}$的作用。随着时间步不断增加，这些矩阵的连续相乘可能使梯度越来越小，也可能使其越来越大。
+
+\textbf{第三步：累加梯度，并更新参数。}当梯度传回各个隐藏状态后，我们就可以进一步计算模型参数的梯度。这里需要特别注意：由于RNN在不同时间步共享参数，$W_{xh}$、$W_{hh}$和$b$都会在多个时间步参与计算。因此，计算它们对损失的总梯度时，必须将各个时间步产生的梯度贡献累加起来。
+
+为此，我们引入一个记号$\delta_t$，表示损失对激活函数输入$z_t$的梯度，并将$\delta_t$表示为列向量。由于前面将$\partial\mathcal L/\partial h_t$表示为行向量，因此有：
+$$
+\delta_t = \left(\frac{\partial\mathcal L}{\partial h_t}\right)^\top \odot f'(z_t)
+$$
+其中，$\odot$表示逐元素相乘。这里的$\partial\mathcal L/\partial h_t$表示经过后续时间步反向传递后，汇总到$h_t$的梯度。也就是说，$\delta_t$是将对$h_t$的梯度逐分量乘上激活函数的导数得到的，对应于前面推导中对角矩阵$\operatorname{diag}(f'(z_t))$的作用。有了这个记号，三个参数的梯度就可以写成：
+$$
+\frac{\partial\mathcal L}{\partial W_{hh}} = \sum_{t=1}^{3}\delta_t\,h_{t-1}^{\top} \qquad
+\frac{\partial\mathcal L}{\partial W_{xh}} = \sum_{t=1}^{3}\delta_t\,x_t^{\top} \qquad
+\frac{\partial\mathcal L}{\partial b} = \sum_{t=1}^{3}\delta_t
+$$
+这些公式的含义很直观：每个时间步的参数梯度，都由该时刻的误差信号$\delta_t$与相应输入共同决定，再将所有时间步的贡献相加。例如，$\delta_t h_{t-1}^{\top}$的第$(i,j)$个元素就是$(\delta_t)_i(h_{t-1})_j$，表示第$i$个误差分量与上一时刻第$j$个隐藏状态分量的乘积。由于同一个权重矩阵在每个时间步都会参与计算，它最终接收到的梯度就是这些时间步贡献的总和。
+
+得到梯度之后，最后一步就是\textbf{梯度下降}：让RNN单元中的参数沿负梯度方向更新：
+$$
+W_{hh}\leftarrow W_{hh}-\eta\frac{\partial\mathcal L}{\partial W_{hh}} \qquad W_{xh}\leftarrow W_{xh}-\eta\frac{\partial\mathcal L}{\partial W_{xh}} \qquad b\leftarrow b-\eta\frac{\partial\mathcal L}{\partial b}
+$$
+其中，$\eta$是学习率，用于控制每次更新的步长。同样，输出层的参数$W_{hy}$和$b_y$也需要根据反向传播得到的梯度进行更新。至此，一轮训练就完成了：前向传播计算预测和损失，反向传播计算梯度，梯度下降更新参数。不断重复这一过程，模型的预测就会逐渐接近真实答案。
+
+回过头来看，整个过程可以概括为：先将RNN沿时间方向展开，逐步计算前向结果和损失；再沿着计算图反方向传递梯度，并将各个时间步对共享参数的梯度贡献累加起来；最后利用梯度下降更新参数。这个沿时间方向展开计算并反向传递梯度的过程，称为\textbf{通过时间的反向传播（Backpropagation Through Time，BPTT）}。它并不是一种全新的优化算法，而是标准反向传播在循环神经网络中的具体应用。
+
+\section{RNN的输入输出}
+
+前面我们以电影评论分类为例，介绍了RNN读取整个序列，并在末尾输出一个分类结果的过程。这种输入为一个序列、输出为一个结果的结构，称为\textbf{多对一（Many-to-One）}。不过，RNN的输入与输出并不局限于这种形式。如\cref{fig:rnn_io}所示，根据输入和输出的形式，可以将常见的结构分为一对一、一对多、多对一和多对多四种。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch03/rnn_io.pdf}
+    \caption{RNN的多种输入输出结构。左：带输出层的RNN单元，$h_{t-1}$与$x_t$加权相加、过激活$f$得$h_t$，$h_t$经输出层线性变换得到分类得分，再经Softmax得到当前时刻的输出概率$y_t$。右：四种经典结构：一对一（普通前馈网络）、多对一（如情感分类）、一对多（如图像描述生成）、多对多（如词性标注或机器翻译）。}
+    \label{fig:rnn_io}
+\end{figure}
+
+其中，\textbf{一对一（One-to-One）}表示一个输入对应一个输出，例如图像分类。这种任务并不需要RNN，普通的前馈神经网络就能完成，因此这里主要将其作为对比。\textbf{一对多（One-to-Many）}表示一个输入对应一个输出序列。例如，在图像描述生成任务中，可以先用CNN提取图片特征，再将特征输入RNN，由RNN逐词生成描述图片的句子。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch03/many_to_many.pdf}
+    \caption{同步多对多结构。输入与输出序列等长、逐时间步对齐：每个时间步的隐藏状态$h_t$都接一个classifier+softmax输出层，读入$x_t$的同时即刻产出$y_t$（图中每列下绿输入、上红输出垂直成对）。}
+    \label{fig:many_to_many}
+\end{figure}
+
+而\textbf{多对多（Many-to-Many）}则是输入和输出都是序列。这种结构可以用于词性标注、命名实体识别、机器翻译等任务。根据输入与输出之间的对应方式，多对多结构又可以分为同步多对多和异步多对多。
+
+\textbf{同步多对多}要求模型在每个时间步读取一个输入，并同时产生一个与之对应的输出。输入序列与输出序列长度相同，各个位置一一对应，如\cref{fig:many_to_many}所示。实现这种结构，只需要在RNN的每个隐藏状态后接一个输出层：
+$$
+s_t = W_{hy}\,h_t+b_y \qquad y_t=\operatorname{softmax}(s_t)
+$$
+其中，$W_{hy}$和$b_y$分别表示输出层的权重矩阵和偏置，并在所有时间步之间共享。$s_t$是输出层计算得到的分类得分，经过Softmax后得到各类别的预测概率$y_t$。这样，每个隐藏状态$h_t$都能产生对应的输出概率，从而得到完整的输出序列$y_1,y_2,\ldots,y_T$。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch03/encoder_decoder_architecture.pdf}
+    \caption{编码器--解码器结构。上半为编码器：依次读入源语言句子$x_1,\ldots,x_T$、不产生输出，将整句信息压缩进末尾隐藏状态$h_T$；下半为解码器：以$h_T$为初始状态（图中跨接箭头），从起始符$\langle s\rangle$出发，每步经classifier+softmax产出一个词并把它喂回作为下一步输入（自回归），逐步生成$y_1,\ldots,y_S$。输入长度$T$与输出长度$S$一般不相等。}
+    \label{fig:encoder_decoder_architecture}
+\end{figure}
+
+\textbf{异步多对多}则采用不同的处理方式：模型先读取完整个输入序列，再逐步生成输出序列，因此输入与输出的长度不必相同。这种结构适用于机器翻译等序列转换任务。例如，将一句中文翻译成英文时，两种语言的词数通常不同，输入与输出无法简单地逐词对应。异步多对多通常采用\textbf{编码器--解码器（Encoder--Decoder）}架构。如\cref{fig:encoder_decoder_architecture}所示，编码器（Encoder）依次读取输入序列，将其中的信息编码为供解码器使用的表示；解码器（Decoder）则根据这些信息，逐步生成目标序列。生成过程中，模型会将上一步生成的词作为下一步的输入，直到生成结束标志。
+
+在前面介绍CNN时，我们已经接触过编码器--解码器架构。这里的基本思路相同，都是由编码器提取和传递信息，再由解码器生成输出，只是处理对象从图像特征变成了文本序列。至于编码器与解码器如何协同完成序列转换，我们将在后面的章节中详细介绍。
+
+\section{RNN的局限}
+
+现在，我们已经了解了RNN的基本结构与训练方法。在讨论它的局限之前，我们先回答一个之前留下的问题：为什么RNN通常选择$\tanh(x)$作为激活函数？
+
+回忆前面推导的两个式子。首先，梯度沿时间步反向传播时满足
+$$
+\frac{\partial \mathcal L}{\partial h_{t-1}} = \frac{\partial \mathcal L}{\partial h_t} \operatorname{diag}\!\big(f'(z_t)\big)W_{hh}
+$$
+这个式子说明，激活函数的导数$f'(z_t)$会影响梯度在每个时间步的传递。其次，隐藏状态由
+$$
+h_t=f(z_t)
+$$
+计算得到。激活函数$f$的取值范围决定了隐藏状态的取值范围，而隐藏状态不仅会传递到下一个时间步，还会参与循环权重$W_{hh}$的梯度计算。根据前面推导的结果，循环权重的梯度可以写为
+$$
+\frac{\partial \mathcal L}{\partial W_{hh}} = \sum_{t=1}^{T}\delta_t h_{t-1}^{\top}
+$$
+其中$\delta_t$表示损失函数对当前时刻线性变换结果$z_t$的梯度。这说明，隐藏状态的取值不仅影响后续的信息传递，也会直接影响循环权重的参数更新。
+
+因此，选择激活函数时，通常需要考虑三个方面：尽量避免梯度在反向传播时过度衰减，限制隐藏状态的取值范围，以及让激活函数的输出尽可能以$0$为中心。
+
+为什么零中心很重要？以某个时间步为例，循环权重$W_{hh}$第$i$行的梯度贡献为$\delta_{t,i}h_{t-1}^{\top}$。其中，$\delta_{t,i}$是一个标量，它与隐藏状态的各个分量相乘，得到这一行各个权重对应的梯度贡献。假设$\delta_{t,i}>0$，而隐藏状态为$h_{t-1}=(0.8,0.6)^\top$，那么这一行权重的梯度贡献就是$(0.8,0.6)$。采用梯度下降时，两个权重都会减小。相反，如果隐藏状态为$h_{t-1}=(0.8,-0.6)^\top$，梯度贡献就变成$(0.8,-0.6)$，第一个权重会减小，第二个权重则会增大。由此可见，当隐藏状态始终为正时，单个时间步对同一行权重产生的梯度分量会具有相同的符号，使这些权重在这次更新中倾向于沿同一方向变化；当隐藏状态既有正值也有负值时，不同权重则可以沿不同方向更新。当然，实际的参数梯度还需要累加不同时间步的贡献，但零中心的输出能够为参数更新提供更灵活的方向。因此，采用零中心的激活函数，通常更有利于优化过程。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch03/activation_comparison.pdf}
+    \caption{Sigmoid、ReLU与tanh激活函数对比：左、中、右依次为三者，上排为函数曲线及公式，下排为对应导数曲线及公式。Sigmoid输出$(0,1)$、导数峰值仅0.25；ReLU负半轴为0、正半轴线性；tanh输出$(-1,1)$、零中心、导数峰值1。}
+    \label{fig:activation_comparison}
+\end{figure}
+
+从这个角度看，$\tanh$是一个合适的选择。如\cref{fig:activation_comparison}所示，它的输出范围为$(-1,1)$，因此隐藏状态始终有界，不会无限增大；它的输出既有正值也有负值，以$0$为中心，有利于参数优化；同时，它处处光滑可导，适合通过反向传播计算梯度。相比之下，Sigmoid的输出始终为正，且容易在两端饱和，其导数最大只有$0.25$，在输入较大或较小时还会进一步趋近于$0$，容易导致梯度衰减。ReLU虽然在正半轴上的导数恒为$1$，不易出现饱和问题，但其输出始终非负，在正半轴上又没有上界，可能导致隐藏状态过大；而在负半轴上，其导数为$0$，也存在一定局限。
+
+不过，$\tanh$并不完美。当输入的绝对值较大时，它的输出会逐渐接近$1$或$-1$，导数
+$$
+f'(z)=1-\tanh^2(z)
+$$
+也会随之趋近于$0$，使梯度在某些时间步大幅衰减。此外，梯度在时间维度上的反向传播还需要反复经过循环权重矩阵$W_{hh}$，这些因素共同决定了梯度最终是逐渐缩小还是不断放大。因此，即使选择了$\tanh$，RNN仍然可能面临梯度消失与梯度爆炸的问题。
+
+\subsection{梯度消失与梯度爆炸}
+
+回顾前面推导的梯度递推式：
+$$
+\frac{\partial \mathcal L}{\partial h_{t-1}} = \frac{\partial \mathcal L}{\partial h_t} \operatorname{diag}\!\big(f'(z_t)\big)W_{hh}
+$$
+它表明，梯度每向前传递一个时间步，都需要乘上一个由激活函数导数和循环权重矩阵共同决定的因子。在前面的三词例子中，从$h_3$传回$h_1$需要经过两步；如果句子有$100$个词，从$h_{100}$传回$h_1$就需要经过$99$步。随着时间步增加，这些矩阵的连乘效应会不断累积，可能引发两个问题。
+
+第一种：梯度消失。当连乘不断缩小梯度时，梯度会随着反向传播逐渐衰减，甚至接近$0$。例如，当使用$\tanh$作为激活函数时，如果某个时间步的输入落在饱和区，其导数就会接近$0$，从而削弱该时间步的梯度传递。不过，梯度最终是缩小还是放大，还取决于循环权重矩阵及各时间步的连续作用。如果这些因素的整体效果使梯度不断缩小，梯度就可能逐渐趋近于$0$，使模型难以通过训练学到早期输入对当前预测的影响。
+
+第二种：梯度爆炸。相反，如果矩阵连乘不断放大梯度，梯度就可能迅速增大，导致参数更新幅度过大，使训练过程剧烈震荡，损失难以稳定下降，严重时甚至会出现NaN。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.7\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch03/gradient_magnitude.pdf}
+    \caption{梯度消失与梯度爆炸示意图。横轴表示从当前时刻向更早时间步追溯的距离，纵轴表示梯度大小。随着反向传播经过的时间步增加，梯度可能逐渐衰减至接近$0$，也可能不断放大。前者使模型难以学习较早输入对当前预测的影响，后者则可能导致参数更新不稳定。两种现象都源于梯度在时间维度上的反复连乘。}
+    \label{fig:gradient_magnitude}
+\end{figure}
+
+梯度消失与梯度爆炸的根源相同：梯度在时间维度上的反复连乘，可能使其随传递距离增加而急剧缩小或放大。对于梯度爆炸，可以采用梯度裁剪（gradient clipping）来限制更新幅度。当梯度向量的范数超过预设阈值$\theta$时，按比例缩小梯度：
+$$
+g\leftarrow\frac{\theta}{\|g\|}\,g \qquad \text{if }\|g\|>\theta.
+$$
+这样可以限制梯度的范数，避免过大的梯度导致剧烈的参数更新。
+
+然而，对于梯度消失，目前并没有同样简单直接、普遍有效的解决办法。梯度一旦在反向传播过程中变得极小，模型就很难利用它学习较早输入与当前预测之间的关系。这也引出了RNN的另一个重要局限：长期依赖问题。
+
+\subsection{长期依赖问题}
+
+我们来看一个例子：\textit{I was born in France, where the beautiful Seine River and the Eiffel Tower stand. I spent my childhood there, and later traveled to many countries and experienced many things. After years of moving around, I speak fluent \rule{3em}{0.5pt}.}
+
+空格处显然应填入French。要做出这个判断，模型需要利用句首的France这一信息，并将它与句末的French联系起来。即使两者之间隔着许多其他词，这种关联仍然对最终的预测十分重要。从RNN的计算过程来看，当模型读到France时，会形成相应的隐藏状态$h_k$，其中$k$表示France在序列中的位置。随后，这部分信息需要通过隐藏状态逐步传递：
+$$
+h_k\to h_{k+1}\to\cdots\to h_T
+$$
+只有当France所携带的信息能够对末尾的隐藏状态$h_T$产生足够的影响时，模型才有可能利用它来预测空格处的词。
+
+然而，梯度在时间维度上反向传播时，需要反复经过由激活函数导数和循环权重矩阵$W_{hh}$共同决定的雅可比矩阵。序列越长，梯度需要经过的矩阵连乘就越多。如果梯度在这个过程中不断衰减，那么传回早期隐藏状态$h_1$时，就可能已经非常微弱。模型也就难以根据最终预测的误差，有效调整早期时间步的计算，从而难以学会France与French之间这种跨越许多时间步的依赖关系。如\cref{fig:long_term_dependency}所示，这就是RNN面临的长期依赖问题。
+
+\begin{figure}[H]
+    \centering
+    \boxedimage[width=0.8\textwidth, trim=0 0 0 0, clip]{figures/part_03/p3_ch03/long_term_dependency.pdf}
+    \caption{长期依赖问题的示意图。短距离依赖（例如相邻两个词之间的关联）信息传递短、几乎不衰减，模型容易学到；而长距离依赖（句首的法国和句末的填空）要穿过很多时间步、严重衰减，模型几乎学不到。}
+    \label{fig:long_term_dependency}
+\end{figure}
+
+由此可见，\textbf{RNN能够保留历史信息，但并不擅长学习长期依赖。}理论上，隐藏状态可以逐步携带此前输入的信息；但在实际训练中，随着时间步之间的距离增加，模型可能越来越难以保留和利用早期信息。这限制了RNN处理长序列的能力，也是它在实际应用中面临的重要问题之一。
+
+\subsection{串行计算}
+
+除了记忆问题，RNN还有一个与计算方式有关的局限：时间步之间存在严格的先后依赖，无法沿时间维度并行计算。回顾RNN的更新公式：
+$$
+h_t=f\!\left(W_{xh}x_t+W_{hh}h_{t-1}+b\right).
+$$
+由于计算$h_t$需要用到前一时刻的隐藏状态$h_{t-1}$，因此必须等$h_{t-1}$计算完成后，才能开始计算$h_t$。处理长度为$T$的序列时，模型只能按照
+$$
+h_1\rightarrow h_2\rightarrow h_3\rightarrow\cdots\rightarrow h_T
+$$
+的顺序逐步计算，无法同时得到所有时间步的隐藏状态。
+
+这与全连接网络和卷积网络有所不同。在全连接网络中，同一层各个神经元的计算可以并行进行；在卷积网络中，同一层不同空间位置的输出也可以并行计算。因此，这些网络能够充分利用GPU，同时执行大量相互独立的计算。RNN虽然也能在单个时间步内部利用并行计算，例如并行执行矩阵运算，但不同时间步之间的依赖关系无法消除。
+
+这种串行依赖会增加处理长序列所需的计算时间。前向传播需要依次计算$T$个时间步，反向传播也需要沿时间维度逆序传递梯度，因此整个计算过程的串行深度会随序列长度$T$线性增长。即使GPU拥有大量计算核心，也无法通过增加并行资源来消除时间步之间的等待。将多条句子组成一个批次（batch）可以实现句子之间的并行计算，但每条句子内部的时间步仍然需要串行执行，序列越长，这一限制就越明显。
+
+串行计算还会影响序列中不同位置之间的信息交互。在RNN中，第$i$个词的信息要影响第$j$个词的计算（$j>i$），必须经过隐藏状态逐步传递，总共跨越$j-i$个时间步。因此，两个词相距越远，它们之间的信息交互就需要经过越长的计算链。这不仅限制了计算效率，也使远距离依赖的建模更加困难。
+
+\begin{quote}
+    普通RNN难以学习长期依赖，那么，我们能否改进它的结构，让模型能够更好地保留和利用重要信息？
+\end{quote}

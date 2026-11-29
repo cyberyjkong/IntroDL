@@ -1,0 +1,186 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta, positioning}
+
+% ========== 配色（全书统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{neuFill}{RGB}{230,230,230}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+% 上下文向量与注意力专属配色（青色系）
+\definecolor{ctxFill}{RGB}{178,223,219}
+\definecolor{ctxLine}{RGB}{0,121,107}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.2mm, width=1.8mm]}, line width=.75pt},
+    unit/.style={rounded corners=5pt, line width=.85pt, draw=hidLine, fill=hidFill!20},
+    opcircle/.style={circle, line width=.7pt, draw=orLine, fill=white, minimum size=0.48cm, font=\footnotesize\bfseries, text=orLine},
+    actcircle/.style={circle, line width=.7pt, draw=orLine, fill=orFill, minimum size=0.48cm, font=\footnotesize, text=orLine}
+  ]
+
+  % ================================================================
+  % 顶部主标题
+  % ================================================================
+  \node[font=\normalsize\bfseries, text=hidLine] at (2.4, 9.60) {Standard Seq2Seq Decoder};
+  \node[font=\normalsize\bfseries, text=ctxLine] at (10.4, 9.60) {Attention-based Decoder};
+
+
+  % ################################################################
+  % 左侧：普通 Seq2Seq 解码单元 (Standard Decoder Cell)
+  % ################################################################
+
+  % 1. 解码器 RNN Cell 外框 (高 2.50, 宽 2.60)
+  \draw[unit] (0.9, 2.15) rectangle ++(2.6, 2.50);
+
+  % 2. 底部输入词 y_{t-1} (绿色)
+  \draw[line width=.85pt, draw=inLine, fill=inFill] (2.0, 0.9) circle (0.52);
+  \node[font=\footnotesize\bfseries, text=inLine] at (2.0, 0.9) {$y_{t-1}$};
+
+  % 3. 输入向上注入加号
+  \draw[arr, draw=inLine] (2.0, 1.42) -- (2.0, 3.16);
+  \node[font=\scriptsize, text=inLine, anchor=east] at (1.9, 2.4) {$W_{xh}$};
+
+  % 4. 左侧状态 s_{t-1} 水平注入加号
+  \draw[arr, draw=hidLine] (0.1, 3.4) -- (1.76, 3.4);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (0.45, 3.68) {$s_{t-1}$};
+  \node[font=\scriptsize, text=hidLine, anchor=south] at (1.3, 3.5) {$W_{sh}$};
+
+  % 5. 偏置项 b
+  \draw[line width=.6pt, draw=neuLine, fill=neuFill!40] (2.0, 4.25) circle (0.18);
+  \node[font=\scriptsize, text=neuLine] at (2.0, 4.25) {$b$};
+  \draw[arr, draw=neuLine] (2.0, 4.07) -- (2.0, 3.64);
+
+  % 6. 加号与激活函数 f
+  \node[opcircle] at (2.0, 3.4) {$+$};
+  \draw[arr, draw=orLine] (2.24, 3.4) -- (2.56, 3.4);
+  \node[actcircle] at (2.8, 3.4) {$f$};
+  \node[font=\tiny, text=gray] at (2.8, 2.95) {activation};
+
+  % 7. 当前状态 s_t 向右传出 cell
+  \draw[arr, draw=hidLine] (3.04, 3.4) -- (4.15, 3.4);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (3.80, 3.68) {$s_t$};
+
+  % 8. 顶部输出分类器
+  \draw[arr, draw=hidLine] (2.4, 4.65) -- (2.4, 6.62);
+  \node[font=\scriptsize, text=outLine, anchor=west] at (2.55, 5.65) {$W_o$};
+
+  \draw[line width=.8pt, draw=neuLine, fill=neuFill!35] (2.4, 7.30) ellipse (1.15 and 0.68);
+  \node[font=\footnotesize, text=neuLine] at (2.4, 7.30) {classifier\\ $+$ softmax};
+
+  % 9. 顶部预测输出词 y_t
+  \draw[arr, draw=outLine] (2.4, 7.98) -- (2.4, 8.23);
+  \draw[line width=.85pt, draw=outLine, fill=outFill] (2.4, 8.75) circle (0.52);
+  \node[font=\footnotesize\bfseries, text=outLine] at (2.4, 8.75) {$y_t$};
+
+
+  % ################################################################
+  % 右侧：带注意力机制的解码单元 (间距适度拉开，整体居中于 x = 10.4)
+  % ################################################################
+
+  % ---------- 1. 解码器 RNN Cell 外框（底层绘制）----------
+  \draw[unit] (8.9, 2.15) rectangle ++(2.80, 2.50);
+
+  % ---------- 2. 顶部编码器隐藏状态 H (严格正方形框 0.52 x 0.52) ----------
+  \draw[line width=.85pt, draw=hidLine, fill=hidFill!45] (5.96, 5.75) rectangle ++(2.08, 0.52);
+  \foreach \k in {1,2,3}{
+    \draw[line width=.4pt, draw=hidLine!60] ({5.96 + \k*0.52}, 5.75) -- ++(0, 0.52);
+  }
+  \node[font=\scriptsize\bfseries, text=hidLine] at (6.22, 6.01) {$h_1$};
+  \node[font=\scriptsize\bfseries, text=hidLine] at (6.74, 6.01) {$h_2$};
+  \node[font=\scriptsize\bfseries, text=hidLine] at (7.26, 6.01) {$\cdots$};
+  \node[font=\scriptsize\bfseries, text=hidLine] at (7.78, 6.01) {$h_T$};
+  \node[font=\footnotesize\bfseries, text=hidLine, anchor=south] at (7.00, 6.45) {$H$};
+
+  % ---------- 3. Attention 计算模块 ----------
+  \draw[rounded corners=4pt, line width=.85pt, draw=ctxLine, fill=ctxFill!35]
+    (6.20, 4.25) rectangle ++(1.60, 0.75);
+  \node[font=\footnotesize\bfseries, text=ctxLine] at (7.00, 4.625) {Attention};
+
+  % H 垂直射入 Attention 顶面
+  \draw[arr, draw=hidLine] (7.00, 5.75) -- (7.00, 5.00);
+
+  % ---------- 4. s_{t-1} 输入线整体左移与舒展分流 ----------
+  % 起点左移至 5.0，分流点置于 5.8
+  \draw[line width=.75pt, draw=hidLine] (5.0, 3.4) -- (5.8, 3.4);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (5.35, 3.68) {$s_{t-1}$};
+
+  % 分流点标记小圆点
+  \fill[hidLine] (5.8, 3.4) circle (1.2pt);
+
+  % 分支 1：向上折线注入 Attention 模块
+  \draw[arr, draw=hidLine, rounded corners=4pt]
+    (5.8, 3.4) -- (5.8, 4.625) -- (6.20, 4.625);
+
+  % 分支 2：向右直插 RNN 加号 (+) 正左侧
+  \draw[arr, draw=hidLine] (5.8, 3.4) -- (9.76, 3.4);
+  \node[font=\scriptsize, text=hidLine, anchor=south] at (9.3, 3.5) {$W_{sh}$};
+
+  % ---------- 5. 动态上下文向量 c_t 实体节点（解决穿刺与遮字）----------
+  \node[rounded corners=3pt, line width=.85pt, draw=ctxLine, fill=ctxFill!80, minimum size=0.60cm, inner sep=0pt]
+    (ct) at (8.50, 4.625) {$c_t$};
+  \draw[arr, draw=ctxLine] (7.80, 4.625) -- (ct.west);
+
+  % ---------- 6. 底部输入词 y_{t-1} ----------
+  \draw[line width=.85pt, draw=inLine, fill=inFill] (10.0, 0.9) circle (0.52);
+  \node[font=\footnotesize\bfseries, text=inLine] at (10.0, 0.9) {$y_{t-1}$};
+  \draw[arr, draw=inLine] (10.0, 1.42) -- (10.0, 3.16);
+  \node[font=\scriptsize, text=inLine, anchor=east] at (9.9, 2.4) {$W_{xh}$};
+
+  % ---------- 7. c_t 分支 1：从底面中心平滑注入加号 ----------
+  \draw[arr, draw=ctxLine, rounded corners=4pt]
+    (ct.south) -- (8.50, 2.70) -- (9.83, 3.23);
+  \node[font=\scriptsize, text=ctxLine, anchor=south] at (9.4, 2.75) {$W_c$};
+
+  % ---------- 8. 偏置项 b ----------
+  \draw[line width=.6pt, draw=neuLine, fill=neuFill!40] (10.0, 4.25) circle (0.18);
+  \node[font=\scriptsize, text=neuLine] at (10.0, 4.25) {$b$};
+  \draw[arr, draw=neuLine] (10.0, 4.07) -- (10.0, 3.64);
+
+  % ---------- 9. 加号与激活函数 f ----------
+  \node[opcircle] at (10.0, 3.4) {$+$};
+  \draw[arr, draw=orLine] (10.24, 3.4) -- (10.56, 3.4);
+  \node[actcircle] at (10.8, 3.4) {$f$};
+  \node[font=\tiny, text=gray] at (10.8, 2.95) {activation};
+
+  % ---------- 10. 当前状态 s_t：向右传出并在主线上引出分支 ----------
+  \draw[arr, draw=hidLine] (11.04, 3.4) -- (12.45, 3.4);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (12.15, 3.68) {$s_t$};
+
+  \fill[hidLine] (11.45, 3.4) circle (1.2pt);
+
+  % ---------- 11. 拼接层：收窄、上移、定义为实体节点 ----------
+  \node[rounded corners=3.5pt, line width=.8pt, draw=ctxLine, fill=ctxFill!25, minimum width=1.05cm, minimum height=1.00cm, inner sep=2pt]
+    (stct) at (10.40, 5.50) {$\begin{bmatrix} s_t \\ c_t \end{bmatrix}$};
+
+  % c_t 支线：严格从正顶边 (ct.north) 出发，水平居中射入 stct.west
+  \draw[arr, draw=ctxLine, rounded corners=4pt]
+    (ct.north) -- (8.50, 5.50) -- (stct.west);
+
+  % s_t 支线：从右侧折线向上，水平居中射入 stct.east
+  \draw[arr, draw=hidLine, rounded corners=4pt]
+    (11.45, 3.4) -- (11.45, 5.50) -- (stct.east);
+
+  % ---------- 12. 顶部输出分类器与预测词 y_t ----------
+  \draw[arr, draw=hidLine] (stct.north) -- (10.40, 6.62);
+  \node[font=\scriptsize, text=outLine, anchor=west] at (10.55, 6.25) {$W_o$};
+
+  \draw[line width=.8pt, draw=neuLine, fill=neuFill!35] (10.40, 7.30) ellipse (1.15 and 0.68);
+  \node[font=\footnotesize, text=neuLine] at (10.40, 7.30) {classifier\\ $+$ softmax};
+
+  \draw[arr, draw=outLine] (10.40, 7.98) -- (10.40, 8.23);
+  \draw[line width=.85pt, draw=outLine, fill=outFill] (10.40, 8.75) circle (0.52);
+  \node[font=\footnotesize\bfseries, text=outLine] at (10.40, 8.75) {$y_t$};
+
+\end{tikzpicture}
+\end{document}

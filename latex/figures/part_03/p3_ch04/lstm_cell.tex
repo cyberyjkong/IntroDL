@@ -1,0 +1,121 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{neuFill}{RGB}{230,230,230}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.4mm, width=1.9mm]}, line width=.7pt},
+    stage/.style={font=\scriptsize, text=gray},
+    act/.style={line width=.8pt, draw=orLine, fill=orFill},    % forget：橙
+    actr/.style={line width=.8pt, draw=outLine, fill=outFill}, % input/candidate：红
+    actp/.style={line width=.8pt, draw=hidLine, fill=hidFill}, % output：紫（hid 系）
+    opr/.style={line width=.8pt, draw=orLine, fill=white},
+    oprr/.style={line width=.8pt, draw=outLine, fill=white},
+    opp/.style={line width=.8pt, draw=hidLine, fill=white},
+    opb/.style={line width=.8pt, draw=hidLine, fill=white}
+  ]
+
+  % ========== 外框：LSTM 单元边界 ==========
+  \draw[rounded corners=10pt, line width=.9pt, draw=hidLine, fill=hidFill, fill opacity=.12]
+    (2.0,0.8) rectangle (14.0,6.8);
+
+  % ##################################################
+  % ########## 顶部：细胞状态 c 贯穿 ==========
+  % ##################################################
+  \draw[arr, draw=hidLine, line width=.8pt] (0.6,6.0) -- (4.08,6.0);
+  \node[stage] at (1.3,6.8) {memory \\ cell state};
+  \node[font=\footnotesize, text=hidLine] at (1.3,6.28) {$c_{t-1}$};
+
+  \draw[opr] (4.5,6.0) circle (0.42);
+  \node[font=\footnotesize\bfseries, text=orLine] at (4.5,6.0) {$\odot$};
+  \draw[draw=hidLine, line width=.8pt] (4.92,6.0) -- (8.58,6.0);
+
+  \draw[opb] (9.0,6.0) circle (0.42);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (9.0,6.0) {$+$};
+  \draw[arr, draw=hidLine, line width=.8pt] (9.42,6.0) -- (15.5,6.0);
+  \node[font=\footnotesize, text=hidLine] at (15.0,6.28) {$c_t$};
+
+  \draw[arr, draw=hidLine] (11.5,6.0) -- (11.5,5.65);
+  \draw[actp] (11.5,5.25) circle (0.4);
+  \node[font=\scriptsize, text=hidLine] at (11.5,5.25) {tanh};
+  \draw[arr, draw=hidLine] (11.5,4.85) -- (11.5,4.42);
+
+  % ##################################################
+  % ########## 底部：h 进入，逐门圆角分支上供 ==========
+  % ##################################################
+  \draw[arr, draw=hidLine] (0.6,1.5) -- (2.0,1.5);
+  \node[stage] at (1.3,2.3) {hidden \\ state};
+  \node[font=\footnotesize, text=hidLine] at (1.3,1.82) {$h_{t-1}$};
+
+  % 每个门：水平走到门底 -> 圆角折上（与最右侧走线同款）
+  \draw[arr, draw=hidLine, rounded corners=6pt] (2.0,1.5) -- (4.5,1.5) -- (4.5,2.18);
+  \draw[arr, draw=hidLine, rounded corners=6pt] (2.0,1.5) -- (6.8,1.5) -- (6.8,2.18);
+  \draw[arr, draw=hidLine, rounded corners=6pt] (2.0,1.5) -- (9.0,1.5) -- (9.0,2.18);
+  \draw[arr, draw=hidLine, rounded corners=6pt] (2.0,1.5) -- (11.5,1.5) -- (11.5,2.18);
+  \node[stage] at (6.0,1.2) {$[h_{t-1},\, x_t]$};
+
+  \draw[line width=.8pt, draw=inLine, fill=inFill] (3.0,0.0) circle (0.5);
+  \node[font=\footnotesize] at (3.0,0.0) {$x_t$};
+  \node[stage] at (3.0,-0.75) {input};
+  \draw[arr] (3.0,0.5) -- (3.0,1.5);
+
+  % ##################################################
+  % ########## 遗忘门（橙）-> 橙 ⊙ ##########
+  % ##################################################
+  \draw[act] (4.5,2.6) circle (0.42);
+  \node[font=\footnotesize, text=orLine] at (4.5,2.6) {$\sigma$};
+  \node[stage, anchor=west] at (4.7,1.8) {forget};
+  \draw[arr, draw=orLine] (4.5,3.02) -- (4.5,5.58);
+  \node[font=\footnotesize, text=orLine, anchor=west] at (4.65,5.0) {$f_t$};
+
+  % ##################################################
+  % ########## 输入门（红）+ 候选（红）-> 红 ⊙ ##########
+  % ##################################################
+  \draw[actr] (6.8,2.6) circle (0.42);
+  \node[font=\footnotesize, text=outLine] at (6.8,2.6) {$\sigma$};
+  \node[stage, anchor=west] at (7.0,1.8) {input};
+  \draw[actr] (9.0,2.6) circle (0.42);
+  \node[font=\scriptsize, text=outLine] at (9.0,2.6) {tanh};
+  \node[stage, anchor=west] at (9.2,1.8) {candidate};
+
+  \draw[arr, draw=outLine, rounded corners=5pt] (6.8,3.02) -- (6.8,4.0) -- (8.58,4.0);
+  \node[font=\footnotesize, text=outLine, anchor=west] at (6.95,3.3) {$i_t$};
+  \draw[arr, draw=outLine] (9.0,3.02) -- (9.0,3.58);
+  \node[font=\footnotesize, text=outLine, anchor=west] at (9.15,3.3) {$\tilde c_t$};
+  \draw[oprr] (9.0,4.0) circle (0.42);
+  \node[font=\footnotesize\bfseries, text=outLine] at (9.0,4.0) {$\odot$};
+  \draw[arr, draw=outLine] (9.0,4.42) -- (9.0,5.58);
+
+  % ##################################################
+  % ########## 输出门（紫）-> 直上 -> 紫 ⊙ -> 单箭头折回出 h_t ##########
+  % ##################################################
+  \draw[actp] (11.5,2.6) circle (0.42);
+  \node[font=\footnotesize, text=hidLine] at (11.5,2.6) {$\sigma$};
+  \node[stage, anchor=west] at (11.7,1.8) {output};
+  \draw[arr, draw=hidLine] (11.5,3.02) -- (11.5,3.58);
+  \node[font=\footnotesize, text=hidLine, anchor=east] at (11.35,3.3) {$o_t$};
+
+  \draw[opp] (11.5,4.0) circle (0.42);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (11.5,4.0) {$\odot$};
+
+  \draw[arr, draw=hidLine, rounded corners=6pt]
+    (11.92,4.0) -- (13.2,4.0) -- (13.2,1.5) -- (15.5,1.5);
+  \node[font=\footnotesize, text=hidLine] at (15.0,2.02) {$h_t$};
+
+\end{tikzpicture}
+\end{document}

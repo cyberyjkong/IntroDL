@@ -1,0 +1,210 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== 配色（全书统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{neuFill}{RGB}{230,230,230}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+% 上下文与打分专属配色（青色系）
+\definecolor{ctxFill}{RGB}{178,223,219}
+\definecolor{ctxLine}{RGB}{0,121,107}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.2mm, width=1.8mm]}, line width=.75pt},
+    opbox/.style={rounded corners=4pt, line width=.8pt, draw=neuLine, fill=neuFill!40, minimum height=0.58cm, font=\footnotesize\bfseries, text=neuLine}
+  ]
+
+  % 1. Attention Score 计算模块虚线外框 (Score Function)
+  \draw[rounded corners=7pt, line width=.85pt, draw=ctxLine!70, dashed, fill=ctxFill!4]
+    (-6.65, 7.80) rectangle (2.9, 16.70);
+  \node[font=\footnotesize\bfseries, text=ctxLine, anchor=south west] at (-6.55, 16.80) {Score Function};
+
+
+  % 2. 顶部输入与变换矩阵 (左写行数，上写列数，ds与dh位于右侧)
+  % 基准单元格尺寸：0.28cm
+  % ---------- 2.1 解码器投影支路：W_s (4 x 6) 与 s_{t-1} (6 x 1) ----------
+  \node[font=\normalsize\bfseries, text=neuLine] at (-4.00, 15.06) {$\times$};
+
+  % W_s 矩阵 (4 行 6 列: d_a x d_s, 宽 1.68, 高 1.12)
+  \draw[line width=.85pt, draw=inLine, fill=inFill!35] (-6.14, 14.50) rectangle ++(1.68, 1.12);
+  \foreach \k in {1,...,5}{
+    \draw[line width=.35pt, draw=inLine!60] ({-6.14 + \k*0.28}, 14.50) -- ++(0, 1.12);
+  }
+  \foreach \j in {1,2,3}{
+    \draw[line width=.35pt, draw=inLine!60] (-6.14, {14.50 + \j*0.28}) -- ++(1.68, 0);
+  }
+  \node[font=\scriptsize, text=inLine, anchor=east]  at (-6.22, 15.06) {$d_a$};
+  \node[font=\scriptsize, text=inLine, anchor=south] at (-5.30, 15.68) {$d_s$};
+  \node[font=\footnotesize\bfseries, text=inLine, anchor=south] at (-5.30, 16.02) {$W_s$};
+
+  % s_{t-1} 向量 (6 行 1 列: d_s x 1, 宽 0.28, 高 1.68)
+  \draw[line width=.85pt, draw=inLine, fill=inFill!55] (-3.54, 14.22) rectangle ++(0.28, 1.68);
+  \foreach \k in {1,...,5}{
+    \draw[line width=.35pt, draw=inLine!70] (-3.54, {14.22 + \k*0.28}) -- ++(0.28, 0);
+  }
+  \node[font=\scriptsize, text=inLine, anchor=west]  at (-3.15, 15.06) {$d_s$};
+  \node[font=\scriptsize, text=inLine, anchor=south] at (-3.40, 15.96) {$1$};
+  \node[font=\footnotesize\bfseries, text=inLine, anchor=south] at (-3.40, 16.30) {$s_{t-1}$};
+
+
+  % ---------- 2.2 编码器打分投影支路：W_h (4 x 5) 与 H (5 x 7) ----------
+  \node[font=\normalsize\bfseries, text=neuLine] at (0.00, 15.06) {$\times$};
+
+  % W_h 矩阵 (4 行 5 列: d_a x d_h, 宽 1.40, 高 1.12)
+  \draw[line width=.85pt, draw=hidLine, fill=hidFill!35] (-1.85, 14.50) rectangle ++(1.40, 1.12);
+  \foreach \k in {1,...,4}{
+    \draw[line width=.35pt, draw=hidLine!60] ({-1.85 + \k*0.28}, 14.50) -- ++(0, 1.12);
+  }
+  \foreach \j in {1,2,3}{
+    \draw[line width=.35pt, draw=hidLine!60] (-1.85, {14.50 + \j*0.28}) -- ++(1.40, 0);
+  }
+  \node[font=\scriptsize, text=hidLine, anchor=east]  at (-1.93, 15.06) {$d_a$};
+  \node[font=\scriptsize, text=hidLine, anchor=south] at (-1.15, 15.68) {$d_h$};
+  \node[font=\footnotesize\bfseries, text=hidLine, anchor=south] at (-1.15, 16.02) {$W_h$};
+
+  % H 矩阵 (5 行 7 列: d_h x T, 宽 1.96, 高 1.40)
+  \draw[line width=.85pt, draw=hidLine, fill=hidFill!45] (0.45, 14.36) rectangle ++(1.96, 1.40);
+  \foreach \k in {1,...,6}{
+    \draw[line width=.35pt, draw=hidLine!60] ({0.45 + \k*0.28}, 14.36) -- ++(0, 1.40);
+  }
+  \foreach \j in {1,...,4}{
+    \draw[line width=.35pt, draw=hidLine!60] (0.45, {14.36 + \j*0.28}) -- ++(1.96, 0);
+  }
+  \node[font=\scriptsize, text=hidLine, anchor=west]  at (2.52, 15.06) {$d_h$};
+  \node[font=\scriptsize, text=hidLine, anchor=south] at (1.43, 15.82) {$T$};
+  \node[font=\footnotesize\bfseries, text=hidLine, anchor=south] at (1.43, 16.16) {$H$};
+
+
+  % ---------- 2.3 编码器表示支路：第二组 H (5 x 7) ----------
+  \draw[line width=.85pt, draw=hidLine, fill=hidFill!45] (4.22, 14.36) rectangle ++(1.96, 1.40);
+  \foreach \k in {1,...,6}{
+    \draw[line width=.35pt, draw=hidLine!60] ({4.22 + \k*0.28}, 14.36) -- ++(0, 1.40);
+  }
+  \foreach \j in {1,...,4}{
+    \draw[line width=.35pt, draw=hidLine!60] (4.22, {14.36 + \j*0.28}) -- ++(1.96, 0);
+  }
+  \node[font=\scriptsize, text=hidLine, anchor=west]  at (6.28, 15.06) {$d_h$};
+  \node[font=\scriptsize, text=hidLine, anchor=south] at (5.20, 15.82) {$T$};
+  \node[font=\footnotesize\bfseries, text=hidLine, anchor=south] at (5.20, 16.16) {$H$};
+
+
+  % 3. 加法 (+) 与求和结果特征矩阵 (4 行 7 列: d_a x T)
+  % 加法算子 (+)
+  \node[circle, line width=.85pt, draw=neuLine, fill=white, minimum size=0.54cm, font=\normalsize\bfseries, text=neuLine]
+    (add) at (0.00, 13.15) {$+$};
+
+  % W_s s_{t-1} 连线注入 (+)
+  \draw[arr, draw=inLine, rounded corners=6pt]
+    (-4.00, 14.36) -- (-4.00, 13.15) -- (add.west);
+  \node[font=\scriptsize, text=inLine, anchor=south] at (-1.80, 13.23) {$W_s s_{t-1}$};
+
+  % W_h H 连线注入 (+)
+  \draw[arr, draw=hidLine] (0.00, 14.36) -- (add.north);
+  \node[font=\scriptsize, text=hidLine, anchor=west] at (0.08, 13.80) {$W_h H$};
+
+  % (+) 下方特征矩阵 (宽 1.96, 高 1.12, 顶边 y = 12.07)
+  \draw[line width=.85pt, draw=ctxLine, fill=ctxFill!35] (-0.98, 10.95) rectangle ++(1.96, 1.12);
+  \foreach \k in {1,...,6}{
+    \draw[line width=.35pt, draw=ctxLine!60] ({-0.98 + \k*0.28}, 10.95) -- ++(0, 1.12);
+  }
+  \foreach \j in {1,2,3}{
+    \draw[line width=.35pt, draw=ctxLine!60] (-0.98, {10.95 + \j*0.28}) -- ++(1.96, 0);
+  }
+  \node[font=\scriptsize, text=ctxLine, anchor=east]  at (-1.08, 11.51) {$d_a$};
+  \node[font=\scriptsize, text=ctxLine, anchor=south] at (0.00, 12.11) {$T$};
+
+  % 【修正 1】：箭头精准止于 T 字符上方 1.6mm 处 (y = 12.45)，绝不触碰 T
+  \draw[arr, draw=neuLine] (add.south) -- (0.00, 12.45);
+
+
+  % 4. 激活函数 tanh 与 v_a^T 点积打分
+  \draw[arr, draw=ctxLine] (0.00, 10.95) -- (0.00, 10.24);
+  \node[opbox, minimum width=1.8cm] (tanh) at (0.00, 9.95) {$\tanh$};
+
+  \node[opbox, minimum width=1.6cm] (matmul_va) at (0.00, 8.65) {$\text{MatMul}$};
+  \draw[arr, draw=neuLine] (tanh.south) -- (matmul_va.north);
+
+  % v_a^T 向量矩阵 (1 行 4 列: 1 x d_a, 宽 1.12, 高 0.28)
+  \draw[line width=.85pt, draw=ctxLine, fill=ctxFill!40] (-3.00, 8.51) rectangle ++(1.12, 0.28);
+  \foreach \k in {1,2,3}{
+    \draw[line width=.35pt, draw=ctxLine!60] ({-3.00 + \k*0.28}, 8.51) -- ++(0, 0.28);
+  }
+  \node[font=\scriptsize, text=ctxLine, anchor=east]  at (-3.08, 8.65) {$1$};
+  \node[font=\scriptsize, text=ctxLine, anchor=south] at (-2.44, 8.85) {$d_a$};
+  \node[font=\footnotesize\bfseries, text=ctxLine, anchor=east] at (-3.40, 8.65) {$\mathbf{v}_a^\top$};
+
+  \draw[arr, draw=ctxLine] (-1.88, 8.65) -- (matmul_va.west);
+
+
+  % 5. Attention Score 向量 e_t (1 行 7 列)
+  \draw[line width=.8pt, draw=ctxLine, fill=ctxFill!35] (-1.575, 6.55) rectangle ++(3.15, 0.45);
+  \foreach \k in {1,...,6}{
+    \draw[line width=.35pt, draw=ctxLine!60] ({-1.575 + \k*0.45}, 6.55) -- ++(0, 0.45);
+  }
+  \node[font=\scriptsize, text=ctxLine, anchor=east]  at (-1.68, 6.775) {$1$};
+  \node[font=\scriptsize, text=ctxLine, anchor=south] at (0.00, 7.04) {$T$};
+  \node[font=\footnotesize\bfseries, text=ctxLine, anchor=east] at (-2.05, 6.775) {Attention Score ($\boldsymbol{e}_t$)};
+
+  % 【修正 2】：箭头精准止于 T 字符上方 1.6mm 处 (y = 7.38)，绝不遮挡 T
+  \draw[arr, draw=ctxLine] (matmul_va.south) -- (0.00, 7.38);
+
+
+  % 6. Softmax 归一化层
+  \draw[arr, draw=ctxLine] (0.00, 6.55) -- (0.00, 5.69);
+  \node[opbox, minimum width=1.8cm] (softmax) at (0.00, 5.40) {$\operatorname{Softmax}$};
+
+
+  % 7. Attention Weights 向量 \alpha_t (1 行 7 列)
+  \draw[line width=.8pt, draw=orLine, fill=orFill!25] (-1.575, 3.80) rectangle ++(3.15, 0.45);
+
+  \foreach \k in {1,...,6}{
+    \draw[line width=.35pt, draw=orLine!60] ({-1.575 + \k*0.45}, 3.80) -- ++(0, 0.45);
+  }
+  \node[font=\scriptsize, text=orLine, anchor=east]  at (-1.68, 4.025) {$1$};
+  \node[font=\scriptsize, text=orLine, anchor=south] at (0.00, 4.29) {$T$};
+  \node[font=\footnotesize\bfseries, text=orLine, anchor=east] at (-2.05, 4.025) {Attention Weights ($\boldsymbol{\alpha}_t$)};
+
+  % 【修正 3】：箭头精准止于 T 字符上方 1.6mm 处 (y = 4.63)，留出清爽间隙
+  \draw[arr, draw=orLine] (softmax.south) -- (0.00, 4.63);
+
+
+  % 8. Weighted Sum 模块 (加权汇聚)
+  \node[opbox, draw=outLine, fill=outFill!35, text=outLine, font=\footnotesize\bfseries,
+        minimum width=2.4cm, minimum height=0.62cm]
+    (wsum) at (0.00, 2.45) {Weighted Sum};
+
+  % \alpha_t 垂直向下注入 Weighted Sum
+  \draw[arr, draw=orLine] (0.00, 3.80) -- (wsum.north);
+
+  % 第二组 H 自右侧长线平滑折入 Weighted Sum
+  \draw[arr, draw=hidLine, line width=.85pt, rounded corners=6pt]
+    (5.20, 14.36) -- (5.20, 2.45) -- (wsum.east);
+
+
+  % 9. 底部动态上下文向量 c_t (1 行 5 列，dh 严格位于矩阵下方)
+  \draw[arr, line width=.9pt, draw=outLine] (wsum.south) -- (0.00, 1.20);
+
+  \draw[line width=.85pt, draw=outLine, fill=outFill!65] (-1.125, 0.75) rectangle ++(2.25, 0.45);
+  \foreach \k in {1,...,4}{
+    \draw[line width=.35pt, draw=outLine!70] ({-1.125 + \k*0.45}, 0.75) -- ++(0, 0.45);
+  }
+
+  \node[font=\scriptsize, text=outLine, anchor=east]  at (-1.22, 0.975) {$1$};
+  \node[font=\scriptsize, text=outLine, anchor=north] at (0.00, 0.67) {$d_h$};
+  \node[font=\footnotesize\bfseries, text=outLine, anchor=east] at (-1.55, 0.975) {Context Vector ($\boldsymbol{c}_t$)};
+
+\end{tikzpicture}
+\end{document}

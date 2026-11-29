@@ -1,0 +1,108 @@
+\documentclass[tikz, border=10pt]{standalone}
+\usepackage{ctex}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{243,199,199}
+\definecolor{orLine}{RGB}{143,52,52}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2mm, width=1.6mm]}, line width=.7pt},
+    box/.style={rounded corners=2pt, line width=.7pt, fill opacity=.4, minimum height=0.8cm}
+  ]
+
+  % ##################################################
+  % ########## 左侧：例 1（我喜欢吃又大又红的苹果）##########
+  % ##################################################
+
+  % 源句：中文（11个字，绿色框，y=5.0 ~ 5.8）
+  \node[font=\scriptsize, text=inLine, anchor=south west] at (0.5, 6.0) {Source (11 chars)};
+  
+  \foreach \bx/\char in {
+    0.50/我, 1.30/喜, 2.10/欢, 2.90/吃, 3.70/又, 4.50/大, 5.30/又, 6.10/红, 6.90/的, 7.70/苹, 8.50/果
+  }{%
+    \draw[box, draw=inLine, fill=inFill, minimum width=0.7cm] (\bx, 5.0) rectangle ++(0.7, 0.8);
+    \node[font=\small, text=inLine] at ({\bx+0.35}, 5.4) {\char};
+  }
+
+  % 目标句：英文（7个词，红色框，拉低至 y=2.90 ~ 3.70，中英垂直间距放宽为 1.30cm）
+  \node[font=\scriptsize, text=orLine, anchor=south east] at (3.55, 2.40) {Target (7 words)};
+
+  \draw[box, draw=orLine, fill=orFill, minimum width=0.5cm] (1.60, 2.90) rectangle ++(0.5, 0.8);  \node[font=\small, text=orLine] at (1.85, 3.30) {I};
+  \draw[box, draw=orLine, fill=orFill, minimum width=0.9cm] (2.20, 2.90) rectangle ++(0.9, 0.8);  \node[font=\small, text=orLine] at (2.65, 3.30) {like};
+  \draw[box, draw=orLine, fill=orFill, minimum width=0.5cm] (3.20, 2.90) rectangle ++(0.5, 0.8);  \node[font=\small, text=orLine] at (3.45, 3.30) {to};
+  \draw[box, draw=orLine, fill=orFill, minimum width=0.9cm] (3.80, 2.90) rectangle ++(0.9, 0.8);  \node[font=\small, text=orLine] at (4.25, 3.30) {eat};
+  \draw[box, draw=orLine, fill=orFill, minimum width=0.9cm] (4.80, 2.90) rectangle ++(0.9, 0.8);  \node[font=\small, text=orLine] at (5.25, 3.30) {big};
+  \draw[box, draw=orLine, fill=orFill, minimum width=0.9cm] (5.80, 2.90) rectangle ++(0.9, 0.8);  \node[font=\small, text=orLine] at (6.25, 3.30) {red};
+  \draw[box, draw=orLine, fill=orFill, minimum width=1.3cm] (6.80, 2.90) rectangle ++(1.3, 0.8);  \node[font=\small, text=orLine] at (7.45, 3.30) {apples};
+
+  % 对应虚线（终点 y 对齐至 3.70）
+  \draw[dashed, line width=.5pt, draw=neuLine] (0.85, 5.0) -- (1.85, 3.70);  % 我 -> I
+  \draw[dashed, line width=.5pt, draw=neuLine] (1.65, 5.0) -- (2.65, 3.70);  % 喜 -> like
+  \draw[dashed, line width=.5pt, draw=neuLine] (2.45, 5.0) -- (2.65, 3.70);  % 欢 -> like
+  \draw[dashed, line width=.5pt, draw=neuLine] (3.25, 5.0) -- (4.25, 3.70);  % 吃 -> eat
+  \draw[dashed, line width=.5pt, draw=neuLine] (4.85, 5.0) -- (5.25, 3.70);  % 大 -> big
+  \draw[dashed, line width=.5pt, draw=neuLine] (6.45, 5.0) -- (6.25, 3.70);  % 红 -> red
+  \draw[dashed, line width=.5pt, draw=neuLine] (7.25, 5.0) -- (6.25, 3.70);  % 的 -> red
+  \draw[dashed, line width=.5pt, draw=neuLine] (8.05, 5.0) -- (7.45, 3.70);  % 苹 -> apples
+  \draw[dashed, line width=.5pt, draw=neuLine] (8.85, 5.0) -- (7.45, 3.70);  % 果 -> apples
+
+  % ##################################################
+  % ########## 右侧：例 2（我昨天在学校遇见了一位老朋友）##########
+  % ##################################################
+  \begin{scope}[xshift=-0.8cm]
+
+    % 源句：中文（14个字，绿色框，y=5.0 ~ 5.8）
+    \node[font=\scriptsize, text=inLine, anchor=south west] at (10.8, 6.0) {Source (14 chars)};
+    
+    \foreach \bx/\char in {
+      10.80/我, 11.55/昨, 12.30/天, 13.05/在, 13.80/学, 14.55/校, 15.30/遇,
+      16.05/见, 16.80/了, 17.55/一, 18.30/位, 19.05/老, 19.80/朋, 20.55/友
+    }{%
+      \draw[box, draw=inLine, fill=inFill, minimum width=0.65cm] (\bx, 5.0) rectangle ++(0.65, 0.8);
+      \node[font=\small, text=inLine] at ({\bx+0.325}, 5.4) {\char};
+    }
+
+    % 目标句：英文（8个词，红色框，y=2.90 ~ 3.70）
+    \node[font=\scriptsize, text=orLine, anchor=south east] at (13.8, 2.40) {Target (8 words)};
+
+    \draw[box, draw=orLine, fill=orFill, minimum width=0.55cm] (11.72, 2.90) rectangle ++(0.55, 0.8); \node[font=\small, text=orLine] at (11.995, 3.30) {I};
+    \draw[box, draw=orLine, fill=orFill, minimum width=0.85cm] (12.42, 2.90) rectangle ++(0.85, 0.8); \node[font=\small, text=orLine] at (12.845, 3.30) {met};
+    \draw[box, draw=orLine, fill=orFill, minimum width=0.65cm] (13.42, 2.90) rectangle ++(0.65, 0.8); \node[font=\small, text=orLine] at (13.745, 3.30) {an};
+    \draw[box, draw=orLine, fill=orFill, minimum width=0.80cm] (14.22, 2.90) rectangle ++(0.80, 0.8); \node[font=\small, text=orLine] at (14.62,  3.30) {old};
+    \draw[box, draw=orLine, fill=orFill, minimum width=1.15cm] (15.17, 2.90) rectangle ++(1.15, 0.8); \node[font=\small, text=orLine] at (15.745, 3.30) {friend};
+    \draw[box, draw=orLine, fill=orFill, minimum width=0.65cm] (16.47, 2.90) rectangle ++(0.65, 0.8); \node[font=\small, text=orLine] at (16.795, 3.30) {at};
+    \draw[box, draw=orLine, fill=orFill, minimum width=1.15cm] (17.27, 2.90) rectangle ++(1.15, 0.8); \node[font=\small, text=orLine] at (17.845, 3.30) {school};
+    \draw[box, draw=orLine, fill=orFill, minimum width=1.70cm] (18.57, 2.90) rectangle ++(1.70, 0.8); \node[font=\small, text=orLine] at (19.42,  3.30) {yesterday};
+
+    % 交叉对齐虚线（终点 y 对齐至 3.70）
+    \draw[dashed, line width=.5pt, draw=neuLine] (11.125, 5.0) -- (11.995, 3.70); % 我 -> I
+    \draw[dashed, line width=.5pt, draw=neuLine] (11.875, 5.0) -- (19.42, 3.70);  % 昨天 -> yesterday
+    \draw[dashed, line width=.5pt, draw=neuLine] (12.625, 5.0) -- (19.42, 3.70);
+    \draw[dashed, line width=.5pt, draw=neuLine] (13.375, 5.0) -- (16.795, 3.70); % 在 -> at
+    \draw[dashed, line width=.5pt, draw=neuLine] (14.125, 5.0) -- (17.845, 3.70); % 学校 -> school
+    \draw[dashed, line width=.5pt, draw=neuLine] (14.875, 5.0) -- (17.845, 3.70);
+    \draw[dashed, line width=.5pt, draw=neuLine] (15.625, 5.0) -- (12.845, 3.70); % 遇见了 -> met
+    \draw[dashed, line width=.5pt, draw=neuLine] (16.375, 5.0) -- (12.845, 3.70);
+    \draw[dashed, line width=.5pt, draw=neuLine] (17.125, 5.0) -- (12.845, 3.70);
+    \draw[dashed, line width=.5pt, draw=neuLine] (17.875, 5.0) -- (13.745, 3.70); % 一位 -> an
+    \draw[dashed, line width=.5pt, draw=neuLine] (18.625, 5.0) -- (13.745, 3.70);
+    \draw[dashed, line width=.5pt, draw=neuLine] (19.375, 5.0) -- (14.62, 3.70);  % 老 -> old
+    \draw[dashed, line width=.5pt, draw=neuLine] (20.125, 5.0) -- (15.745, 3.70); % 朋友 -> friend
+    \draw[dashed, line width=.5pt, draw=neuLine] (20.875, 5.0) -- (15.745, 3.70);
+
+  \end{scope}
+
+  % 统一裁切边界（根据拉低后的位置调整为 2.0，避免多余留白）
+  \useasboundingbox (0.0, 2.0) rectangle (20.8, 6.5);
+
+\end{tikzpicture}
+\end{document}
