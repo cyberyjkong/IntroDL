@@ -1,0 +1,127 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== 配色规范（全书严格统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（共享词嵌入转置 E^T 与 Softmax）
+\definecolor{orFillLight}{RGB}{253,240,224}  % 浅奶油杏
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（顶层隐藏表示 X^(12)）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红（Logits 矩阵 O 与概率矩阵 \Pi）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{neuFill}{RGB}{232,232,232}      % 浅银灰色
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=neuLine},
+    arrOr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=orLine},
+    opnode/.style={circle, draw=neuLine!85, fill=white, line width=0.85pt, minimum size=0.48cm, font=\footnotesize\bfseries, text=black!85}
+  ]
+
+  % =========================================================================
+  % 1. 最后一层隐藏表示矩阵 X^(12) (T x d)   x: 0.00 ~ 1.44, y: -0.48 ~ 0.48 (4行 x 6列)
+  % =========================================================================
+  \fill[hidFill!75] (0.00, -0.48) rectangle (1.44, 0.48);
+  \foreach \yline in {-0.24, 0.00, 0.24} {
+    \draw[line width=0.4pt, draw=hidLine!42] (0.00, \yline) -- (1.44, \yline);
+  }
+  \foreach \xline in {0.24, 0.48, 0.72, 0.96, 1.20} {
+    \draw[line width=0.4pt, draw=hidLine!42] (\xline, -0.48) -- (\xline, 0.48);
+  }
+  \draw[draw=hidLine, line width=0.85pt] (0.00, -0.48) rectangle (1.44, 0.48);
+
+  \node[font=\scriptsize\bfseries, text=hidLine]              at (0.72,  0.64) {$d$};
+  \node[font=\scriptsize\bfseries, text=hidLine, anchor=east] at (-0.12, 0.00) {$T$};
+  \node[font=\scriptsize\bfseries, text=hidLine]              at (0.72, -0.78) {$X^{(12)}$};
+
+  % =========================================================================
+  % 2. 矩阵乘法 (x) 与共享词嵌入转置矩阵 E^T (d x V)   中心 x = 2.88
+  % =========================================================================
+  \draw[arr] (1.44, 0.00) -- (2.64, 0.00);
+  \node[opnode] (mul) at (2.88, 0.00) {$\times$};
+
+  % 上方权重共享转置矩阵 E^T (d x V): x: 1.92 ~ 3.84, y: 1.28 ~ 2.72 (6行 x 8列)
+  \fill[orFillDark!65] (1.92, 1.28) rectangle (3.84, 2.72);
+  \foreach \yline in {1.52, 1.76, 2.00, 2.24, 2.48} {
+    \draw[line width=0.4pt, draw=orLine!42] (1.92, \yline) -- (3.84, \yline);
+  }
+  \foreach \xline in {2.16, 2.40, 2.64, 2.88, 3.12, 3.36, 3.60} {
+    \draw[line width=0.4pt, draw=orLine!42] (\xline, 1.28) -- (\xline, 2.72);
+  }
+  \draw[draw=orLine, line width=0.85pt] (1.92, 1.28) rectangle (3.84, 2.72);
+  \draw[arrOr] (2.88, 1.28) -- (mul.north);
+
+  \node[font=\scriptsize\bfseries, text=orLine, anchor=east] at (1.80, 2.00) {$d$};
+  \node[font=\scriptsize\bfseries, text=orLine]              at (2.88, 2.88) {$V$};
+  \node[font=\scriptsize\bfseries, text=orLine, anchor=west] at (3.04, 0.76) {$E^\top$};
+
+  % =========================================================================
+  % 3. Logits 矩阵 O (T x V)   x: 4.32 ~ 6.24, y: -0.48 ~ 0.48 (4行 x 8列)
+  % =========================================================================
+  \draw[arr] (mul.east) -- (4.32, 0.00);
+
+  \fill[outFill!48] (4.32, -0.48) rectangle (6.24, 0.48);
+  \foreach \yline in {-0.24, 0.00, 0.24} {
+    \draw[line width=0.4pt, draw=outLine!40] (4.32, \yline) -- (6.24, \yline);
+  }
+  \foreach \xline in {4.56, 4.80, 5.04, 5.28, 5.52, 5.76, 6.00} {
+    \draw[line width=0.4pt, draw=outLine!40] (\xline, -0.48) -- (\xline, 0.48);
+  }
+  \draw[draw=outLine, line width=0.85pt] (4.32, -0.48) rectangle (6.24, 0.48);
+
+  \node[font=\scriptsize\bfseries, text=outLine]              at (5.28,  0.64) {$V$};
+  \node[font=\scriptsize\bfseries, text=outLine, anchor=west] at (6.36,  0.26) {$T$};
+  \node[font=\scriptsize\bfseries, text=outLine]              at (5.28, -0.78) {$O$};
+
+  % =========================================================================
+  % 4. 逐行 Softmax 归一化   x: 6.24 ~ 9.88
+  % =========================================================================
+  \draw[arr] (6.24, 0.00) -- (7.44, 0.00);
+
+  \node[rounded corners=2.5pt, draw=orLine, fill=orFillDark!75, line width=0.85pt,
+        minimum width=1.24cm, minimum height=0.62cm,
+        font=\scriptsize\bfseries, text=orLine!95!black]
+    (sm) at (8.06, 0.00) {Softmax};
+
+  \draw[arr] (sm.east) -- (9.88, 0.00);
+
+  % =========================================================================
+  % 5. 下一词元预测概率矩阵 \Pi (T x V)   x: 9.88 ~ 11.80, y: -0.48 ~ 0.48 (4行 x 8列)
+  % =========================================================================
+  \fill[outFill!20] (9.88, -0.48) rectangle (11.80, 0.48);
+
+  % 逐行概率高亮块（每行沿词表维度 V 归一化）
+  \fill[outFill!95] (10.36,  0.24) rectangle (10.60,  0.48);
+  \fill[outFill!50] (11.08,  0.24) rectangle (11.32,  0.48);
+
+  \fill[outFill!95] (11.32,  0.00) rectangle (11.56,  0.24);
+  \fill[outFill!48] (10.12,  0.00) rectangle (10.36,  0.24);
+
+  \fill[outFill!95] (10.12, -0.24) rectangle (10.36,  0.00);
+  \fill[outFill!52] (10.84, -0.24) rectangle (11.08,  0.00);
+
+  \fill[outFill!95] (11.08, -0.48) rectangle (11.32, -0.24);
+  \fill[outFill!45] (10.60, -0.48) rectangle (10.84, -0.24);
+
+  \foreach \yline in {-0.24, 0.00, 0.24} {
+    \draw[line width=0.4pt, draw=outLine!42] (9.88, \yline) -- (11.80, \yline);
+  }
+  \foreach \xline in {10.12, 10.36, 10.60, 10.84, 11.08, 11.32, 11.56} {
+    \draw[line width=0.4pt, draw=outLine!42] (\xline, -0.48) -- (\xline, 0.48);
+  }
+  \draw[draw=outLine, line width=0.85pt] (9.88, -0.48) rectangle (11.80, 0.48);
+
+  \node[font=\scriptsize\bfseries, text=outLine]              at (10.84,  0.64) {$V$};
+  \node[font=\scriptsize\bfseries, text=outLine, anchor=west] at (11.92,  0.00) {$T$};
+  \node[font=\scriptsize\bfseries, text=outLine]              at (10.84, -0.78) {$\Pi$};
+
+\end{tikzpicture}
+\end{document}

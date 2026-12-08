@@ -1,0 +1,132 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== 配色规范（全书严格统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（有效历史 Token）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（拼接层与循环状态传递）
+\definecolor{orFillLight}{RGB}{253,240,224}  % 浅奶油杏
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（FFN / RNN 计算单元）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红（下一个词元预测输出）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{neuFill}{RGB}{232,232,232}      % 浅银灰色（被截断的历史 Token）
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arrIn/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=inLine},
+    arrOr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.85pt, draw=orLine},
+    arrHid/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=hidLine},
+    arrOut/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=outLine},
+    % 有效历史词元与被截断词元微胶囊
+    histok/.style={rounded corners=2.6pt, draw=inLine, fill=inFill, line width=0.75pt, minimum height=0.50cm, minimum width=0.94cm, font=\footnotesize\bfseries, text=inLine!95!black},
+    igntok/.style={rounded corners=2.6pt, draw=neuLine!65, fill=neuFill!55, line width=0.7pt, minimum height=0.50cm, minimum width=0.94cm, font=\footnotesize, text=neuLine!85!black},
+    % 神经网络单元框
+    netbox/.style={rounded corners=3.5pt, draw=hidLine, fill=hidFill!75, line width=0.85pt, font=\footnotesize\bfseries, text=hidLine},
+    % 预测输出词元框
+    predtok/.style={rounded corners=2.8pt, draw=outLine, fill=outFill, line width=0.85pt, minimum height=0.52cm, minimum width=0.94cm, font=\footnotesize\bfseries, text=outLine!95!black}
+  ]
+
+  % =========================================================================
+  % 【左侧面板】前馈语言模型：固定历史窗口（右对齐于 x_4 列 x = 5.35）
+  % =========================================================================
+  \node[font=\footnotesize\bfseries, text=black!90] at (3.23, 4.74) 
+    {Feedforward Language Model};
+
+  % 1. 固定上下文窗口虚线框 (仅覆盖 x_2 ~ x_4，右边缘对齐 5.93)
+  \draw[rounded corners=3.5pt, draw=inLine!80, fill=inFill!18, dashed, line width=0.75pt] 
+    (1.87, 3.26) rectangle (5.93, 3.98);
+  \node[font=\scriptsize\bfseries, text=inLine] at (3.90, 4.18) {Context Window \ ($n-1 = 3$)};
+
+  % 4 列输入 Token (x = 1.00, 2.45, 3.90, 5.35, y = 3.62)
+  \node[igntok] (f_t1) at (1.00, 3.62) {$x_1$};
+  \node[font=\tiny, text=neuLine!90!black] at (1.00, 3.12) {truncated};
+
+  \node[histok] (f_t2) at (2.45, 3.62) {$x_2$};
+  \node[histok] (f_t3) at (3.90, 3.62) {$x_3$};
+  \node[histok] (f_t4) at (5.35, 3.62) {$x_4$};
+
+  % 2. 向量拼接层 (Concat)   x: 1.98 ~ 5.82（右边缘与 x_4 严格齐平于 5.82）
+  \draw[arrIn] (f_t2.south) -- (2.45, 2.78);
+  \draw[arrIn] (f_t3.south) -- (3.90, 2.78);
+  \draw[arrIn] (f_t4.south) -- (5.35, 2.78);
+
+  \draw[rounded corners=2.8pt, draw=orLine, fill=orFillLight, line width=0.8pt] 
+    (1.98, 2.26) rectangle (5.82, 2.78);
+  \node[font=\scriptsize\bfseries, text=orLine!95!black] at (3.90, 2.52) 
+    {Concat: \ $\mathbf{z}_5 = [\mathbf{e}_2;\,\mathbf{e}_3;\,\mathbf{e}_4]$};
+
+  % 3. 前馈网络层 (FFN)   沿最末词元列 x = 5.35 垂直向下，框体右边缘对齐 5.82
+  \draw[arrOr] (5.35, 2.26) -- (5.35, 1.76);
+  \draw[rounded corners=3.5pt, draw=hidLine, fill=hidFill!75, line width=0.85pt] 
+    (3.32, 1.20) rectangle (5.82, 1.76);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (4.57, 1.48) 
+    {FFN \ $\longrightarrow$ \ $\mathbf{h}_4$};
+
+  % 4. 下一词元预测输出 x_5   沿 x = 5.35 垂直向下，与 x_4 严格同列
+  \draw[arrOut] (5.35, 1.20) -- (5.35, 0.70);
+  \node[predtok] (f_pred) at (5.35, 0.44) {$x_5$};
+  \node[font=\scriptsize\bfseries, text=outLine] at (5.35, -0.06) 
+    {$P(x_5 \mid x_2,\,x_3,\,x_4)$};
+
+  % =========================================================================
+  % 【右侧面板】循环语言模型：依次读取并传递隐藏状态（右对齐于 x_4 列 x = 12.50）
+  % =========================================================================
+  \node[font=\footnotesize\bfseries, text=black!90] at (10.325, 4.74) 
+    {Recurrent Language Model};
+  \node[font=\scriptsize\bfseries, text=inLine] at (10.325, 4.18) 
+    {Full Sequence History};
+
+  % 1. 输入 Token 序列 (x = 8.15, 9.60, 11.05, 12.50，与左侧严格水平齐平于 y = 3.62)
+  \foreach \i/\xpos in {1/8.15, 2/9.60, 3/11.05, 4/12.50} {
+    \node[histok] (r_t\i) at (\xpos, 3.62) {$x_{\i}$};
+  }
+
+  % 2. 按时间步展开的 RNN 单元 (与左侧 Concat 层水平齐平于 y = 2.52)
+  \foreach \i/\xpos in {1/8.15, 2/9.60, 3/11.05, 4/12.50} {
+    \node[netbox, minimum width=0.94cm, minimum height=0.52cm] (rnn\i) at (\xpos, 2.52) {RNN};
+    \draw[arrIn] (r_t\i.south) -- (rnn\i.north);
+  }
+
+  % 隐藏状态沿时间步从左向右传递 (h_1 -> h_2 -> h_3 -> h_4)
+  \draw[arrOr] (rnn1.east) -- (rnn2.west)
+    node[midway, above=3.5pt, font=\scriptsize\bfseries, text=orLine] {$\mathbf{h}_1$};
+  \draw[arrOr] (rnn2.east) -- (rnn3.west)
+    node[midway, above=3.5pt, font=\scriptsize\bfseries, text=orLine] {$\mathbf{h}_2$};
+  \draw[arrOr] (rnn3.east) -- (rnn4.west)
+    node[midway, above=3.5pt, font=\scriptsize\bfseries, text=orLine] {$\mathbf{h}_3$};
+
+  % 3. 当前隐藏状态 h_4 (与左侧 FFN 层水平齐平于 y = 1.48)
+  \draw[arrOr] (rnn4.south) -- (12.50, 1.76);
+  \node[rounded corners=3pt, draw=orLine, fill=orFillDark!75, line width=0.85pt, minimum width=0.94cm, minimum height=0.56cm, font=\footnotesize\bfseries, text=orLine!95!black] 
+    (h4) at (12.50, 1.48) {$\mathbf{h}_4$};
+
+  % 4. 利用当前状态 h_4 预测下一个词元 x_5 (与左侧预测水平齐平于 y = 0.44)
+  \draw[arrOut] (h4.south) -- (12.50, 0.70);
+  \node[predtok] (r_pred) at (12.50, 0.44) {$x_5$};
+  \node[font=\scriptsize\bfseries, text=outLine] at (12.50, -0.06) 
+    {$P(x_5 \mid x_1,\,x_2,\,x_3,\,x_4)$};
+
+  % =========================================================================
+  % 【底栏居中图例】严格居中于全图几何中心 x = 6.95, y = -0.78
+  % =========================================================================
+  \matrix[anchor=center, column sep=2.5pt] at (6.95, -0.78) {
+    \draw[rounded corners=1.8pt, draw=inLine, fill=inFill, line width=0.65pt] (0, -0.11) rectangle (0.30, 0.11); &
+    \node[font=\scriptsize\bfseries, text=inLine] {Used History\hspace{1.4em}}; &
+    \draw[rounded corners=1.8pt, draw=neuLine!65, fill=neuFill!55, line width=0.65pt] (0, -0.11) rectangle (0.30, 0.11); &
+    \node[font=\scriptsize\bfseries, text=neuLine!85!black] {Truncated History\hspace{1.4em}}; &
+    \draw[rounded corners=1.8pt, draw=orLine, fill=orFillDark!75, line width=0.65pt] (0, -0.11) rectangle (0.30, 0.11); &
+    \node[font=\scriptsize\bfseries, text=orLine] {Hidden State Transfer\hspace{1.4em}}; &
+    \draw[rounded corners=1.8pt, draw=outLine, fill=outFill, line width=0.65pt] (0, -0.11) rectangle (0.30, 0.11); &
+    \node[font=\scriptsize\bfseries, text=outLine] {Predicted Token}; \\
+  };
+
+\end{tikzpicture}
+\end{document}

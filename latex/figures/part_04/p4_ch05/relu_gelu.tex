@@ -1,0 +1,105 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{orFill}{RGB}{250,224,180}
+\definecolor{orLine}{RGB}{190,110,20}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+
+% ========== x 轴刻度小工具（固定毫米长度）==========
+\newcommand{\xticks}[1]{%
+  \foreach \t in {#1}{%
+    \draw (\t,0) -- ++(0,-1.5mm);
+    \node[below, font=\footnotesize, yshift=-2mm] at (\t,0) {$\t$};
+  }%
+}
+
+% ========== ReLU 原函数 ==========
+\newcommand{\relufig}{%
+\begin{tikzpicture}[x=0.8cm, y=0.8cm, >=stealth, line width=0.8pt, font=\small, baseline=(origin)]
+  \draw[->] (-3,0) -- (3,0) node[below right] {$z$};
+  \draw[->] (0,-1) -- (0,3) node[right] {$f(z)$};
+  \coordinate (origin) at (0,0);
+  \xticks{-2,2}
+  \draw (0,2) -- ++(-1.5mm,0);
+  \draw[inLine, line width=1pt] (-3,0) -- (0,0) -- (2.5,2.5);
+  \fill[inLine] (0,0) circle (2pt);
+  \node[left, font=\footnotesize] at (-0.15,2.05) {$2$};
+  \node[below left, font=\footnotesize] at (-0.08,0.02) {$O$};
+\end{tikzpicture}}
+
+% ========== ReLU 导数 ==========
+\newcommand{\reludfig}{%
+\begin{tikzpicture}[x=0.8cm, y=1.6cm, >=stealth, line width=0.8pt, font=\small, baseline=(origin)]
+  \draw[->] (-3,0) -- (3,0) node[below right] {$z$};
+  \draw[->] (0,-0.4) -- (0,1.4) node[right] {$f'(z)$};
+  \coordinate (origin) at (0,0);
+  \xticks{-2,2}
+  \draw (0,1) -- ++(-1.5mm,0);
+  \draw[inLine, line width=1pt] (-3,0) -- (0,0);
+  \draw[inLine, line width=1pt] (0,1) -- (3,1);
+  \draw[inLine!60, dashed, line width=.6pt] (0,0) -- (0,1);
+  \fill[inLine] (0,0) circle (2pt);
+  \draw[inLine, fill=white, line width=.8pt] (0,1) circle (2pt);
+  \node[left, font=\footnotesize] at (-0.15,1.05) {$1$};
+  \node[below left, font=\footnotesize] at (-0.08,0.02) {$O$};
+\end{tikzpicture}}
+
+% ========== GELU 原函数 ==========
+\newcommand{\gelufig}{%
+\begin{tikzpicture}[x=0.8cm, y=0.8cm, >=stealth, line width=0.8pt, font=\small, baseline=(origin)]
+  \draw[->] (-3,0) -- (3,0) node[below right] {$z$};
+  \draw[->] (0,-1) -- (0,3) node[right] {$f(z)$};
+  \coordinate (origin) at (0,0);
+  \xticks{-2,2}
+  \draw (0,2) -- ++(-1.5mm,0);
+  % 渐近参考线 y = z
+  \draw[hidLine!45, dashed, line width=.6pt] (0,0) -- (2.5,2.5);
+  % GELU(z) = 0.5 * z * (1 + tanh(sqrt(2/pi) * (z + 0.044715 * z^3)))
+  \draw[hidLine, line width=1pt, domain=-3:3, samples=160]
+        plot (\x, {0.5*\x*(1 + tanh(0.79788456*(\x + 0.044715*\x*\x*\x)))});
+  \fill[hidLine] (0,0) circle (2pt);
+  \node[left, font=\footnotesize] at (-0.15,2.05) {$2$};
+  \node[below left, font=\footnotesize] at (-0.08,0.02) {$O$};
+\end{tikzpicture}}
+
+% ========== GELU 导数 ==========
+\newcommand{\geludfig}{%
+\begin{tikzpicture}[x=0.8cm, y=1.6cm, >=stealth, line width=0.8pt, font=\small, baseline=(origin)]
+  \draw[->] (-3,0) -- (3,0) node[below right] {$z$};
+  \draw[->] (0,-0.4) -- (0,1.4) node[right] {$f'(z)$};
+  \coordinate (origin) at (0,0);
+  \xticks{-2,2}
+  \draw (0,1)   -- ++(-1.5mm,0);
+  \draw (0,0.5) -- ++(-1.5mm,0);
+  \draw[hidLine!50, dashed, line width=.6pt] (-3,1) -- (3,1);
+  % GELU'(z) = Phi(z) + z * phi(z)
+  \draw[hidLine, line width=1pt, domain=-3:3, samples=160]
+        plot (\x, {0.5*(1 + tanh(0.79788456*(\x + 0.044715*\x*\x*\x))) + 0.39894228*\x*exp(-0.5*\x*\x)});
+  \fill[hidLine] (0,0.5) circle (2pt);
+  \node[left, font=\footnotesize] at (-0.15,1.05) {$1$};
+  \node[left, font=\footnotesize] at (-0.15,0.55) {$0.5$};
+  \node[below left, font=\footnotesize] at (-0.08,0.02) {$O$};
+\end{tikzpicture}}
+
+\begin{document}
+\begin{tabular}{c@{\qquad\qquad}c}
+  % ==================== 第一行：ReLU 原函数与导数 ====================
+  \textbf{\color{inLine} ReLU}
+  & \textbf{\color{inLine} ReLU Derivative} \\[10pt]
+  $\mathrm{ReLU}(z)=\max(0,z)$
+  & $\mathrm{ReLU}'(z)=\begin{cases}1, & z>0\\ 0, & z<0\end{cases}$ \\[14pt]
+  \relufig & \reludfig \\[28pt]
+  % ==================== 第二行：GELU 原函数与导数 ====================
+  \textbf{\color{hidLine} GELU}
+  & \textbf{\color{hidLine} GELU Derivative} \\[10pt]
+  $\mathrm{GELU}(z)=z\,\Phi(z)=\dfrac{z}{2}\!\left[1+\mathrm{erf}\!\left(\dfrac{z}{\sqrt{2}}\right)\right]$
+  & $\mathrm{GELU}'(z)=\dfrac{1}{2}\!\left[1+\mathrm{erf}\!\left(\dfrac{z}{\sqrt{2}}\right)\right]+\dfrac{z}{\sqrt{2\pi}}e^{-z^2/2}$ \\[14pt]
+  \gelufig & \geludfig
+\end{tabular}
+\end{document}

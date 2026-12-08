@@ -1,0 +1,194 @@
+% !TEX root = ../../main.tex
+
+\chapter{Transformer Decoder}
+
+我们已经了解了Transformer Encoder的结构。输入序列首先经过词嵌入和位置编码，将词语信息与位置信息结合起来，随后通过多头自注意力机制提取上下文特征，再经过前馈神经网络进一步处理。整个编码器由$N$个结构相同的编码器层依次堆叠而成，最终得到包含输入序列上下文信息的特征表示。
+
+接下来，我们来看Transformer的Decoder部分。如\cref{fig:transformer}所示，解码器与编码器的整体结构较为相似，同样以注意力机制和前馈神经网络为核心，并由$N$个结构相同的网络层堆叠而成。不过，两者承担的任务并不相同：编码器主要负责提取输入序列的上下文信息，而解码器则需要利用这些信息逐步生成目标序列。因此，解码器在结构上进行了一些调整，引入了掩码自注意力机制（Masked Self-Attention）和交叉注意力机制（Cross-Attention），以满足序列生成的需要。接下来，我们就来看看解码器中各个模块的具体作用以及完整的计算流程，进一步理解Transformer Decoder是如何逐步生成目标序列的。
+
+\section{位置编码}
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch02/transformer_seq2seq_decoder.pdf}
+    \caption{Transformer Decoder在推理阶段的自回归生成过程。为便于展示，图中仅绘制一个解码器层，即$N=1$。解码器以起始标记$\langle\mathrm{SOS}\rangle$作为初始输入，通过掩码多头自注意力、交叉注意力和前馈网络预测目标词语；橙色虚线表示将本次生成的词语加入下一步输入，直至生成结束标记。}
+    \label{fig:transformer_seq2seq_decoder}
+\end{figure}
+
+如\cref{fig:transformer_seq2seq_decoder}所示，Transformer Decoder与之前介绍的Seq2Seq模型类似，同样采用自回归的方式生成目标序列。解码器首先接收起始标记$\langle\mathrm{SOS}\rangle$，预测第一个词语；随后，将预测得到的词语作为下一步输入的一部分，再预测下一个词语。这样逐步生成，直到输出结束标记$\langle\mathrm{EOS}\rangle$为止。与此同时，从图中还可以看到，解码器与编码器一样，也需要先将输入词语转换为词嵌入，并与位置编码相加，再送入后续的注意力层。不过，这里有一个问题，既然解码器是按照时间步依次生成词语的，为什么还需要额外添加位置编码呢？
+
+我们首先需要区分词语的生成顺序和注意力机制所获得的位置信息。自回归生成规定了模型必须先预测前面的词语，才能根据预测结果继续生成后面的词语；但这种先后关系并不意味着解码器内部的注意力计算已经直接获得了每个词语的位置。我们在介绍RNN时知道，RNN通过隐藏状态沿时间步递归更新，前一时刻的状态参与后一时刻的计算，因此序列顺序体现在循环计算过程中。Transformer Decoder虽然在推理阶段逐步生成词语，却不再采用这种循环结构，而是通过自注意力机制处理已经得到的目标序列。假设解码器准备生成第$t$个目标词语$y_t$，那么此前已经生成了$y_1,y_2,\ldots,y_{t-1}$。此时，送入解码器的内容为：
+$$
+Y_{\mathrm{in}}^{(t)}=[\langle\mathrm{SOS}\rangle,y_1,y_2,\ldots,y_{t-1}]
+$$
+也就是说，解码器需要根据起始标记和前面$t-1$个词语，预测第$t$个词语。如果暂时不考虑位置编码，那么这$t$个输入位置仅由各自的词嵌入表示。普通自注意力通过Query和Key计算词语之间的相关程度，再利用Value融合信息；仅凭这些词向量的内容，它并不能直接判断某个词语是第几个出现的，也不能明确表示两个词语之间相隔多少个位置。
+
+解码器采用的位置编码方法与编码器相同。假设送入解码器的序列长度为$L$，经过词嵌入后得到矩阵$E\in\mathbb{R}^{L\times d_{\text{model}}}$，再为每个位置加入对应的位置编码$PE$，便得到：
+$$
+D^{(0)}=E+PE\in\mathbb{R}^{L\times d_{\text{model}}}
+$$
+其中，$D^{(0)}$是进入第一个解码器层之前的输入表示。位置编码与词嵌入逐元素相加，不改变特征维度；至于正弦余弦位置编码的具体计算方法，已经在Encoder章节中介绍过，这里不再重复推导。
+
+\section{掩码自注意力机制}
+
+如\cref{fig:transformer_seq2seq_decoder}所示，输入序列经过词嵌入和位置编码后，首先需要经过一个多头自注意力模块。不过，这里有一个问题，为什么解码器还需要对目标序列本身进行自注意力计算，而不直接与Encoder的输出计算注意力？
+
+这是因为，解码器在生成下一个词语时，不仅需要参考编码器提供的源序列信息，还需要考虑目标序列中已经生成的内容。例如，在机器翻译任务中，后续词语的选择不仅取决于原句的含义，还可能受到前面已经生成的主语、谓语以及句子结构的影响。如果直接利用当前位置的词向量与Encoder输出计算注意力，那么当前位置的表示尚未充分融合此前目标词语的信息，模型就难以有效捕捉目标序列内部的依赖关系。传统Seq2Seq中的RNN解码器可以通过隐藏状态，将此前生成的信息逐步传递到后续时间步，而Transformer Decoder不再采用循环结构，因此需要通过自注意力机制，让当前位置能够参考此前已经生成的词语，并将这些信息融合到自身表示中，为后续的词语预测提供更加充分的上下文信息。
+
+还有一个问题，如\cref{fig:transformer_seq2seq_decoder}所示，在推理阶段，解码器只能接收到此前已经生成的词语，后面的词语尚未生成，因此当前位置自然无法与未来的词语进行注意力计算。那么，在训练阶段，解码器能否与后面的词语进行注意力计算呢？
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch02/causal_visibility.pdf}
+    \caption{因果掩码下的词语可见关系。以\emph{I like to eat big and red apples}为例，图中选取\emph{eat}所在的位置进行展示。绿色实线表示该位置可以关注起始标记及之前的词语和自身，灰色虚线与叉号表示后面的\emph{big}、\emph{and}、\emph{red}和\emph{apples}不能参与当前位置的注意力计算。}
+    \label{fig:causal_visibility}
+\end{figure}
+
+当然不行。在训练阶段，正确的目标序列已经给定，解码器可以一次性接收目标序列，并同时计算多个位置的预测结果。如果直接使用普通自注意力机制，每个位置就可以关注整个输入序列，包括后面尚不应该知道的词语。例如，如\cref{fig:causal_visibility}所示，假设正确的目标句子是\emph{I like to eat big and red apples}，训练时，解码器接收的输入序列为$\langle\mathrm{SOS}\rangle$、\emph{I}、\emph{like}、\emph{to}、\emph{eat}、\emph{big}、\emph{and}、\emph{red}、\emph{apples}，需要分别预测\emph{I}、\emph{like}、\emph{to}、\emph{eat}、\emph{big}、\emph{and}、\emph{red}、\emph{apples}和$\langle\mathrm{EOS}\rangle$。当解码器处理\emph{eat}所在的位置时，需要根据当前及之前的词语预测下一个词语\emph{big}。此时，当前位置可以关注$\langle\mathrm{SOS}\rangle$、\emph{I}、\emph{like}、\emph{to}和\emph{eat}，但不能关注后面的\emph{big}、\emph{and}、\emph{red}和\emph{apples}。如果不加以限制，当前位置就可能直接通过自注意力机制获取后面的\emph{big}，相当于提前看到了需要预测的正确答案，而不是根据此前的词语进行预测。这种现象称为\textbf{信息泄露（Information Leakage）}。因此，即使训练时已经知道完整的目标序列，也必须限制每个位置只能关注自身及之前的位置，不能关注后续位置，以保证模型只能利用当前预测步骤允许获得的信息。需要注意的是，允许当前位置关注自身并不会造成信息泄露，因为当前位置的输入是\emph{eat}，而需要预测的是下一个词语\emph{big}。
+
+那么，如何才能让自注意力机制不再“偷看”后面的词语呢？我们知道，缩放点积注意力机制首先通过Query和Key的点积计算注意力分数，再经过Softmax归一化得到注意力权重，最后利用这些权重对Value进行加权求和。因此，如果想让当前位置无法关注后面的词语，只需要让这些位置对应的注意力权重变为$0$，使它们不再参与最终的加权求和。为此，我们可以在注意力分数矩阵中加入一个额外的矩阵，将允许关注的位置保持不变，而将不允许关注的位置对应的分数设置为负无穷大。这个额外的矩阵就称为\textbf{因果掩码（Causal Mask）}。之所以称为“因果”，是因为它限制了信息的传递方向，使当前位置只能利用自身及之前的信息，而不能受到未来词语的影响，从而符合自回归生成的要求。
+
+引入因果掩码后的自注意力机制称为\textbf{因果自注意力（Causal Self-Attention）}，也常称为\textbf{掩码自注意力（Masked Self-Attention）}。实际上，Transformer Decoder中使用的多头自注意力机制就是\textbf{掩码多头自注意力（Masked Multi-Head Self-Attention）}。它与Encoder中的多头自注意力机制在整体结构和计算方式上基本相同，唯一的关键区别是在每个注意力头的计算过程中加入因果掩码。除此之外，多头注意力的其他计算步骤均保持不变。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch02/masked_attention.pdf}
+    \caption{单个注意力头中掩码自注意力的完整计算流程。输入分别投影为Query、Key和Value，先通过$QK^\top$计算注意力分数并除以$\sqrt{d_k}$进行缩放，再在Softmax之前加入因果掩码$M$，使未来位置的注意力权重变为$0$；最后将权重矩阵与Value相乘，得到融合可见历史信息的输出。}
+    \label{fig:masked_attention}
+\end{figure}
+
+如\cref{fig:masked_attention}所示，掩码自注意力的计算过程与普通自注意力基本一致。首先，将输入分别映射为Query、Key和Value，通过$QK^\top$计算注意力分数，并除以$\sqrt{d_k}$进行缩放。随后，在缩放后的注意力分数矩阵中加入因果掩码$M$。对于当前位置允许关注的词语，掩码中对应的元素为$0$，因此原来的注意力分数保持不变；而对于后面不允许关注的词语，掩码中对应的元素为$-\infty$，使其注意力分数变为负无穷大。之后，再通过Softmax计算注意力权重，最后与Value相乘，得到当前位置融合历史信息后的输出。整个计算过程可以表示为：
+$$
+\operatorname{MaskedAttention}(Q,K,V)=\operatorname{Softmax}\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V
+$$
+
+我们可以看一个具体的例子。假设输入序列包含$4$个词语，某个注意力头经过Query和Key的点积计算及缩放后，得到如下$4\times4$的注意力分数矩阵：
+$$
+S=\frac{QK^\top}{\sqrt{d_k}}=
+\begin{bmatrix}
+2 & 1 & 0 & 1\\
+1 & 2 & 1 & 0\\
+0 & 1 & 2 & 1\\
+1 & 0 & 1 & 2
+\end{bmatrix}
+$$
+其中，每一行表示一个位置对所有位置的注意力分数，每一列则对应一个被关注的位置。例如，第一行表示第一个词语对四个词语的注意力分数。但根据自回归生成的要求，第一个位置只能关注自身，第二个位置只能关注前两个位置，以此类推。因此，我们需要构造如下因果掩码矩阵：
+$$
+M=
+\begin{bmatrix}
+0 & -\infty & -\infty & -\infty\\
+0 & 0 & -\infty & -\infty\\
+0 & 0 & 0 & -\infty\\
+0 & 0 & 0 & 0
+\end{bmatrix}
+$$
+可以看到，掩码矩阵的主对角线及其下方均为$0$，表示允许当前位置关注自身及之前的位置；主对角线上方均为$-\infty$，表示不允许关注后面的位置。将因果掩码与注意力分数矩阵逐元素相加，得到：
+$$
+S+M=
+\begin{bmatrix}
+2 & -\infty & -\infty & -\infty\\
+1 & 2 & -\infty & -\infty\\
+0 & 1 & 2 & -\infty\\
+1 & 0 & 1 & 2
+\end{bmatrix}
+$$
+接下来，对矩阵的每一行分别进行Softmax归一化。由于$e^{-\infty}=0$，被屏蔽的位置对应的注意力权重将变为$0$，最终得到：
+$$
+A=\operatorname{Softmax}(S+M)\approx
+\begin{bmatrix}
+1 & 0 & 0 & 0\\
+0.269 & 0.731 & 0 & 0\\
+0.090 & 0.245 & 0.665 & 0\\
+0.197 & 0.072 & 0.197 & 0.534
+\end{bmatrix}
+$$
+可以看到，第一个位置只能关注自身，权重为$1$；第二个位置只能关注前两个位置；第三个位置可以关注前三个位置；第四个位置则可以关注全部四个位置。每一行的注意力权重之和仍为$1$。最后，将权重矩阵$A$与Value矩阵$V$相乘，得到每个位置融合自身及历史信息后的输出。这样，因果掩码限制了注意力的可见范围，确保当前位置不会提前获取未来词语的信息。
+
+\begin{orangeBox}{因果掩码的添加位置}
+掩码自注意力机制的整个计算过程可以表示为：
+$$
+\operatorname{MaskedAttention}(Q,K,V)=\operatorname{Softmax}\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V
+$$
+其中，Scale表示将Query和Key计算得到的注意力分数除以$\sqrt{d_k}$进行缩放。可以看到，因果掩码$M$是在Scale之后、Softmax之前加入的。那么，为什么要选择这个位置呢？
+
+为什么不在Scale之前加入因果掩码呢？实际上，如果掩码矩阵$M$中的元素严格取$0$或$-\infty$，那么先加入掩码再进行缩放，与先缩放再加入掩码，在数学上是等价的。因为：
+$$
+\frac{0}{\sqrt{d_k}}=0,\qquad
+\frac{-\infty}{\sqrt{d_k}}=-\infty
+$$
+两种方式都能保证允许关注的位置不受影响，而不允许关注的位置经过Softmax后得到$0$权重。不过，在实际计算中，有时会使用一个非常大的负数（例如$-10^9$）来近似负无穷大。如果先加入掩码再进行缩放，这个负数也会被除以$\sqrt{d_k}$，导致其绝对值减小，在某些情况下可能削弱屏蔽效果。因此，通常先进行缩放，再加入因果掩码，使缩放操作负责调整注意力分数，而掩码操作负责限制能够关注的位置。
+
+那么，为什么不在Softmax之后，直接将不允许关注的位置对应的权重设置为$0$呢？这是因为，Softmax会将注意力分数转换为非负权重，并保证所有权重之和为$1$。如果在Softmax之后直接将部分权重设置为$0$，剩余权重之和就可能小于$1$，还需要重新归一化。而如果在Softmax之前将不允许关注的位置的分数设置为负无穷大，由于$e^{-\infty}=0$，这些位置经过Softmax后就会自动得到$0$权重，同时其余位置的权重仍然满足归一化要求。
+
+因此，将因果掩码放在Scale之后、Softmax之前，既能够避免缩放操作影响掩码的数值，又能直接利用Softmax完成屏蔽和归一化，使整个注意力计算更加简洁。
+\end{orangeBox}
+
+\section{交叉注意力机制}
+
+经过掩码多头自注意力机制后，Decoder已经能够利用此前生成的目标词语，提取目标序列内部的上下文信息。不过，仅仅依靠这些信息还不足以完成机器翻译等任务。例如，在翻译\emph{I like apples}时，即使解码器已经生成了“我喜欢”，也不能只根据这两个词语确定接下来应该生成“苹果”，还需要参考Encoder提取的源序列信息。因此，在掩码多头自注意力之后，Decoder还需要通过交叉注意力机制（Cross-Attention）\footnote{在Transformer原始论文中，该机制被称为Encoder-Decoder Attention，强调Decoder通过注意力机制获取Encoder的信息。后续研究也常使用Cross-Attention这一名称，因为这种机制并不局限于编码器与解码器之间，还可用于不同序列或特征表示之间的信息交互，更能体现其通用性。}，从Encoder的输出中获取与当前生成任务相关的信息。
+
+实际上，交叉注意力与之前介绍的加性注意力机制和点积注意力机制在思想上是相同的，都是让解码器根据当前的生成需求，从编码器输出中提取相关的信息。对于Transformer来说，交叉注意力的计算过程与普通自注意力基本一致，同样通过Query和Key计算注意力分数，再利用Softmax得到注意力权重，最后对Value进行加权求和。两者的关键区别在于Query、Key和Value的来源：自注意力的Query、Key和Value来自同一个序列，而交叉注意力的Query来自Decoder，Key和Value来自Encoder。Decoder经过掩码多头自注意力处理后的表示用于生成Query，而Encoder的最终输出则用于生成Key和Value。这样，Decoder就能够利用当前目标序列的信息，与源序列中的各个位置建立联系，并提取所需要的上下文特征。
+
+\begin{figure}[H]
+    \boxedimage[width=0.35\textwidth]{figures/part_04/p4_ch02/cross_attention.pdf}
+    \caption{交叉注意力机制示意图。Query来自Decoder经过掩码自注意力处理后的目标序列表示，Key和Value来自Encoder的输出；后续通过缩放点积注意力计算相关程度，并对Value进行加权求和。图中仅展示一个注意力头。}
+    \label{fig:cross_attention}
+\end{figure}
+
+如\cref{fig:cross_attention}所示，交叉注意力通过Query与Key计算目标序列各位置和源序列各位置之间的相关程度，再根据注意力权重对Value进行加权求和。例如，当Decoder准备生成“苹果”时，可以利用已经生成的“我喜欢”形成当前的Query，再与Encoder输出中对应\emph{I}、\emph{like}和\emph{apples}的Key计算注意力分数。经过训练，模型可能会更加关注\emph{apples}所在的位置，从而获取与当前预测相关的信息。当然，解码器也可以同时关注多个源序列位置，而不必只关注某一个词语。需要注意的是，Transformer Decoder采用的是\textbf{多头交叉注意力（Multi-Head Cross-Attention）}，而不是只有一个注意力头。其原理与Encoder中的多头自注意力相同，通过多组独立的投影参数，让不同注意力头从不同的表示子空间中提取信息，再将各个注意力头的结果拼接，并经过线性变换得到最终输出。此外，由于Encoder已经处理了完整的源序列，交叉注意力可以关注所有有效的源序列位置，不需要像掩码自注意力那样使用因果掩码限制未来位置。因此，除了Query、Key和Value的来源不同之外，其他计算步骤与普通多头注意力基本一致，这里不再重复推导。
+
+经过交叉注意力后，Decoder还需要执行Add \& Norm，通过残差连接与层归一化进一步处理特征表示，随后进入前馈神经网络（Feed-Forward Network，FFN），对每个位置的特征进行非线性变换，并再次经过Add \& Norm。这些操作与Encoder中的对应模块相同，因此这里不再重复介绍。不过，经过上述模块后，Decoder得到的仍然是连续的特征向量，而不是最终需要输出的词语。因此，在经过所有Decoder层之后，还需要通过线性层（Linear）将特征向量映射为目标词表中各个词语的预测得分，再经过Softmax转换为概率分布，从而预测下一个词语，并继续后续的生成过程。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch02/transformer_decoder.pdf}
+    \caption{Transformer Decoder的整体架构与自回归生成过程。Decoder由$N$个结构相同的网络层堆叠而成，每层包含掩码多头自注意力、交叉注意力和前馈神经网络，并经过Add \& Norm处理。蓝色连线表示各层交叉注意力均使用Encoder的输出；橙色虚线表示将当前生成的词语加入下一步输入。}
+    \label{fig:transformer_decoder}
+\end{figure}
+
+完整的Transformer Decoder如\cref{fig:transformer_decoder}所示。与Encoder类似，Decoder并不是只有一个网络层，而是由$N$个结构相同的解码器层依次堆叠而成。不过，Encoder的每一层主要包含多头自注意力和前馈神经网络两个子层，而Decoder的每一层则包含三个主要子层，依次为掩码多头自注意力、交叉注意力和前馈神经网络。目标序列首先经过词嵌入和位置编码，再送入第一个Decoder层，随后经过后续各层逐步提取和融合信息，最终通过Linear和Softmax得到目标词语的预测概率。需要注意的是，各个Decoder层虽然具有相同的结构，但使用的网络参数并不相同。另外，从图中还可以看到，每一个Decoder层都需要与Encoder的输出进行交叉注意力计算，而不是只有第一个Decoder层使用Encoder的信息。这里需要明确的是，Encoder只需要对输入序列进行一次编码，就能够得到包含源序列上下文信息的特征表示。无论Decoder堆叠多少层，各层交叉注意力所使用的Key和Value都来自这同一份Encoder输出，只不过不同Decoder层具有各自独立的投影参数，因此能够从中提取不同的特征。同样，在自回归生成过程中，只要源序列不发生变化，Encoder的输出就可以在不同生成时间步中重复使用，而不需要每生成一个词语就重新进行编码。
+
+这样，Transformer的Encoder和Decoder就组成了一个完整的序列到序列模型：Encoder负责提取源序列的上下文信息，Decoder则通过掩码多头自注意力利用已有的目标词语，再通过多头交叉注意力获取源序列信息，最终预测下一个目标词语，并不断重复这一过程，直到生成结束标记$\langle\mathrm{EOS}\rangle$。
+
+\section{Decoder的训练与推理}
+
+Transformer Decoder的训练方式与之前的Seq2Seq模型基本相同，同样采用\textbf{Teacher Forcing}，即在训练过程中使用正确的目标词语作为解码器的输入，而不是使用模型上一时间步预测得到的词语。训练时，我们需要将正确的目标序列向右移动一个位置，在开头加入起始标记$\langle\mathrm{SOS}\rangle$，并将结束标记$\langle\mathrm{EOS}\rangle$作为最后一个需要预测的目标。例如，假设目标句子为\emph{I like apples}，那么Decoder接收的输入序列为$\langle\mathrm{SOS}\rangle$、\emph{I}、\emph{like}、\emph{apples}，对应的预测目标分别为\emph{I}、\emph{like}、\emph{apples}和$\langle\mathrm{EOS}\rangle$。这样，第一个位置根据起始标记预测\emph{I}，第二个位置根据已有的目标词语预测\emph{like}，依此类推，直到预测结束标记。这种处理方式称为\textbf{目标序列右移（Shifted Right）}，其目的就是让每个输入位置都对应下一个需要预测的词语。由于Teacher Forcing已经在Seq2Seq章节中介绍过，这里不再重复展开。
+
+不过，Transformer Decoder与传统RNN解码器在训练过程中存在一个重要区别：Transformer能够并行计算目标序列中不同位置的预测结果，而RNN通常需要按照时间步依次计算。我们知道，RNN解码器的隐藏状态需要根据上一时间步的隐藏状态递归更新，因此即使采用Teacher Forcing，提前获得了每个时间步的正确输入，也必须先计算前一个时间步的隐藏状态，才能继续计算后一个时间步。而Transformer Decoder不再使用循环结构，而是通过自注意力机制建立不同位置之间的联系，这就为并行计算提供了可能。
+
+我们可以从另一个角度理解这种并行计算。假设正确的目标句子为\emph{I like to eat big and red apples}，那么整个句子的预测过程可以看作多个根据已有词语预测下一个词语的任务：
+$$
+\begin{aligned}
+\relax[\langle\mathrm{SOS}\rangle]&\longrightarrow \text{I}\\
+[\langle\mathrm{SOS}\rangle,\text{I}]&\longrightarrow \text{like}\\
+[\langle\mathrm{SOS}\rangle,\text{I},\text{like}]&\longrightarrow \text{to}\\
+&\vdots\\
+[\langle\mathrm{SOS}\rangle,\text{I},\text{like},\ldots,\text{red}]&\longrightarrow \text{apples}\\
+[\langle\mathrm{SOS}\rangle,\text{I},\text{like},\ldots,\text{apples}]&\longrightarrow \langle\mathrm{EOS}\rangle
+\end{aligned}
+$$
+对于传统RNN来说，这些任务需要按照时间步依次计算，因为后一个时间步的隐藏状态依赖前一个时间步的计算结果。而Transformer则不同，由于训练时所有正确的目标词语都已经给定，我们可以将这些任务对应的输入位置组成一个完整的序列，一次性送入Decoder。不过，如果直接使用普通自注意力机制，每个位置就能够关注整个目标序列，包括后面尚不应该知道的词语，从而导致信息泄露。因此，我们需要利用前面介绍的因果掩码，让每个位置只能关注自身及之前的位置，从而保证不同位置在计算时不会提前获取未来的信息。
+
+\begin{figure}[H]
+    \boxedimage[width=0.6\textwidth]{figures/part_04/p4_ch02/causal_mask.pdf}
+    \caption{因果掩码矩阵示意图。横轴为Key位置，纵轴为Query位置。绿色区域表示允许关注的位置，灰色区域表示被屏蔽的未来位置。每一行对应一个目标词语预测任务，橙色边框突出\emph{eat}所在的位置，该位置只能关注自身及之前的词语。}
+    \label{fig:causal_mask}
+\end{figure}
+
+如\cref{fig:causal_mask}所示，因果掩码矩阵的每一行都对应一个预测位置。例如，第一行对应根据$\langle\mathrm{SOS}\rangle$预测\emph{I}，因此只能关注起始标记；第二行对应根据$\langle\mathrm{SOS}\rangle$和\emph{I}预测\emph{like}，因此可以关注前两个位置；图中橙色边框突出的是\emph{eat}所在的位置，对应根据$\langle\mathrm{SOS}\rangle$、\emph{I}、\emph{like}、\emph{to}和\emph{eat}预测下一个词语\emph{big}。依此类推，随着预测位置向后移动，允许关注的历史词语逐渐增加。虽然不同位置能够访问的信息各不相同，但这些限制都可以通过同一个因果掩码矩阵同时实现。也就是说，Transformer可以一次性计算所有位置的Query、Key和Value，通过矩阵乘法得到整张注意力分数矩阵，再加入因果掩码，并对各行进行Softmax归一化，从而同时得到所有位置的注意力输出。经过后续网络层的计算，便能够在一次前向传播中得到所有目标位置的预测结果，而不需要分别输入不同长度的历史序列，也不需要等待前一个位置完成预测。需要明确的是，因果掩码限制的是不同位置之间的信息访问，而不是要求注意力必须按照时间步串行计算。因此，Transformer既能满足自回归生成的信息约束，又能在训练阶段并行计算所有目标位置的预测结果。随后，模型将各位置的预测结果与对应的正确答案进行比较，计算交叉熵损失，再通过反向传播更新网络参数。当然，这里的并行主要是指同一网络层内不同序列位置的计算，而不同Decoder层之间仍然需要依次传递特征。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch02/transformer_decoder_train_infer.pdf}
+    \caption{Transformer Decoder的训练与推理过程对比。左侧训练阶段将右移后的正确目标序列同时输入Decoder，在因果掩码约束下并行预测各位置的词语，并与正确目标计算损失；右侧推理阶段从起始标记开始，将每一步预测结果作为后续输入，逐步生成词语直至结束标记。图中每个推理步骤仅突出新加入的词元，实际计算仍依赖完整历史前缀。}
+    \label{fig:transformer_decoder_train_infer}
+\end{figure}
+
+需要注意的是，Transformer Decoder的并行计算主要体现在训练阶段。因为训练时，正确的目标序列已经给定，模型可以一次性获取所有目标位置的输入，并利用因果掩码同时计算各个位置的预测结果。而在推理阶段，正确的目标序列尚未给定，解码器并不知道后面需要生成什么词语，因此仍然需要按照自回归方式逐步生成，无法同时预测所有目标词语。如\cref{fig:transformer_decoder_train_infer}所示，左侧展示了训练阶段的并行计算过程，而右侧展示了推理阶段的逐步生成过程。在推理时，模型首先接收起始标记$\langle\mathrm{SOS}\rangle$，预测第一个词语，再将预测结果加入下一步输入，继续预测后面的词语。例如，假设模型依次生成两个词语，最终输出结束标记，那么整个过程可以表示为：
+\begin{align}
+\relax[\langle\mathrm{SOS}\rangle]&\longrightarrow \hat{y}_1\\
+[\langle\mathrm{SOS}\rangle,\hat{y}_1]&\longrightarrow \hat{y}_2\\
+[\langle\mathrm{SOS}\rangle,\hat{y}_1,\hat{y}_2]&\longrightarrow \langle\mathrm{EOS}\rangle
+\end{align}
+其中，$\hat{y}_1$和$\hat{y}_2$表示模型实际预测得到的词语，并不一定与正确答案相同。可以看到，每一步的预测结果都会成为下一步输入的一部分，只有当前词语生成之后，才能确定下一步的输入。因此，虽然Transformer不再采用RNN的循环结构，但在推理阶段，不同生成步骤之间仍然存在先后依赖关系，无法像训练阶段那样同时生成整个目标序列。
+
+至此，Transformer的Encoder和Decoder就全部介绍完了。Encoder通过多头自注意力机制提取输入序列的上下文信息，Decoder则通过掩码多头自注意力机制建立目标序列内部的联系，再利用交叉注意力机制获取Encoder提供的信息，逐步生成目标序列。
+
+\begin{quote}
+2017年，当八位研究者发表论文\href{https://proceedings.neurips.cc/paper_files/paper/2017/file/3f5ee243547dee91fbd053c1c4a845aa-Paper.pdf}{\textit{Attention Is All You Need}}时，或许不会想到，Transformer会在此后的几年里深刻改变深度学习的发展方向。从最初用于机器翻译的Encoder-Decoder架构，到如今广泛应用于自然语言处理的各类模型，Transformer的影响早已超出了最初的设计目标。后续许多模型不再同时使用Encoder和Decoder，而是根据任务需求，分别采用以Encoder或Decoder为核心的架构。接下来，我们先从Transformer Encoder出发，看看它在实际任务中的应用。
+\end{quote}

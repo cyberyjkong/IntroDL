@@ -1,0 +1,237 @@
+\documentclass[border=15pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== 配色规范（全书统一）==========
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（BatchNorm 切片填充）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝色（BatchNorm 边框）
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红色（LayerNorm 词元条填充）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红色（LayerNorm 边框）
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰网格线与边框
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round
+  ]
+
+  % 等轴测投影单格尺寸 (30 度透视):
+  \def\dx{0.38}
+  \def\dy{0.22}
+  \def\dz{0.44}
+
+  % =========================================================================
+  % 【左侧子图】Batch Normalization
+  % =========================================================================
+  \begin{scope}[shift={(-3.8, 0)}]
+
+    % 预计算 7x7x7 点阵坐标
+    \foreach \i in {0,...,6}{
+      \foreach \j in {0,...,6}{
+        \foreach \k in {0,...,6}{
+          \coordinate (L-\i-\j-\k) at ({(\j - \i)*\dx}, {(\i + \j)*\dy + \k*\dz});
+        }
+      }
+    }
+
+    % 1. 顶部标题
+    \node[font=\normalsize\bfseries, text=black] at (0, 5.8) {Batch Normalization};
+
+    % 2. 白色立体背景底色
+    \fill[white] (L-0-0-0) -- (L-6-0-0) -- (L-6-0-6) -- (L-0-0-6) -- cycle;
+    \fill[white] (L-0-0-6) -- (L-6-0-6) -- (L-6-6-6) -- (L-0-6-6) -- cycle;
+    \fill[white] (L-0-0-0) -- (L-0-6-0) -- (L-0-6-6) -- (L-0-0-6) -- cycle;
+
+    % 3. BatchNorm 切片高亮 (最右侧单特征面)
+    % (1) 右侧面完整覆盖
+    \fill[hidFill!85] (L-0-0-0) -- (L-0-6-0) -- (L-0-6-6) -- (L-0-0-6) -- cycle;
+    \foreach \j in {1,...,5}{
+      \draw[line width=0.35pt, draw=hidLine!60] (L-0-\j-0) -- (L-0-\j-6);
+    }
+    \foreach \k in {1,...,5}{
+      \draw[line width=0.35pt, draw=hidLine!60] (L-0-0-\k) -- (L-0-6-\k);
+    }
+    \draw[line width=0.85pt, draw=hidLine] (L-0-0-0) -- (L-0-6-0) -- (L-0-6-6) -- (L-0-0-6) -- cycle;
+
+    % (2) 顶面高亮条
+    \fill[hidFill!55] (L-0-0-6) -- (L-1-0-6) -- (L-1-6-6) -- (L-0-6-6) -- cycle;
+    \foreach \j in {1,...,5}{
+      \draw[line width=0.35pt, draw=hidLine!60] (L-0-\j-6) -- (L-1-\j-6);
+    }
+    \draw[line width=0.85pt, draw=hidLine] (L-0-0-6) -- (L-1-0-6) -- (L-1-6-6) -- (L-0-6-6) -- cycle;
+
+    % (3) 左面高亮条
+    \fill[hidFill!95] (L-0-0-0) -- (L-1-0-0) -- (L-1-0-6) -- (L-0-0-6) -- cycle;
+    \foreach \k in {1,...,5}{
+      \draw[line width=0.35pt, draw=hidLine!60] (L-0-0-\k) -- (L-1-0-\k);
+    }
+    \draw[line width=0.85pt, draw=hidLine] (L-0-0-0) -- (L-1-0-0) -- (L-1-0-6) -- (L-0-0-6) -- cycle;
+
+    % 4. 左面非高亮网格
+    \foreach \k in {1,...,5}{
+      \draw[line width=0.35pt, draw=black!45] (L-1-0-\k) -- (L-2-0-\k);
+      \draw[line width=0.5pt, densely dotted, draw=black!60] (L-2-0-\k) -- (L-4-0-\k);
+      \draw[line width=0.35pt, draw=black!45] (L-4-0-\k) -- (L-6-0-\k);
+    }
+    \draw[line width=0.35pt, draw=black!45] (L-2-0-0) -- (L-2-0-6);
+    \draw[line width=0.55pt, densely dotted, draw=black!60] (L-3-0-0) -- (L-3-0-6);
+    \draw[line width=0.55pt, densely dotted, draw=black!60] (L-4-0-0) -- (L-4-0-6);
+    \draw[line width=0.35pt, draw=black!45] (L-5-0-0) -- (L-5-0-6);
+
+    % 5. 顶面非高亮网格
+    \draw[line width=0.35pt, draw=black!45] (L-2-0-6) -- (L-2-6-6);
+    \draw[line width=0.55pt, densely dotted, draw=black!60] (L-3-0-6) -- (L-3-6-6);
+    \draw[line width=0.55pt, densely dotted, draw=black!60] (L-4-0-6) -- (L-4-6-6);
+    \draw[line width=0.35pt, draw=black!45] (L-5-0-6) -- (L-5-6-6);
+    \foreach \j in {1,...,5}{
+      \draw[line width=0.35pt, draw=black!45] (L-1-\j-6) -- (L-2-\j-6);
+      \draw[line width=0.5pt, densely dotted, draw=black!60] (L-2-\j-6) -- (L-4-\j-6);
+      \draw[line width=0.35pt, draw=black!45] (L-4-\j-6) -- (L-6-\j-6);
+    }
+
+    % 6. 立方体主轮廓线
+    \draw[line width=0.85pt, draw=black] (L-0-0-0) -- (L-2-0-0);
+    \draw[line width=0.85pt, densely dotted, draw=black] (L-2-0-0) -- (L-4-0-0);
+    \draw[line width=0.85pt, draw=black] (L-4-0-0) -- (L-6-0-0);
+
+    \draw[line width=0.85pt, draw=black] (L-0-0-6) -- (L-2-0-6);
+    \draw[line width=0.85pt, densely dotted, draw=black] (L-2-0-6) -- (L-4-0-6);
+    \draw[line width=0.85pt, draw=black] (L-4-0-6) -- (L-6-0-6);
+
+    \draw[line width=0.85pt, draw=black] (L-0-6-6) -- (L-2-6-6);
+    \draw[line width=0.85pt, densely dotted, draw=black] (L-2-6-6) -- (L-4-6-6);
+    \draw[line width=0.85pt, draw=black] (L-4-6-6) -- (L-6-6-6);
+
+    \draw[line width=0.85pt, draw=black] (L-6-0-0) -- (L-6-0-6);
+    \draw[line width=0.85pt, draw=black] (L-6-0-6) -- (L-6-6-6);
+    \draw[line width=0.85pt, draw=black] (L-0-0-0) -- (L-0-0-6);
+    \draw[line width=0.85pt, draw=black] (L-0-0-0) -- (L-0-6-0);
+    \draw[line width=0.85pt, draw=black] (L-0-6-0) -- (L-0-6-6);
+    \draw[line width=0.85pt, draw=black] (L-0-0-6) -- (L-0-6-6);
+
+    % 7. 维度轴线标签标注
+    \node[font=\footnotesize, text=black, rotate=90, anchor=south] 
+      at ($(L-6-0-3)+(-0.12, 0)$) {Sentence Length};
+    \node[font=\footnotesize, text=black, rotate=-30, anchor=north] 
+      at ($(L-3-0-0)+(0, -0.15)$) {Feature};
+    \node[font=\footnotesize, text=black, rotate=30, anchor=north] 
+      at ($(L-0-3-0)+(0.05, -0.15)$) {Batch};
+
+  \end{scope}
+
+  % =========================================================================
+  % 【右侧子图】Layer Normalization (改为顶层词元高亮)
+  % =========================================================================
+  \begin{scope}[shift={(3.8, 0)}]
+
+    % 预计算 7x7x7 点阵坐标
+    \foreach \i in {0,...,6}{
+      \foreach \j in {0,...,6}{
+        \foreach \k in {0,...,6}{
+          \coordinate (R-\i-\j-\k) at ({(\j - \i)*\dx}, {(\i + \j)*\dy + \k*\dz});
+        }
+      }
+    }
+
+    % 1. 顶部标题
+    \node[font=\normalsize\bfseries, text=black] at (0, 5.8) {Layer Normalization};
+
+    % 2. 白色立体背景底色
+    \fill[white] (R-0-0-0) -- (R-6-0-0) -- (R-6-0-6) -- (R-0-0-6) -- cycle;
+    \fill[white] (R-0-0-6) -- (R-6-0-6) -- (R-6-6-6) -- (R-0-6-6) -- cycle;
+    \fill[white] (R-0-0-0) -- (R-0-6-0) -- (R-0-6-6) -- (R-0-0-6) -- cycle;
+
+    % 3. LayerNorm 词元条高亮 (移至最顶行: k 从 5 到 6, 单一 Batch: j 从 0 到 1, 跨全部 Feature)
+    % (1) 顶面高亮条
+    \fill[outFill!55] (R-0-0-6) -- (R-6-0-6) -- (R-6-1-6) -- (R-0-1-6) -- cycle;
+    \draw[line width=0.35pt, draw=outLine!60] (R-1-0-6) -- (R-1-1-6);
+    \draw[line width=0.35pt, draw=outLine!60] (R-2-0-6) -- (R-2-1-6);
+    \draw[line width=0.5pt, densely dotted, draw=outLine!70] (R-3-0-6) -- (R-3-1-6);
+    \draw[line width=0.5pt, densely dotted, draw=outLine!70] (R-4-0-6) -- (R-4-1-6);
+    \draw[line width=0.35pt, draw=outLine!60] (R-5-0-6) -- (R-5-1-6);
+    \draw[line width=0.85pt, draw=outLine] (R-0-1-6) -- (R-2-1-6);
+    \draw[line width=0.85pt, densely dotted, draw=outLine] (R-2-1-6) -- (R-4-1-6);
+    \draw[line width=0.85pt, draw=outLine] (R-4-1-6) -- (R-6-1-6);
+
+    % (2) 正面最顶行高亮
+    \fill[outFill!90] (R-0-0-5) -- (R-6-0-5) -- (R-6-0-6) -- (R-0-0-6) -- cycle;
+    \draw[line width=0.35pt, draw=outLine!60] (R-1-0-5) -- (R-1-0-6);
+    \draw[line width=0.35pt, draw=outLine!60] (R-2-0-5) -- (R-2-0-6);
+    \draw[line width=0.5pt, densely dotted, draw=outLine!70] (R-3-0-5) -- (R-3-0-6);
+    \draw[line width=0.5pt, densely dotted, draw=outLine!70] (R-4-0-5) -- (R-4-0-6);
+    \draw[line width=0.35pt, draw=outLine!60] (R-5-0-5) -- (R-5-0-6);
+    \draw[line width=0.85pt, draw=outLine] (R-0-0-5) -- (R-2-0-5);
+    \draw[line width=0.85pt, densely dotted, draw=outLine] (R-2-0-5) -- (R-4-0-5);
+    \draw[line width=0.85pt, draw=outLine] (R-4-0-5) -- (R-6-0-5);
+
+    % (3) 右侧面顶端小截面
+    \fill[outFill!65!outLine!35] (R-0-0-5) -- (R-0-1-5) -- (R-0-1-6) -- (R-0-0-6) -- cycle;
+    \draw[line width=0.85pt, draw=outLine] (R-0-0-5) -- (R-0-1-5) -- (R-0-1-6) -- (R-0-0-6) -- cycle;
+
+    % 4. 左面非高亮网格 (k: 0..5)
+    \foreach \k in {1,...,4}{
+      \draw[line width=0.35pt, draw=black!45] (R-0-0-\k) -- (R-2-0-\k);
+      \draw[line width=0.5pt, densely dotted, draw=black!60] (R-2-0-\k) -- (R-4-0-\k);
+      \draw[line width=0.35pt, draw=black!45] (R-4-0-\k) -- (R-6-0-\k);
+    }
+    \draw[line width=0.35pt, draw=black!45] (R-1-0-0) -- (R-1-0-5);
+    \draw[line width=0.35pt, draw=black!45] (R-2-0-0) -- (R-2-0-5);
+    \draw[line width=0.55pt, densely dotted, draw=black!60] (R-3-0-0) -- (R-3-0-5);
+    \draw[line width=0.55pt, densely dotted, draw=black!60] (R-4-0-0) -- (R-4-0-5);
+    \draw[line width=0.35pt, draw=black!45] (R-5-0-0) -- (R-5-0-5);
+
+    % 5. 右面非高亮网格
+    \draw[line width=0.35pt, draw=black!45] (R-0-1-0) -- (R-0-1-5);
+    \foreach \j in {2,...,5}{
+      \draw[line width=0.35pt, draw=black!45] (R-0-\j-0) -- (R-0-\j-6);
+    }
+    \foreach \k in {1,...,4}{
+      \draw[line width=0.35pt, draw=black!45] (R-0-0-\k) -- (R-0-6-\k);
+    }
+    \draw[line width=0.35pt, draw=black!45] (R-0-1-5) -- (R-0-6-5);
+
+    % 6. 顶面非高亮网格 (j: 1..6)
+    \draw[line width=0.35pt, draw=black!45] (R-1-1-6) -- (R-1-6-6);
+    \draw[line width=0.35pt, draw=black!45] (R-2-1-6) -- (R-2-6-6);
+    \draw[line width=0.55pt, densely dotted, draw=black!60] (R-3-1-6) -- (R-3-6-6);
+    \draw[line width=0.55pt, densely dotted, draw=black!60] (R-4-1-6) -- (R-4-6-6);
+    \draw[line width=0.35pt, draw=black!45] (R-5-1-6) -- (R-5-6-6);
+    \foreach \j in {2,...,5}{
+      \draw[line width=0.35pt, draw=black!45] (R-0-\j-6) -- (R-2-\j-6);
+      \draw[line width=0.5pt, densely dotted, draw=black!60] (R-2-\j-6) -- (R-4-\j-6);
+      \draw[line width=0.35pt, draw=black!45] (R-4-\j-6) -- (R-6-\j-6);
+    }
+
+    % 7. 立方体主轮廓线
+    \draw[line width=0.85pt, draw=black] (R-0-0-0) -- (R-2-0-0);
+    \draw[line width=0.85pt, densely dotted, draw=black] (R-2-0-0) -- (R-4-0-0);
+    \draw[line width=0.85pt, draw=black] (R-4-0-0) -- (R-6-0-0);
+
+    \draw[line width=0.85pt, draw=black] (R-0-0-6) -- (R-2-0-6);
+    \draw[line width=0.85pt, densely dotted, draw=black] (R-2-0-6) -- (R-4-0-6);
+    \draw[line width=0.85pt, draw=black] (R-4-0-6) -- (R-6-0-6);
+
+    \draw[line width=0.85pt, draw=black] (R-0-6-6) -- (R-2-6-6);
+    \draw[line width=0.85pt, densely dotted, draw=black] (R-2-6-6) -- (R-4-6-6);
+    \draw[line width=0.85pt, draw=black] (R-4-6-6) -- (R-6-6-6);
+
+    \draw[line width=0.85pt, draw=black] (R-6-0-0) -- (R-6-0-6);
+    \draw[line width=0.85pt, draw=black] (R-6-0-6) -- (R-6-6-6);
+    \draw[line width=0.85pt, draw=black] (R-0-0-0) -- (R-0-0-6);
+    \draw[line width=0.85pt, draw=black] (R-0-0-0) -- (R-0-6-0);
+    \draw[line width=0.85pt, draw=black] (R-0-6-0) -- (R-0-6-6);
+    \draw[line width=0.85pt, draw=black] (R-0-0-6) -- (R-0-6-6);
+
+    % 8. 维度轴线标签标注
+    \node[font=\footnotesize, text=black, rotate=90, anchor=south] 
+      at ($(R-6-0-3)+(-0.12, 0)$) {Sentence Length};
+    \node[font=\footnotesize, text=black, rotate=-30, anchor=north] 
+      at ($(R-3-0-0)+(0, -0.15)$) {Feature};
+    \node[font=\footnotesize, text=black, rotate=30, anchor=north] 
+      at ($(R-0-3-0)+(0.05, -0.15)$) {Batch};
+
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

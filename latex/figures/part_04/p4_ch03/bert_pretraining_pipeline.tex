@@ -1,0 +1,180 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc, decorations.pathreplacing}
+
+% ========== 配色规范（全书严格统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（Sentence A）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（特殊标记 [CLS]/[SEP]/[MASK] 与 Task Heads）
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（Sentence B / Transformer Encoder）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红（最终预测结果 IsNext & bottle）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{neuFill}{RGB}{232,232,232}      % 浅银灰色（普通隐藏状态与背景框）
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=neuLine},
+    arrOr/.style={-{Stealth[length=2.1mm, width=1.6mm]}, line width=0.9pt, draw=orLine},
+    % 输入 Token 节点（统一宽度 1.06cm，中心步长 1.18cm）
+    tokSpec/.style={rounded corners=2.8pt, draw=orLine, fill=orFillDark, line width=0.85pt, minimum height=0.54cm, minimum width=1.06cm, font=\scriptsize\bfseries\ttfamily, text=orLine!95!black},
+    tokA/.style={rounded corners=2.8pt, draw=inLine, fill=inFill, line width=0.75pt, minimum height=0.54cm, minimum width=1.06cm, font=\scriptsize\ttfamily, text=inLine!95!black},
+    tokB/.style={rounded corners=2.8pt, draw=hidLine, fill=hidFill, line width=0.75pt, minimum height=0.54cm, minimum width=1.06cm, font=\scriptsize\ttfamily, text=hidLine!95!black},
+    % 隐藏状态节点 h_i
+    vecNeu/.style={rounded corners=2.6pt, draw=neuLine!80, fill=neuFill!65, line width=0.75pt, minimum height=0.50cm, minimum width=1.06cm, font=\scriptsize, text=black!85},
+    vecAct/.style={rounded corners=2.8pt, draw=orLine, fill=orFillDark, line width=0.85pt, minimum height=0.50cm, minimum width=1.06cm, font=\scriptsize\bfseries, text=orLine!95!black},
+    % 任务预测头与输出标签
+    headbox/.style={rounded corners=3.5pt, draw=orLine, fill=orFillDark!75, line width=0.8pt, minimum height=0.50cm, minimum width=2.05cm, font=\footnotesize\bfseries, text=orLine!95!black},
+    predbox/.style={rounded corners=3pt, draw=outLine, fill=outFill, line width=0.85pt, minimum height=0.54cm, minimum width=1.28cm, font=\footnotesize\bfseries\ttfamily, text=outLine!95!black},
+    % 左侧层级标签
+    rowlbl/.style={font=\footnotesize\bfseries, anchor=east}
+  ]
+
+  % =========================================================================
+  % 【左侧层级导航标签】严格右对齐于 x = -0.92，与各层中轴线水平齐平
+  % =========================================================================
+  \node[rowlbl, text=black!85] at (-0.92, 6.02) {Input Tokens};
+  \node[rowlbl, text=hidLine]  at (-0.92, 4.25) {Transformer\\Encoder ($\times N$)};
+  \node[rowlbl, text=black!85] at (-0.92, 2.50) {Hidden States};
+  \node[rowlbl, text=orLine]   at (-0.92, 1.60) {Task Heads};
+  \node[rowlbl, text=outLine]  at (-0.92, 0.68) {Predictions};
+
+  % =========================================================================
+  % 【第 1 层：句子对联合掩码输入序列】y = 6.02，步长 1.18cm (索引 0 ~ 14)
+  % =========================================================================
+  % 顶部分句括号与标签（Sentence A 与 Sentence B）
+  \draw[decorate, decoration={brace, amplitude=4pt, raise=2pt}, draw=inLine, line width=0.8pt]
+    (0.65, 6.32) -- (7.61, 6.32);
+  \node[font=\scriptsize\bfseries, text=inLine] at (4.13, 6.64) {Sentence A};
+
+  \draw[decorate, decoration={brace, amplitude=4pt, raise=2pt}, draw=hidLine, line width=0.8pt]
+    (8.91, 6.32) -- (15.87, 6.32);
+  \node[font=\scriptsize\bfseries, text=hidLine] at (12.39, 6.64) {Sentence B};
+
+  % 15 个序列 Token（第 11 位为被遮盖词元 [MASK]）
+  \node[tokSpec] (t0)  at (0*1.18,  6.02) {[CLS]};
+  \node[tokA]    (t1)  at (1*1.18,  6.02) {The};
+  \node[tokA]    (t2)  at (2*1.18,  6.02) {man};
+  \node[tokA]    (t3)  at (3*1.18,  6.02) {went};
+  \node[tokA]    (t4)  at (4*1.18,  6.02) {to};
+  \node[tokA]    (t5)  at (5*1.18,  6.02) {the};
+  \node[tokA]    (t6)  at (6*1.18,  6.02) {store};
+  \node[tokSpec] (t7)  at (7*1.18,  6.02) {[SEP]};
+  \node[tokB]    (t8)  at (8*1.18,  6.02) {He};
+  \node[tokB]    (t9)  at (9*1.18,  6.02) {bought};
+  \node[tokB]    (t10) at (10*1.18, 6.02) {a};
+  \node[tokSpec] (t11) at (11*1.18, 6.02) {[MASK]};
+  \node[tokB]    (t12) at (12*1.18, 6.02) {of};
+  \node[tokB]    (t13) at (13*1.18, 6.02) {milk};
+  \node[tokSpec] (t14) at (14*1.18, 6.02) {[SEP]};
+
+  % =========================================================================
+  % 【第 2 层：多层双向 Transformer Encoder】y: 3.15 ~ 5.35 (统一箭头长 0.40cm)
+  % =========================================================================
+  % 外层虚线容器
+  \draw[rounded corners=6pt, draw=hidLine!65, fill=hidFill!15, dashed, line width=0.8pt] 
+    (-0.68, 3.15) rectangle (17.20, 5.35);
+
+  % 输入箭头（Tokens -> Encoder，长度严格 0.40cm）
+  \foreach \i in {0,...,14} {
+    \draw[arr] (t\i.south) -- (\i*1.18, 5.35);
+  }
+
+  % 顶部子层：Encoder Layer 1
+  \draw[rounded corners=3.5pt, draw=hidLine, fill=hidFill!80, line width=0.75pt] 
+    (-0.54, 4.78) rectangle (17.06, 5.22);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (8.26, 5.00) {Encoder Layer 1};
+
+  % 底部子层：Encoder Layer N
+  \draw[rounded corners=3.5pt, draw=hidLine, fill=hidFill!80, line width=0.75pt] 
+    (-0.54, 3.28) rectangle (17.06, 3.72);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (8.26, 3.50) {Encoder Layer $N$};
+
+  % 背景双向全连接自注意力网格
+  \foreach \i in {0,...,14} {
+    \foreach \j in {0,...,14} {
+      \draw[line width=0.3pt, draw=hidLine!14] (\i*1.18, 4.78) -- (\j*1.18, 3.72);
+    }
+  }
+
+  % 1) 双句信息向 [CLS] (位置 0) 汇聚（用于 NSP 句子级判断）
+  \foreach \i in {1,...,6} {
+    \draw[line width=0.65pt, draw=inLine!65] (\i*1.18, 4.78) -- (0, 3.72);
+  }
+  \foreach \i in {8,9,10,12,13} {
+    \draw[line width=0.65pt, draw=hidLine!70] (\i*1.18, 4.78) -- (0, 3.72);
+  }
+
+  % 2) 上下文线索向 [MASK] (位置 11, x = 12.98) 汇聚（用于 MLM 词元恢复）
+  \foreach \i in {8,10,12} {
+    \draw[line width=0.65pt, draw=orLine!50] (\i*1.18, 4.78) -- (11*1.18, 3.72);
+  }
+  \draw[line width=1.05pt, draw=orLine!85] (9*1.18, 4.78)  -- (11*1.18, 3.72);
+  \draw[line width=1.05pt, draw=orLine!85] (13*1.18, 4.78) -- (11*1.18, 3.72);
+
+  % 网格上下锚点微圆点
+  \foreach \i in {1,...,6} {
+    \fill[inLine] (\i*1.18, 4.78) circle (1.1pt);
+    \fill[hidLine] (\i*1.18, 3.72) circle (1.0pt);
+  }
+  \foreach \i in {8,9,10,12,13} {
+    \fill[hidLine] (\i*1.18, 4.78) circle (1.1pt);
+    \fill[hidLine] (\i*1.18, 3.72) circle (1.0pt);
+  }
+  \foreach \i in {0,7,11,14} {
+    \fill[orLine] (\i*1.18, 4.78) circle (1.2pt);
+    \fill[hidLine] (\i*1.18, 3.72) circle (1.0pt);
+  }
+  \fill[orLine] (0, 3.72)       circle (1.5pt);
+  \fill[orLine] (11*1.18, 3.72) circle (1.5pt);
+
+  % 居中悬浮胶囊标签：Bidirectional Self-Attention
+  \node[rounded corners=3pt, draw=hidLine!70, fill=white, line width=0.65pt, inner xsep=7pt, inner ysep=2.8pt, font=\scriptsize\bfseries, text=hidLine] 
+    at (8.26, 4.25) {Bidirectional Self-Attention};
+
+  % =========================================================================
+  % 【第 3 层：上下文隐藏表示 h_0 ~ h_14】y = 2.50 (统一箭头长 0.40cm)
+  % =========================================================================
+  \foreach \i in {1,2,3,4,5,6,7,8,9,10,12,13,14} {
+    \node[vecNeu] (h\i) at (\i*1.18, 2.50) {$h_{\i}$};
+    \draw[arr] (\i*1.18, 3.15) -- (h\i.north);
+  }
+  % 激活的两个任务位置：h_0 ([CLS]) 与 h_11 ([MASK])
+  \node[vecAct] (h0)  at (0, 2.50)       {$h_{0}$};
+  \draw[arrOr] (0, 3.15) -- (h0.north);
+
+  \node[vecAct] (h11) at (11*1.18, 2.50) {$h_{11}$};
+  \draw[arrOr] (11*1.18, 3.15) -- (h11.north);
+
+  % =========================================================================
+  % 【第 4 层：双任务并行预测头】y = 1.60 (统一箭头长 0.40cm)
+  % =========================================================================
+  % 左侧：NSP Head (作用于 [CLS] 位置 h_0)
+  \node[headbox, anchor=west] (nsp) at (-0.53, 1.60) {NSP Head};
+  \draw[arrOr] (h0.south) -- (0, 1.85);
+
+  % 右侧：MLM Head (作用于 [MASK] 位置 h_11)
+  \node[headbox] (mlm) at (11*1.18, 1.60) {MLM Head};
+  \draw[arrOr] (h11.south) -- (mlm.north);
+
+  % =========================================================================
+  % 【第 5 层：句子级与词元级双路预测结果】y = 0.68 (统一箭头长 0.40cm)
+  % =========================================================================
+  % 左侧：NSP 句间关系预测 (Sentence-level)
+  \node[predbox] (pred_nsp) at (0, 0.68) {IsNext};
+  \draw[arrOr] (0, 1.35) -- (pred_nsp.north);
+  \node[font=\scriptsize\bfseries, text=neuLine!90!black, anchor=west] at (0.82, 0.68) {(Sentence-level)};
+
+  % 右侧：MLM 掩码词元预测 (Token-level)
+  \node[predbox] (pred_mlm) at (11*1.18, 0.68) {bottle};
+  \draw[arrOr] (mlm.south) -- (pred_mlm.north);
+  \node[font=\scriptsize\bfseries, text=neuLine!90!black, anchor=west] at (13.80, 0.68) {(Token-level)};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,126 @@
+\documentclass[border=12pt]{standalone}
+\usepackage[UTF8]{ctex}
+\setCJKmainfont[AutoFakeBold=2.2]{SimSun}
+\setCJKfamilyfont{zhsong}[AutoFakeBold=2.2]{SimSun}
+
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== 配色规范（全书严格统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（当前利用的历史上下文）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（当前待预测目标 Token）
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（条件概率表达式）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{neuFill}{RGB}{232,232,232}      % 浅银灰色（被忽略的更早历史）
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色
+
+% 数学公式内中文加粗宋体辅助宏
+\newcommand{\zh}[1]{\text{\songti\bfseries #1}}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=neuLine},
+    arrOr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.85pt, draw=orLine},
+    % 被忽略的更早历史词元（灰底灰字）
+    igntok/.style={rounded corners=2.6pt, draw=neuLine!60, fill=neuFill!55, line width=0.65pt, minimum height=0.52cm, font=\footnotesize\songti\bfseries, text=neuLine!75},
+    % 当前模型利用的历史词元（绿底深绿字）
+    histok/.style={rounded corners=2.6pt, draw=inLine, fill=inFill, line width=0.75pt, minimum height=0.52cm, font=\footnotesize\songti\bfseries, text=inLine!95!black},
+    % 当前待预测目标词元（暖橙高亮）
+    targtok/.style={rounded corners=2.6pt, draw=orLine, fill=orFillDark, line width=0.85pt, minimum height=0.52cm, font=\footnotesize\songti\bfseries, text=orLine!95!black},
+    % 上下文窗口虚线聚合框
+    winbox/.style={rounded corners=3.2pt, draw=inLine!80, fill=inFill!20, dashed, line width=0.75pt},
+    % 右侧条件概率框
+    probbox/.style={rounded corners=3.5pt, draw=hidLine, fill=hidFill!65, line width=0.8pt, minimum height=0.56cm, minimum width=3.90cm, font=\footnotesize, text=hidLine!95!black}
+  ]
+
+  % =========================================================================
+  % 【顶部列索引导航】y = 4.18（与正文公式位置记号严格对应）
+  % =========================================================================
+  \node[font=\scriptsize\bfseries, text=neuLine!85!black] at (0.00, 4.18) {$x_{t-3}$};
+  \node[font=\scriptsize\bfseries, text=neuLine!85!black] at (1.24, 4.18) {$x_{t-2}$};
+  \node[font=\scriptsize\bfseries, text=neuLine!85!black] at (2.62, 4.18) {$x_{t-1}$};
+  \node[font=\scriptsize\bfseries, text=orLine]           at (4.40, 4.18) {$x_{t}$};
+  \node[font=\scriptsize\bfseries, text=hidLine]          at (7.43, 4.18) {Conditional Probability};
+
+  % =========================================================================
+  % 【第 1 行：Bigram (n = 2)】y = 3.40（仅保留前 1 个词元“登录”）
+  % =========================================================================
+  \node[font=\footnotesize\bfseries, text=black!85, anchor=east] at (-0.95, 3.52) {Bigram};
+  \node[font=\scriptsize, text=neuLine, anchor=east]             at (-0.95, 3.24) {($n=2$)};
+
+  % 历史窗口框（覆盖“登录”：[1.92, 3.32]）
+  \draw[winbox] (1.92, 3.03) rectangle (3.32, 3.77);
+
+  \node[igntok,  minimum width=0.86cm] (r1_1) at (0.00, 3.40) {请};
+  \node[igntok,  minimum width=0.86cm] (r1_2) at (1.24, 3.40) {先};
+  \node[histok,  minimum width=1.12cm] (r1_3) at (2.62, 3.40) {登录};
+  \node[targtok, minimum width=1.12cm] (r1_4) at (4.40, 3.40) {账号};
+
+  \draw[arrOr] (3.32, 3.40) -- (r1_4.west);
+  \draw[arr]   (r1_4.east)  -- (5.48, 3.40);
+  \node[probbox] at (7.43, 3.40) {$P(\zh{账号} \mid \zh{登录})$};
+
+  % =========================================================================
+  % 【第 2 行：Trigram (n = 3)】y = 2.15（保留前 2 个词元“先 / 登录”）
+  % =========================================================================
+  \node[font=\footnotesize\bfseries, text=black!85, anchor=east] at (-0.95, 2.27) {Trigram};
+  \node[font=\scriptsize, text=neuLine, anchor=east]             at (-0.95, 1.99) {($n=3$)};
+
+  % 历史窗口框（覆盖“先、登录”：[0.67, 3.32]）
+  \draw[winbox] (0.67, 1.78) rectangle (3.32, 2.52);
+
+  \node[igntok,  minimum width=0.86cm] (r2_1) at (0.00, 2.15) {请};
+  \node[histok,  minimum width=0.86cm] (r2_2) at (1.24, 2.15) {先};
+  \node[histok,  minimum width=1.12cm] (r2_3) at (2.62, 2.15) {登录};
+  \node[targtok, minimum width=1.12cm] (r2_4) at (4.40, 2.15) {账号};
+
+  \draw[arrOr] (3.32, 2.15) -- (r2_4.west);
+  \draw[arr]   (r2_4.east)  -- (5.48, 2.15);
+  \node[probbox] at (7.43, 2.15) {$P(\zh{账号} \mid \zh{先},\,\zh{登录})$};
+
+  % =========================================================================
+  % 【第 3 行：4-gram (n = 4)】y = 0.90（保留全部前 3 个词元“请 / 先 / 登录”）
+  % =========================================================================
+  \node[font=\footnotesize\bfseries, text=black!85, anchor=east] at (-0.95, 1.02) {4-gram};
+  \node[font=\scriptsize, text=neuLine, anchor=east]             at (-0.95, 0.74) {($n=4$)};
+
+  % 历史窗口框（覆盖“请、先、登录”：[-0.57, 3.32]）
+  \draw[winbox] (-0.57, 0.53) rectangle (3.32, 1.27);
+
+  \node[histok,  minimum width=0.86cm] (r3_1) at (0.00, 0.90) {请};
+  \node[histok,  minimum width=0.86cm] (r3_2) at (1.24, 0.90) {先};
+  \node[histok,  minimum width=1.12cm] (r3_3) at (2.62, 0.90) {登录};
+  \node[targtok, minimum width=1.12cm] (r3_4) at (4.40, 0.90) {账号};
+
+  \draw[arrOr] (3.32, 0.90) -- (r3_4.west);
+  \draw[arr]   (r3_4.east)  -- (5.48, 0.90);
+  \node[probbox] at (7.43, 0.90) {$P(\zh{账号} \mid \zh{请},\,\zh{先},\,\zh{登录})$};
+
+  % =========================================================================
+  % 【窗口向左扩展阶梯导引线】直观体现 n 增大时历史范围扩展
+  % =========================================================================
+  \draw[densely dotted, line width=0.8pt, draw=inLine!65] (1.92, 3.03) -- (0.67, 2.52);
+  \draw[densely dotted, line width=0.8pt, draw=inLine!65] (0.67, 1.78) -- (-0.57, 1.27);
+
+  % =========================================================================
+  % 【底栏居中图例】y = -0.15
+  % =========================================================================
+  \draw[rounded corners=1.8pt, draw=neuLine!60, fill=neuFill!55, line width=0.65pt] (0.65, -0.26) rectangle (0.95, -0.04);
+  \node[font=\scriptsize\bfseries, text=neuLine!85!black, anchor=west] at (1.05, -0.15) {Ignored History};
+
+  \draw[rounded corners=1.8pt, draw=inLine, fill=inFill, line width=0.65pt] (3.30, -0.26) rectangle (3.60, -0.04);
+  \node[font=\scriptsize\bfseries, text=inLine, anchor=west] at (3.70, -0.15) {Context Window};
+
+  \draw[rounded corners=1.8pt, draw=orLine, fill=orFillDark, line width=0.65pt] (6.00, -0.26) rectangle (6.30, -0.04);
+  \node[font=\scriptsize\bfseries, text=orLine, anchor=west] at (6.40, -0.15) {Target Token};
+
+\end{tikzpicture}
+\end{document}

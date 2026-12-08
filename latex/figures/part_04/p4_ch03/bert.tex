@@ -1,0 +1,147 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc, decorations.pathreplacing}
+
+% ========== 配色规范（全书严格统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（Sentence A）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（特殊标记 / [CLS] 输出）
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（Sentence B / Transformer Encoder）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红（Embedding Layer / Token 输出）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{neuFill}{RGB}{232,232,232}      % 浅银灰色（Input Vectors 与框线）
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=neuLine},
+    % 顶部 Token 节点（统一宽度 1.44cm，步长 1.62cm）
+    tokSpec/.style={rounded corners=3pt, draw=orLine, fill=orFillDark, line width=0.85pt, minimum height=0.54cm, minimum width=1.44cm, font=\footnotesize\bfseries\ttfamily, text=orLine!95!black},
+    tokA/.style={rounded corners=3pt, draw=inLine, fill=inFill, line width=0.75pt, minimum height=0.54cm, minimum width=1.44cm, font=\footnotesize\ttfamily, text=inLine!95!black},
+    tokB/.style={rounded corners=3pt, draw=hidLine, fill=hidFill, line width=0.75pt, minimum height=0.54cm, minimum width=1.44cm, font=\footnotesize\ttfamily, text=hidLine!95!black},
+    % 输入向量节点 x_i
+    vecIn/.style={rounded corners=2.8pt, draw=neuLine!80, fill=neuFill!65, line width=0.75pt, minimum height=0.50cm, minimum width=1.44cm, font=\footnotesize, text=black!90},
+    % 输出隐藏状态节点 h_i
+    outCls/.style={rounded corners=3pt, draw=orLine, fill=orFillDark, line width=0.85pt, minimum height=0.52cm, minimum width=1.44cm, font=\footnotesize\bfseries, text=orLine!95!black},
+    outTok/.style={rounded corners=3pt, draw=outLine, fill=outFill!80, line width=0.75pt, minimum height=0.52cm, minimum width=1.44cm, font=\footnotesize, text=outLine!95!black},
+    % 左侧层级标签
+    rowlbl/.style={font=\footnotesize\bfseries, anchor=east}
+  ]
+
+  % =========================================================================
+  % 【左侧层级导航标签】严格右对齐于 x = -1.08
+  % =========================================================================
+  \node[rowlbl, text=black!85] at (-1.08, 6.95) {Input Tokens};
+  \node[rowlbl, text=outLine]  at (-1.08, 5.80) {Embeddings};
+  \node[rowlbl, text=black!85] at (-1.08, 4.70) {Input Vectors};
+  \node[rowlbl, text=hidLine]  at (-1.08, 2.78) {Transformer\\Encoder ($\times N$)};
+  \node[rowlbl, text=black!90] at (-1.08, 0.88) {Hidden States};
+
+  % =========================================================================
+  % 【第 1 层：输入 Token 序列】y = 6.95，步长 1.62cm
+  % =========================================================================
+  \node[tokSpec] (t0) at (0*1.62, 6.95) {[CLS]};
+  \node[tokA]    (t1) at (1*1.62, 6.95) {I};
+  \node[tokA]    (t2) at (2*1.62, 6.95) {like};
+  \node[tokA]    (t3) at (3*1.62, 6.95) {apples};
+  \node[tokSpec] (t4) at (4*1.62, 6.95) {[SEP]};
+  \node[tokB]    (t5) at (5*1.62, 6.95) {They};
+  \node[tokB]    (t6) at (6*1.62, 6.95) {are};
+  \node[tokB]    (t7) at (7*1.62, 6.95) {delicious};
+  \node[tokSpec] (t8) at (8*1.62, 6.95) {[SEP]};
+
+  % =========================================================================
+  % 【第 2 层：嵌入层 (Token + Position + Segment)】y = 5.80
+  % =========================================================================
+  \draw[rounded corners=4pt, draw=outLine, fill=outFill!55, line width=0.8pt] 
+    (-0.76, 5.48) rectangle (13.72, 6.12);
+  \node[font=\footnotesize\bfseries, text=outLine!95!black] at (6.48, 5.88) {Embedding Layer};
+  \node[font=\tiny, text=black!75] at (6.48, 5.64) {Token Embedding + Position Embedding + Segment Embedding};
+
+  \foreach \i in {0,...,8} {
+    \draw[arr] (t\i.south) -- (\i*1.62, 6.12);
+  }
+
+  % =========================================================================
+  % 【第 3 层：相加后的输入向量序列 x_0 ~ x_8】y = 4.70
+  % =========================================================================
+  \foreach \i in {0,...,8} {
+    \node[vecIn] (x\i) at (\i*1.62, 4.70) {$x_{\i}$};
+    \draw[arr] (\i*1.62, 5.48) -- (x\i.north);
+  }
+
+  % =========================================================================
+  % 【第 4 层：多层双向 Transformer Encoder】y: 1.66 ~ 3.92
+  % =========================================================================
+  % 外层虚线容器
+  \draw[rounded corners=6pt, draw=hidLine!65, fill=hidFill!15, dashed, line width=0.8pt] 
+    (-0.84, 1.66) rectangle (13.80, 3.92);
+
+  % 注入箭头（x_i -> Encoder）
+  \foreach \i in {0,...,8} {
+    \draw[arr] (x\i.south) -- (\i*1.62, 3.92);
+  }
+
+  % 顶部子层：Encoder Layer 1
+  \draw[rounded corners=3.5pt, draw=hidLine, fill=hidFill!80, line width=0.75pt] 
+    (-0.68, 3.32) rectangle (13.64, 3.78);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (6.48, 3.55) {Encoder Layer 1};
+
+  % 底部子层：Encoder Layer N
+  \draw[rounded corners=3.5pt, draw=hidLine, fill=hidFill!80, line width=0.75pt] 
+    (-0.68, 1.80) rectangle (13.64, 2.26);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (6.48, 2.03) {Encoder Layer $N$};
+
+  % 中间双向全连接自注意力网格（体现所有位置双向交互）
+  \foreach \i in {0,...,8} {
+    \foreach \j in {0,...,8} {
+      \draw[line width=0.4pt, draw=hidLine!24] (\i*1.62, 3.32) -- (\j*1.62, 2.26);
+    }
+  }
+  % 突出 [CLS] (位置 0) 汇聚全局信息的双向连接
+  \foreach \j in {0,...,8} {
+    \draw[line width=0.65pt, draw=orLine!55] (0, 3.32) -- (\j*1.62, 2.26);
+    \draw[line width=0.65pt, draw=orLine!55] (\j*1.62, 3.32) -- (0, 2.26);
+  }
+  % 网格上下锚点微圆点
+  \foreach \i in {0,...,8} {
+    \fill[hidLine] (\i*1.62, 3.32) circle (1.1pt);
+    \fill[hidLine] (\i*1.62, 2.26) circle (1.1pt);
+  }
+  \fill[orLine] (0, 3.32) circle (1.4pt);
+  \fill[orLine] (0, 2.26) circle (1.4pt);
+
+  % 居中悬浮胶囊标签：Bidirectional Self-Attention
+  \node[rounded corners=3pt, draw=hidLine!70, fill=white, line width=0.65pt, inner xsep=7pt, inner ysep=2.8pt, font=\scriptsize\bfseries, text=hidLine] 
+    at (6.48, 2.79) {Bidirectional Self-Attention};
+
+  % =========================================================================
+  % 【第 5 层：上下文输出隐藏状态 h_0 ~ h_8】y = 0.88
+  % =========================================================================
+  \node[outCls] (h0) at (0*1.62, 0.88) {$h_{0}$};
+  \draw[arr] (0, 1.66) -- (h0.north);
+
+  \foreach \i in {1,...,8} {
+    \node[outTok] (h\i) at (\i*1.62, 0.88) {$h_{\i}$};
+    \draw[arr] (\i*1.62, 1.66) -- (h\i.north);
+  }
+
+  % =========================================================================
+  % 【第 6 层：下游任务角色标注】区分序列级表示与词元级表示
+  % =========================================================================
+  % h_0 序列级分类输出标注
+  \node[font=\tiny\bfseries, text=orLine] at (0.00, 0.32) {Sequence\\Output};
+
+  % h_1 ~ h_8 词元级输出花括号与标注
+  \draw[decorate, decoration={brace, amplitude=4.5pt, mirror, raise=2pt}, draw=outLine, line width=0.8pt]
+    (0.90, 0.58) -- (13.68, 0.58);
+  \node[font=\scriptsize\bfseries, text=outLine] at (7.29, 0.22) {Token-level Representations};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,267 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== 配色规范（全书统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（输入 Token）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFill}{RGB}{250,224,180}       % 柔杏暖橙（Masked/Cross MHA 填充）
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏深橙（预测 Token）
+\definecolor{orLine}{RGB}{190,110,20}        % 金棕色（注意力边框 / 反馈箭头）
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（Feed Forward / 记忆向量）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝（FFN 边框）
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红（目标 Token / 损失）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{neuFill}{RGB}{232,232,232}      % 浅银灰（Add & Norm / Linear）
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色（边框与主连线）
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=.75pt, draw=neuLine},
+    box/.style={rounded corners=3pt, line width=.75pt},
+    unit/.style={rounded corners=5pt, line width=.75pt, draw=hidLine!70, fill=hidFill, fill opacity=.08},
+    stackbox/.style={rounded corners=7pt, dashed, line width=.85pt, draw=neuLine!75, fill=neuFill, fill opacity=.06},
+    arc/.style={-{Stealth[length=2.2mm, width=1.8mm]}, line width=1.0pt, draw=orLine, dashed}
+]
+
+  % =========================================================================
+  % 【左侧】Training（并行计算：输入右移，单步同时并发计算所有位置损失）
+  % =========================================================================
+  \begin{scope}[shift={(0, 0)}]
+    \node[font=\Large\bfseries, text=black] at (5.2, 14.1) {Training};
+
+    % 三个并行训练列 (中心分别在 bx = 1.7, 5.2, 8.7，列距 Delta X = 3.5cm)
+    \foreach \idx/\bx/\predlb/\gtlb in {
+      1/1.7/{\hat{y}_1}/{y_1},
+      2/5.2/{\hat{y}_2}/{y_2},
+      3/8.7/{\hat{y}_3}/{\langle\mathrm{EOS}\rangle}
+    }{%
+      % 1. 底部输入词元：修改为真实前缀（单词元 / 双词元虚线框 / 三词元虚线框）
+      \ifnum\idx=1
+        \draw[line width=.8pt, draw=inLine, fill=inFill] (\bx, 0.60) circle (0.42);
+        \node[font=\footnotesize\bfseries, text=inLine] (inA\idx) at (\bx, 0.60) {$\langle\mathrm{SOS}\rangle$};
+        \draw[arr] (\bx, 1.02) -- (\bx, 1.35);
+      \fi
+      \ifnum\idx=2
+        \draw[box, draw=inLine!70, dashed, line width=0.75pt] ({\bx-0.95}, 0.15) rectangle ({\bx+0.95}, 1.05);
+        \draw[line width=.75pt, draw=inLine, fill=inFill] ({\bx-0.45}, 0.60) circle (0.35);
+        \node[font=\tiny\bfseries, text=inLine] at ({\bx-0.45}, 0.60) {$\langle\mathrm{SOS}\rangle$};
+        \draw[line width=.75pt, draw=inLine, fill=inFill] ({\bx+0.45}, 0.60) circle (0.35);
+        \node[font=\footnotesize\bfseries, text=inLine] at ({\bx+0.45}, 0.60) {$y_1$};
+        \draw[arr] (\bx, 1.05) -- (\bx, 1.35);
+      \fi
+      \ifnum\idx=3
+        \draw[box, draw=inLine!70, dashed, line width=0.75pt] ({\bx-1.25}, 0.15) rectangle ({\bx+1.25}, 1.05);
+        \draw[line width=.7pt, draw=inLine, fill=inFill] ({\bx-0.74}, 0.60) circle (0.32);
+        \node[font=\tiny\bfseries, text=inLine] at ({\bx-0.74}, 0.60) {$\langle\mathrm{SOS}\rangle$};
+        \draw[line width=.7pt, draw=inLine, fill=inFill] (\bx, 0.60) circle (0.32);
+        \node[font=\scriptsize\bfseries, text=inLine] at (\bx, 0.60) {$y_1$};
+        \draw[line width=.7pt, draw=inLine, fill=inFill] ({\bx+0.74}, 0.60) circle (0.32);
+        \node[font=\scriptsize\bfseries, text=inLine] at ({\bx+0.74}, 0.60) {$y_2$};
+        \draw[arr] (\bx, 1.05) -- (\bx, 1.35);
+      \fi
+
+      % 2. 词嵌入层 (Embedding)
+      \draw[box, draw=outLine, fill=outFill] ({\bx-1.15}, 1.35) rectangle ({\bx+1.15}, 1.85);
+      \node[font=\scriptsize\bfseries, text=outLine] at (\bx, 1.60) {Embedding};
+      \draw[arr] (\bx, 1.85) -- (\bx, 2.18);
+
+      % 3. 位置编码 (PE) 与加号 (+)
+      \draw[line width=.65pt, draw=orLine, fill=white] (\bx, 2.40) circle (0.20);
+      \node[font=\tiny\bfseries, text=orLine] at (\bx, 2.40) {$+$};
+      \draw[line width=.55pt, draw=neuLine, fill=white] ({\bx-0.70}, 2.40) circle (0.20);
+      \draw[line width=.55pt, draw=neuLine] 
+        ({\bx-0.85}, 2.40) sin ({\bx-0.77}, 2.48) cos ({\bx-0.70}, 2.40) sin ({\bx-0.63}, 2.32) cos ({\bx-0.55}, 2.40);
+      \draw[arr] ({\bx-0.50}, 2.40) -- ({\bx-0.20}, 2.40);
+      \node[font=\tiny, text=neuLine, anchor=east] at ({\bx-0.90}, 2.40) {PE};
+
+      \draw[arr] (\bx, 2.60) -- (\bx, 3.35);
+
+      % 4. Decoder 宏模块 (包含完全模组化对齐的 3 个子层)
+      \draw[stackbox] ({\bx-1.48}, 2.80) rectangle ({\bx+1.48}, 8.10);
+      \draw[unit] ({\bx-1.38}, 2.90) rectangle ({\bx+1.38}, 8.00);
+
+      % ---------- 子层 1：Masked MHA ----------
+      \fill[neuLine] (\bx, 3.10) circle (1.0pt);
+      \draw[arr, rounded corners=3pt] 
+        (\bx, 3.10) -- ({\bx-1.26}, 3.10) -- ({\bx-1.26}, 4.375) -- ({\bx-0.95}, 4.375);
+
+      \draw[box, draw=orLine, fill=orFill] ({\bx-1.15}, 3.35) rectangle ({\bx+1.15}, 3.85);
+      \node[font=\scriptsize\bfseries, text=orLine] at (\bx, 3.60) {Masked MHA};
+
+      \draw[arr] (\bx, 3.85) -- (\bx, 4.20);
+      \draw[box, draw=neuLine, fill=neuFill] ({\bx-0.95}, 4.20) rectangle ({\bx+0.95}, 4.55);
+      \node[font=\tiny\bfseries, text=black] at (\bx, 4.375) {Add \& Norm};
+
+      % ---------- 子层 2：Cross MHA ----------
+      \draw[arr] (\bx, 4.55) -- (\bx, 5.00);
+      \fill[neuLine] (\bx, 4.75) circle (1.0pt);
+      \draw[arr, rounded corners=3pt] 
+        (\bx, 4.75) -- ({\bx-1.26}, 4.75) -- ({\bx-1.26}, 6.025) -- ({\bx-0.95}, 6.025);
+
+      \draw[box, draw=orLine, fill=orFill] ({\bx-1.15}, 5.00) rectangle ({\bx+1.15}, 5.50);
+      \node[font=\scriptsize\bfseries, text=orLine] at (\bx, 5.25) {Cross MHA};
+
+      \draw[arr] (\bx, 5.50) -- (\bx, 5.85);
+      \draw[box, draw=neuLine, fill=neuFill] ({\bx-0.95}, 5.85) rectangle ({\bx+0.95}, 6.20);
+      \node[font=\tiny\bfseries, text=black] at (\bx, 6.025) {Add \& Norm};
+
+      % ---------- 子层 3：Feed Forward ----------
+      \draw[arr] (\bx, 6.20) -- (\bx, 6.65);
+      \fill[neuLine] (\bx, 6.40) circle (1.0pt);
+      \draw[arr, rounded corners=3pt] 
+        (\bx, 6.40) -- ({\bx-1.26}, 6.40) -- ({\bx-1.26}, 7.675) -- ({\bx-0.95}, 7.675);
+
+      \draw[box, draw=hidLine, fill=hidFill] ({\bx-1.15}, 6.65) rectangle ({\bx+1.15}, 7.15);
+      \node[font=\scriptsize\bfseries, text=hidLine] at (\bx, 6.90) {Feed Forward};
+
+      \draw[arr] (\bx, 7.15) -- (\bx, 7.50);
+      \draw[box, draw=neuLine, fill=neuFill] ({\bx-0.95}, 7.50) rectangle ({\bx+0.95}, 7.85);
+      \node[font=\tiny\bfseries, text=black] at (\bx, 7.675) {Add \& Norm};
+
+      % 堆叠层标注
+      \node[font=\tiny\bfseries, text=neuLine, fill=white, inner sep=1.5pt, rounded corners=2pt, draw=neuLine!50] 
+        at ({\bx+1.48}, 5.45) {$\times N$};
+
+      % 5. Linear + Softmax
+      \draw[arr] (\bx, 7.85) -- (\bx, 8.55);
+      \draw[line width=.75pt, draw=neuLine, fill=neuFill] (\bx, 8.90) ellipse (1.05 and 0.35);
+      \node[font=\scriptsize, text=neuLine] at (\bx, 8.90) {Linear\\$+$ Softmax};
+
+      % 6. 输出预测词元
+      \draw[arr] (\bx, 9.25) -- (\bx, 9.80);
+      \draw[line width=.8pt, draw=orLine, fill=orFillDark!85] (\bx, 10.22) circle (0.42);
+      \node[font=\footnotesize\bfseries, text=orLine!80!black] (predA\idx) at (\bx, 10.22) {$\predlb$};
+
+      % 7. 损失计算节点 L_t
+      \draw[arr, draw=outLine] (\bx, 10.64) -- (\bx, 11.07);
+      \node[circle, draw=outLine, fill=white, line width=0.8pt, minimum size=0.56cm, font=\scriptsize\bfseries, text=outLine] 
+        (lossA\idx) at (\bx, 11.35) {$\mathcal{L}_{\idx}$};
+
+      % 8. 真实目标 Ground Truth
+      \draw[line width=.8pt, draw=outLine, fill=outFill] (\bx, 12.60) circle (0.42);
+      \node[font=\footnotesize\bfseries, text=outLine] (gtA\idx) at (\bx, 12.60) {$\gtlb$};
+      \draw[line width=0.85pt, draw=outLine, dashed] (gtA\idx) -- (lossA\idx);
+    }
+
+    % Masked MHA 内部因果关注连线 (<= t)
+    \draw[-{Stealth[length=1.8mm]}, draw=orLine, dashed, line width=0.85pt] 
+      (4.05, 3.60) -- (2.85, 3.60) node[midway, above=1pt, font=\tiny\bfseries, text=orLine] {$\le t$};
+    \draw[-{Stealth[length=1.8mm]}, draw=orLine, dashed, line width=0.85pt] 
+      (7.55, 3.60) -- (6.35, 3.60);
+  \end{scope}
+
+  % =========================================================================
+  % 【右侧】Inference（自回归逐词生成：经典流畅走廊反馈回路）
+  % =========================================================================
+  \begin{scope}[shift={(11.8, 0)}]
+    \node[font=\Large\bfseries, text=black] at (5.2, 14.1) {Inference};
+
+    % 三个自回归时间步 (Step 1, Step 2, Step 3)
+    \foreach \idx/\bx/\inlb/\predlb in {
+      1/1.7/{\langle\mathrm{SOS}\rangle}/{\hat{y}_1},
+      2/5.2/{\hat{y}_1}/{\hat{y}_2},
+      3/8.7/{\hat{y}_2}/{\langle\mathrm{EOS}\rangle}
+    }{%
+      % 1. 底部当前生成的输入词元
+      \draw[line width=.8pt, draw=inLine, fill=inFill] (\bx, 0.60) circle (0.42);
+      \node[font=\footnotesize\bfseries, text=inLine] (inB\idx) at (\bx, 0.60) {$\inlb$};
+      \draw[arr] (\bx, 1.02) -- (\bx, 1.35);
+
+      % 2. 词嵌入层 (Embedding)
+      \draw[box, draw=outLine, fill=outFill] ({\bx-1.15}, 1.35) rectangle ({\bx+1.15}, 1.85);
+      \node[font=\scriptsize\bfseries, text=outLine] at (\bx, 1.60) {Embedding};
+      \draw[arr] (\bx, 1.85) -- (\bx, 2.18);
+
+      % 3. 位置编码 (PE) 与加号 (+)
+      \draw[line width=.65pt, draw=orLine, fill=white] (\bx, 2.40) circle (0.20);
+      \node[font=\tiny\bfseries, text=orLine] at (\bx, 2.40) {$+$};
+      \draw[line width=.55pt, draw=neuLine, fill=white] ({\bx-0.70}, 2.40) circle (0.20);
+      \draw[line width=.55pt, draw=neuLine] 
+        ({\bx-0.85}, 2.40) sin ({\bx-0.77}, 2.48) cos ({\bx-0.70}, 2.40) sin ({\bx-0.63}, 2.32) cos ({\bx-0.55}, 2.40);
+      \draw[arr] ({\bx-0.50}, 2.40) -- ({\bx-0.20}, 2.40);
+      \node[font=\tiny, text=neuLine, anchor=east] at ({\bx-0.90}, 2.40) {PE};
+
+      \draw[arr] (\bx, 2.60) -- (\bx, 3.35);
+
+      % 4. Decoder 宏模块 (包含完全模组化对齐的 3 个子层)
+      \draw[stackbox] ({\bx-1.48}, 2.80) rectangle ({\bx+1.48}, 8.10);
+      \draw[unit] ({\bx-1.38}, 2.90) rectangle ({\bx+1.38}, 8.00);
+
+      % ---------- 子层 1：Masked MHA ----------
+      \fill[neuLine] (\bx, 3.10) circle (1.0pt);
+      \draw[arr, rounded corners=3pt] 
+        (\bx, 3.10) -- ({\bx-1.26}, 3.10) -- ({\bx-1.26}, 4.375) -- ({\bx-0.95}, 4.375);
+
+      \draw[box, draw=orLine, fill=orFill] ({\bx-1.15}, 3.35) rectangle ({\bx+1.15}, 3.85);
+      \node[font=\scriptsize\bfseries, text=orLine] at (\bx, 3.60) {Masked MHA};
+
+      \draw[arr] (\bx, 3.85) -- (\bx, 4.20);
+      \draw[box, draw=neuLine, fill=neuFill] ({\bx-0.95}, 4.20) rectangle ({\bx+0.95}, 4.55);
+      \node[font=\tiny\bfseries, text=black] at (\bx, 4.375) {Add \& Norm};
+
+      % ---------- 子层 2：Cross MHA ----------
+      \draw[arr] (\bx, 4.55) -- (\bx, 5.00);
+      \fill[neuLine] (\bx, 4.75) circle (1.0pt);
+      \draw[arr, rounded corners=3pt] 
+        (\bx, 4.75) -- ({\bx-1.26}, 4.75) -- ({\bx-1.26}, 6.025) -- ({\bx-0.95}, 6.025);
+
+      \draw[box, draw=orLine, fill=orFill] ({\bx-1.15}, 5.00) rectangle ({\bx+1.15}, 5.50);
+      \node[font=\scriptsize\bfseries, text=orLine] at (\bx, 5.25) {Cross MHA};
+
+      \draw[arr] (\bx, 5.50) -- (\bx, 5.85);
+      \draw[box, draw=neuLine, fill=neuFill] ({\bx-0.95}, 5.85) rectangle ({\bx+0.95}, 6.20);
+      \node[font=\tiny\bfseries, text=black] at (\bx, 6.025) {Add \& Norm};
+
+      % ---------- 子层 3：Feed Forward ----------
+      \draw[arr] (\bx, 6.20) -- (\bx, 6.65);
+      \fill[neuLine] (\bx, 6.40) circle (1.0pt);
+      \draw[arr, rounded corners=3pt] 
+        (\bx, 6.40) -- ({\bx-1.26}, 6.40) -- ({\bx-1.26}, 7.675) -- ({\bx-0.95}, 7.675);
+
+      \draw[box, draw=hidLine, fill=hidFill] ({\bx-1.15}, 6.65) rectangle ({\bx+1.15}, 7.15);
+      \node[font=\scriptsize\bfseries, text=hidLine] at (\bx, 6.90) {Feed Forward};
+
+      \draw[arr] (\bx, 7.15) -- (\bx, 7.50);
+      \draw[box, draw=neuLine, fill=neuFill] ({\bx-0.95}, 7.50) rectangle ({\bx+0.95}, 7.85);
+      \node[font=\tiny\bfseries, text=black] at (\bx, 7.675) {Add \& Norm};
+
+      % 堆叠层标注
+      \node[font=\tiny\bfseries, text=neuLine, fill=white, inner sep=1.5pt, rounded corners=2pt, draw=neuLine!50] 
+        at ({\bx+1.48}, 5.45) {$\times N$};
+
+      % 5. Linear + Softmax
+      \draw[arr] (\bx, 7.85) -- (\bx, 8.55);
+      \draw[line width=.75pt, draw=neuLine, fill=neuFill] (\bx, 8.90) ellipse (1.05 and 0.35);
+      \node[font=\scriptsize, text=neuLine] at (\bx, 8.90) {Linear\\$+$ Softmax};
+
+      % 6. 输出预测 Token
+      \draw[arr] (\bx, 9.25) -- (\bx, 9.80);
+      \ifnum\idx=3
+        \draw[line width=.8pt, draw=outLine, fill=outFill] (\bx, 10.22) circle (0.42);
+        \node[font=\footnotesize\bfseries, text=outLine] (predB\idx) at (\bx, 10.22) {$\predlb$};
+      \else
+        \draw[line width=.8pt, draw=orLine, fill=orFillDark!85] (\bx, 10.22) circle (0.42);
+        \node[font=\footnotesize\bfseries, text=orLine!80!black] (predB\idx) at (\bx, 10.22) {$\predlb$};
+      \fi
+
+      % 底部步数标签
+      \node[font=\footnotesize\bfseries, text=neuLine] at (\bx, -0.20) {Step \idx};
+    }
+
+    % =======================================================================
+    % 核心自回归反馈弧（沿列间 5.4mm 走廊中心平滑俯冲落入输入端）
+    % =======================================================================
+    % Step 1 -> Step 2
+    \draw[arc] (2.12, 10.22) .. controls (3.30, 10.50) and (3.45, 1.20) .. (4.78, 0.60);
+
+    % Step 2 -> Step 3
+    \draw[arc] (5.62, 10.22) .. controls (6.80, 10.50) and (6.95, 1.20) .. (8.28, 0.60);
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

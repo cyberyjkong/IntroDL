@@ -1,0 +1,305 @@
+% !TEX root = ../../main.tex
+
+\chapter{GPT架构设计}
+
+最初的Seq2Seq模型主要基于RNN构建，Encoder和Decoder都需要按照时间步依次处理token，这不仅限制了并行计算能力，也使模型难以有效学习长距离依赖关系。后来，Transformer利用自注意力机制替代了传统的循环结构，不仅改善了长距离依赖的建模能力，还使模型能够在训练时并行处理序列中的多个位置，并在机器翻译等任务中取得了良好的效果。那么，既然Transformer能够替代Seq2Seq中的RNN，我们能不能采用类似的思路，将Transformer引入语言模型，用自注意力机制替代循环语言模型中的RNN，在保留预测下一个token这一目标的同时，改善传统循环结构存在的局限呢？
+
+\section{Decoder-Only架构}
+
+\begin{figure}[H]
+    \boxedimage[width=0.75\textwidth]{figures/part_04/p4_ch05/transformer_encoder_decoder.pdf}
+    \caption{Transformer的Encoder与Decoder结构。Encoder由多头自注意力、前馈网络和Add \& Norm组成；Decoder在此基础上引入掩码多头自注意力和交叉注意力，通过交叉注意力读取Encoder的输出。两者均由$N$个结构相同的网络层堆叠而成，图中省略了输入嵌入、位置编码和输出层等模块。}
+    \label{fig:transformer_encoder_decoder}
+\end{figure}
+
+如\cref{fig:transformer_encoder_decoder}所示，原始Transformer由Encoder和Decoder两部分组成。在机器翻译任务中，Encoder负责读取源语言序列，通过自注意力机制提取各个token之间的上下文信息；Decoder则结合已经生成的目标语言token和Encoder提供的信息，逐步预测下一个token，从而生成完整的翻译结果。
+
+对于自回归语言模型而言，其任务同样是根据已有的token逐步预测下一个token，因此，相比Transformer Encoder，Transformer Decoder显然更加适合这一任务。这是因为Decoder中的掩码多头自注意力能够限制每个位置只能关注自身及此前的token，避免利用未来的信息；而Encoder中的普通自注意力允许每个位置同时关注前后两侧的token，如果直接用于自回归语言建模，就可能导致未来信息泄露。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch05/decoder_only.pdf}
+    \caption{从原始Transformer到Decoder-Only架构的结构简化。左侧为Encoder-Decoder结构，Decoder通过掩码自注意力和交叉注意力生成目标序列；右侧移除Encoder及交叉注意力，仅保留掩码自注意力、前馈网络和Add \& Norm，根据历史token预测下一个token。灰色表示移除的模块。}
+    \label{fig:decoder_only}
+\end{figure}
+
+不过，原始Transformer Decoder还包含交叉注意力机制，这是因为Transformer最初是为机器翻译等序列转换任务设计的，Decoder需要通过交叉注意力获取Encoder提供的源序列信息。而自回归语言模型只需要利用文本自身的历史信息，并不存在需要单独编码的源序列，因此不再需要交叉注意力。这样，我们就可以移除Transformer中的Encoder，以及Decoder中专门用于读取Encoder输出的交叉注意力，保留掩码多头自注意力、前馈网络、残差连接和层归一化等模块。如\cref{fig:decoder_only}所示，这种仅保留Transformer解码器主干的网络结构，称为\textbf{Decoder-Only架构}。
+
+\subsection{输入表示}
+
+确定了Decoder-Only的基本结构以后，我们还需要进一步明确各个模块的具体组成，以及它们如何连接起来，构建一个完整的语言模型。首先需要解决的是输入表示：如何将原始文本转换为模型能够处理的向量呢？
+
+在原始Transformer中，输入文本首先经过分词，被转换为一系列token ID，再通过词嵌入层查询对应的向量。由于自注意力机制本身无法仅凭词嵌入确定token在序列中的位置，因此还需要引入位置信息。为此，原始Transformer采用正弦余弦位置编码，通过预先定义的数学函数为不同位置生成对应的向量，并将其与词嵌入相加，得到最终的输入表示。
+
+不过，正弦余弦位置编码虽然能够有效地提供位置信息，但每个位置对应的向量完全由数学公式决定，在训练过程中不会改变。既然词嵌入可以通过训练学习，那么位置向量是否也可以交给模型自行学习？这样，模型就不必局限于预先设定的位置编码规律，而是能够根据训练数据和具体任务，自主调整不同位置的表示，使位置嵌入更加灵活。沿着这一思路，我们可以不再使用固定的数学函数，而是为每个位置设置一个独立的可学习向量，并将其作为模型参数参与训练。这种方法称为\textbf{可学习位置嵌入（Learnable Position Embedding）}。需要注意的是，这并不意味着可学习位置嵌入一定优于正弦余弦位置编码，而是提供了另一种位置表示方式。
+
+假设输入序列共有$T$个token，经过分词后得到对应的token ID序列：
+$$
+U=(u_1,\ u_2,\ \ldots,\ u_T)
+$$
+其中，$u_i$表示第$i$个位置的token ID。为了将这些离散的编号转换为连续向量，模型首先构建一个可学习的\textbf{Token Embedding矩阵}。假设词表大小为$V$，模型的隐藏维度为$d$，那么该矩阵可以表示为：
+$$
+E\in\mathbb{R}^{V\times d}
+$$
+矩阵$E$共有$V$行，每一行对应词表中一个token的$d$维嵌入向量，这些向量的具体数值通过训练学习。得到嵌入矩阵后，我们就可以根据输入序列中的token ID，从矩阵$E$中取出对应的嵌入向量。由于输入序列共有$T$个token，因此需要取出$T$个向量，并按照原来的顺序排列，最终得到整个输入序列的词嵌入矩阵：
+$$
+X_{\mathrm{token}}\in\mathbb{R}^{T\times d}
+$$
+可以看到，完整的Token Embedding矩阵$E$包含词表中全部$V$个token的嵌入向量，而$X_{\mathrm{token}}$只包含当前输入序列对应的$T$个向量，因此其维度为$T\times d$。
+
+接下来，我们还需要为每个token提供位置信息。与词嵌入类似，模型同样构建一个可学习的\textbf{Position Embedding矩阵}。由于不同输入序列的长度可能不同，因此需要预先设定模型支持的最大上下文长度。假设这一长度为$C$，那么就需要为$C$个位置分别设置一个$d$维向量，构成位置嵌入矩阵：
+$$
+P\in\mathbb{R}^{C\times d}
+$$
+矩阵$P$共有$C$行，每一行对应一个位置的嵌入向量，这些向量不再由固定的正弦余弦函数计算，而是作为可学习参数，通过训练不断更新。例如，假设模型最多支持512个token，那么就需要为位置1到位置512分别设置一个向量。如果当前输入序列只有4个token，就取出前4个位置对应的向量；如果输入序列有10个token，则取出前10个位置对应的向量。因此，对于长度为$T$的输入序列，我们只需要从矩阵$P$中取出前$T$个位置的向量，并按照顺序排列，得到位置嵌入矩阵：
+$$
+X_{\mathrm{position}}\in\mathbb{R}^{T\times d}
+$$
+其中，$T\leq C$。因此，完整的Position Embedding矩阵$P$的维度为$C\times d$，而当前输入序列实际使用的位置嵌入矩阵的维度为$T\times d$。
+
+得到词嵌入矩阵和位置嵌入矩阵后，由于两者的维度均为$T\times d$，因此可以直接逐元素相加，将每个token的内容信息与位置信息结合起来，得到整个输入序列的最终表示：
+$$
+X^{(0)}=X_{\mathrm{token}}+X_{\mathrm{position}}\in\mathbb{R}^{T\times d}
+$$
+其中，上标$(0)$表示进入网络层之前的初始表示。对于第$i$个位置，这一操作相当于将对应的词嵌入向量$\mathbf e_i$和位置嵌入向量$\mathbf p_i$相加：
+$$
+\mathbf x_i^{(0)}=\mathbf e_i+\mathbf p_i
+$$
+因此，最终得到的输入矩阵$X^{(0)}$共有$T$行，每一行都是一个包含内容信息和位置信息的$d$维向量。
+
+\begin{figure}[H]
+    \boxedimage[width=0.75\textwidth]{figures/part_04/p4_ch05/input_embedding.pdf}
+    \caption{Decoder-Only架构的输入表示。根据token ID和位置索引，分别从Token Embedding矩阵和Position Embedding矩阵中获取对应向量，形成词嵌入矩阵$X_{\mathrm{token}}$和位置嵌入矩阵$X_{\mathrm{position}}$。两者维度均为$T\times d$，逐元素相加后得到最终输入矩阵$X^{(0)}$。}
+    \label{fig:input_embedding}
+\end{figure}
+
+如\cref{fig:input_embedding}所示，这种输入表示与原始Transformer的基本思路相同，都是将词嵌入与位置表示相加，区别在于这里采用了可学习位置嵌入，而不是固定的正弦余弦位置编码。
+
+\subsection{网络层结构}
+
+现在，我们得到了模型所需要的输入矩阵，接下来就可以将其送入Decoder-Only网络层，进一步提取序列中的上下文信息。由于自回归语言模型不需要独立的源序列，因此可以移除原始Transformer Decoder中的交叉注意力及其对应的Add \& Norm。这样，一个完整的Decoder-Only网络层就由掩码多头自注意力、Add \& Norm、前馈网络和Add \& Norm依次组成。
+
+这些模块的基本原理与原始Transformer Decoder相同，因此这里不再重复介绍。假设第$l$层的输入为$X^{(l-1)}\in\mathbb{R}^{T\times d}$，首先经过掩码多头自注意力：
+$$
+A^{(l)}=\operatorname{MaskedMHA}\bigl(X^{(l-1)}\bigr)
+$$
+随后，通过残差连接和层归一化得到：
+$$
+S^{(l)}=\operatorname{LN}\bigl(X^{(l-1)}+A^{(l)}\bigr)
+$$
+接下来，将其送入前馈网络：
+$$
+F^{(l)}=\operatorname{FFN}\bigl(S^{(l)}\bigr)
+$$
+最后，再经过一次残差连接和层归一化，得到该网络层的输出：
+$$
+X^{(l)}=\operatorname{LN}\bigl(S^{(l)}+F^{(l)}\bigr)
+$$
+其中，$\operatorname{MaskedMHA}$、$\operatorname{FFN}$和$\operatorname{LN}$分别表示掩码多头自注意力、前馈网络和层归一化。由于各个模块都保持输入与输出的隐藏维度不变，因此$X^{(l)}$仍然是一个$T\times d$的矩阵。需要注意的是，这里先进行残差相加，再执行层归一化，这种结构称为\textbf{Post-LN}，与原始Transformer Decoder采用的Add \& Norm顺序一致。
+
+不过，前馈网络的激活函数有一个值得关注的变化。原始Transformer采用ReLU作为激活函数，其计算方式为：
+$$
+\operatorname{ReLU}(x)=\max(0,x)
+$$
+ReLU的计算非常简单：当输入大于零时，直接保留原值；当输入小于零时，则将其置为零。虽然这种方式能够有效地引入非线性，但也存在一定的局限。由于ReLU在负半轴上的梯度始终为零，如果神经元长期处于负输入区域，就可能难以通过梯度更新恢复正常激活，这种现象通常称为\textbf{ReLU神经元死亡问题（Dying ReLU Problem）}。此外，ReLU在零点处不可导，函数的变化不够平滑。
+
+那么，我们能不能在保留非线性变换能力的同时，避免对所有负输入进行直接截断呢？我们可以不再简单地将输入分为保留和舍弃两种情况，而是根据输入的大小，为其分配一个连续变化的权重，使输出能够更加平滑地变化。这就是\textbf{GELU（Gaussian Error Linear Unit，高斯误差线性单元）}\footnote{GELU由Dan Hendrycks和Kevin Gimpel于2016年提出，详见论文\href{https://arxiv.org/abs/1606.08415}{\textit{Gaussian Error Linear Units (GELUs)}}。}的基本思想，其定义为：
+$$
+\operatorname{GELU}(x)=x\Phi(x)
+$$
+其中，$\Phi(x)$表示标准正态分布的累积分布函数，具体定义为：
+$$
+\Phi(x)=\frac{1}{\sqrt{2\pi}}\int_{-\infty}^{x}e^{-t^2/2}\,\mathrm{d}t
+$$
+$\Phi(x)$的取值介于0和1之间，随着$x$增大而逐渐接近1，随着$x$减小而逐渐接近0。因此，GELU能够根据输入大小进行平滑加权，而不是直接将所有负输入置零。如\cref{fig:relu_gelu}所示，当$x$为较大的正数时，GELU的输出逐渐接近$x$；当$x$为较大的负数时，其输出逐渐接近0。因此，GELU与ReLU的主要差异集中在零点附近：ReLU在零点处存在明显的转折，且负半轴的梯度恒为零；而GELU的函数及导数均连续变化，使部分负输入仍然能够产生非零输出和梯度。不过，当输入为较大的负数时，GELU的梯度同样会趋近于零，因此并不能完全避免梯度过小的问题。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch05/relu_gelu.pdf}
+    \caption{ReLU与GELU的函数及导数对比。ReLU将负输入直接置零，其导数在负半轴恒为零；GELU则根据输入大小进行平滑调整，其函数和导数均连续变化。其中，$\operatorname{erf}$表示误差函数（Error Function），与标准正态分布累积分布函数的关系为$\Phi(x)=\frac12[1+\operatorname{erf}(x/\sqrt{2})]$。}
+    \label{fig:relu_gelu}
+\end{figure}
+
+将GELU引入前馈网络后，其基本结构并没有发生变化，仍然由两层线性变换组成，只是将中间的ReLU替换为GELU。需要注意的是，前馈网络只在第一层线性变换之后使用GELU激活函数，为中间特征引入非线性；第二层则不再使用激活函数，而是直接将中间特征映射回原来的隐藏维度，使输出能够灵活地参与后续的残差连接和层归一化。对于第$l$层中第$i$个位置的输入向量$\mathbf s_i^{(l)}$，其计算过程可以表示为：
+$$
+\mathbf f_i^{(l)}=W_2\operatorname{GELU}\bigl(W_1\mathbf s_i^{(l)}+\mathbf b_1\bigr)+\mathbf b_2
+$$
+其中，$W_1$、$W_2$表示两层线性变换的权重，$\mathbf b_1$、$\mathbf b_2$为对应的偏置。前馈网络采用先升维、再降维的结构。例如，当隐藏维度$d=768$时，中间层可以设置为3072维，即每个位置的向量先从768维扩展到3072维，经过GELU激活后，再映射回768维。整个计算过程对各个位置独立进行，并共享同一套前馈网络参数。
+
+\begin{figure}[H]
+    \boxedimage[width=0.35\textwidth]{figures/part_04/p4_ch05/gpt1_block.pdf}
+    \caption{Decoder-Only架构中单个Transformer Block的结构。输入依次经过掩码多头自注意力、Add \& Norm、前馈网络和Add \& Norm，其中前馈网络采用Linear、GELU和Linear结构。两次层归一化均位于残差相加之后，整体采用Post-LN结构。}
+    \label{fig:gpt1_block}
+\end{figure}
+
+如\cref{fig:gpt1_block}所示，一个完整的Decoder-Only网络层由掩码多头自注意力和前馈网络组成，每个模块后面分别进行残差连接和层归一化。不过，仅使用一个Transformer Block，模型对上下文信息的处理能力仍然有限。因此，我们可以利用每个网络层输入与输出维度保持一致的特点，将多个结构相同的Transformer Block依次堆叠，使输入序列经过多层处理，逐步提取更加丰富的上下文信息。假设网络共有$L$层Transformer Block，那么整个计算过程可以表示为：
+$$
+X^{(l)}=\operatorname{Block}_l\bigl(X^{(l-1)}\bigr),\qquad l=1,2,\ldots,L
+$$
+其中，$X^{(0)}$为输入矩阵，$X^{(l)}$表示第$l$层的输出。需要注意的是，虽然各个Transformer Block具有相同的网络结构，但它们使用各自独立的可学习参数，并不共享权重。经过$L$层网络后，最终得到的隐藏表示为$X^{(L)}\in\mathbb{R}^{T\times d}$。
+
+我们可以构建一个由12层Transformer Block堆叠而成的语言模型，设置隐藏维度$d=768$，每层采用12个注意力头，每个注意力头的维度为64，前馈网络的中间维度为3072，最大上下文长度为512。经过12层网络处理后，最终得到：
+$$
+X^{(12)}\in\mathbb{R}^{T\times768}
+$$
+其中，$T\leq512$。虽然输入序列经过了12层网络，但其长度和隐藏维度始终保持不变，每个位置的向量则逐步融合了更加丰富的历史上下文信息。
+
+\subsection{网络输出}
+
+经过12层Transformer Block的处理，我们得到了最后一层的隐藏表示$X^{(12)}\in\mathbb{R}^{T\times768}$。不过，这些向量仍然只是各个位置的上下文特征，并不能直接表示下一个token的预测概率。那么，如何将这些隐藏表示转换为词表中各个token的概率分布呢？
+
+一种直接的方法，是在网络末端添加一个线性输出层，将每个位置的$d$维隐藏向量映射为$V$维向量，其中$V$表示词表大小。这样，每个位置就可以得到$V$个数值，分别对应词表中的各个token。不过，这也意味着输出层需要额外学习一个$d\times V$的权重矩阵。当词表规模较大时，这部分参数同样不可忽略。
+
+实际上，我们已经在输入端构建了一个Token Embedding矩阵$E\in\mathbb{R}^{V\times d}$，其中每一行对应词表中一个token的$d$维嵌入向量。既然输入和输出都围绕同一个词表展开，那么能否复用这个矩阵，而不是为输出层重新设置一套独立的参数呢？
+
+答案是可以的。输入时，我们根据token ID从矩阵$E$中查询对应的词嵌入向量；输出时，则可以使用矩阵$E$的转置$E^\top\in\mathbb{R}^{d\times V}$，将隐藏向量重新映射到词表维度。这种输入嵌入层与输出层共享参数的方式，称为\textbf{权重共享（Weight Tying）}。由于不需要额外学习一套独立的输出权重，因此能够减少模型的参数量。
+
+具体来说，我们可以将最后一层的隐藏表示$X^{(12)}$与词嵌入矩阵的转置$E^\top$进行矩阵乘法，得到：
+$$
+O=X^{(12)}E^\top\in\mathbb{R}^{T\times V}
+$$
+这样，矩阵$O$就包含了整个输入序列的预测分数，称为\textbf{Logits矩阵}。其中，每一行对应一个输入位置，每一列对应词表中的一个token，而第$i$行第$v$列的元素就表示模型在第$i$个位置对第$v$个token作为下一个token的预测分数。需要注意的是，这些分数尚未经过归一化，并不是真正的概率。
+
+那么，为什么通过这样的矩阵乘法，就能够得到词表中各个token的预测分数呢？实际上，矩阵$E$的每一行都存储着一个token对应的$d$维嵌入向量，将其转置后，每一列就对应词表中的一个token。因此，$X^{(12)}$的每一行与$E^\top$的每一列相乘并求和，就相当于计算当前位置的隐藏向量与某个token嵌入向量的点积。由于词表中共有$V$个token，因此每个位置都会得到$V$个分数，分别对应词表中的所有token。
+
+为了得到下一个token的概率分布，我们还需要对Logits矩阵的每一行分别执行Softmax：
+$$
+\Pi=\operatorname{Softmax}(O)\in\mathbb{R}^{T\times V}
+$$
+其中，Softmax沿词表维度计算，将每一行的$V$个预测分数转换为概率，使其总和为1。因此，矩阵$\Pi$的每一行都对应一个完整的概率分布，表示模型根据当前位置及此前的token，预测下一个token属于词表中各个token的概率。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch05/output_embedding.pdf}
+    \caption{Decoder-Only架构的输出计算。最后一层隐藏表示$X^{(12)}$与共享词嵌入矩阵的转置$E^\top$相乘，得到$T\times V$的Logits矩阵$O$，再沿词表维度执行Softmax，得到概率矩阵$\Pi$。其中，每一行表示对应位置对下一个token的预测概率分布。}
+    \label{fig:output_embedding}
+\end{figure}
+
+如\cref{fig:output_embedding}所示，整个输出计算通过矩阵乘法，同时得到输入序列中$T$个位置的预测结果。例如，当输入序列包含4个token时，模型就会得到4组概率分布，每组都包含词表中全部$V$个token的预测概率。由于采用了因果掩码，第$i$个位置的预测只能利用当前位置及此前的信息，而不会看到后续token的真实内容。
+
+需要注意的是，模型输出的是下一个token在整个词表上的概率分布，而不是直接输出一个确定的token。当我们希望模型根据当前输入继续生成文本时，只需要取出矩阵$\Pi$的最后一行，就能得到下一个token的预测概率，再根据这些概率选择实际生成的token。至于如何根据概率分布选择token，将在后续的文本生成章节进一步介绍。
+
+如\cref{fig:gpt1}所示，整个网络从输入到输出形成了一条完整的计算流程：首先通过词嵌入和可学习位置嵌入构建输入表示，再经过12层Transformer Block提取上下文信息，最后通过线性映射和Softmax得到各个位置对下一个token的预测概率。至此，我们便完成了一个Decoder-Only语言模型的网络架构设计。
+
+那么，这样一个Decoder-Only语言模型大约包含多少可学习参数呢？首先，我们需要明确模型的参数主要分布在哪些部分。输入端的Token Embedding和Position Embedding虽然只需要通过查表获取对应向量，但两个嵌入矩阵本身都是可学习参数。此外，Transformer Block中的多头自注意力和前馈网络也包含大量权重参数。相比之下，残差相加、GELU激活函数和Softmax等操作本身不包含可学习参数，而层归一化虽然包含少量可学习参数，但其数量相对较少。
+
+我们先计算输入嵌入部分的参数量。假设词表大小为$V$，隐藏维度为$d$，最大上下文长度为$C$，那么Token Embedding矩阵$E\in\mathbb{R}^{V\times d}$包含$Vd$个参数，而Position Embedding矩阵$P\in\mathbb{R}^{C\times d}$包含$Cd$个参数。因此，输入嵌入部分的参数量为：
+$$
+N_{\mathrm{embedding}}=Vd+Cd
+$$
+接下来，计算Transformer Block中的参数量。对于隐藏维度为$d$的网络层，掩码多头自注意力需要分别对输入进行$Q$、$K$、$V$三组线性映射，并在多头注意力计算后进行一次输出映射。这四组线性变换的主要权重矩阵均为$d\times d$，因此多头自注意力的主要权重参数量为$4d^2$。
+
+前馈网络则包含两层线性变换，首先将隐藏维度从$d$扩展为$4d$，再映射回$d$，对应的权重矩阵分别为$d\times4d$和$4d\times d$。由于GELU激活函数本身不包含可学习参数，因此前馈网络的主要权重参数量为$8d^2$。将两部分相加，单个Transformer Block的主要权重参数量为：
+$$
+N_{\mathrm{block}}\approx4d^2+8d^2=12d^2
+$$
+如果整个网络由$L$层Transformer Block堆叠而成，那么这些网络层的主要权重参数量约为$12Ld^2$。再加上输入端的两个嵌入矩阵，就可以得到整个模型的参数量。由于输出层采用权重共享，直接复用Token Embedding矩阵的转置，因此不需要再额外学习一个独立的$d\times V$输出权重矩阵。最终，模型的总参数量可以粗略估计为：
+$$
+N_{\mathrm{param}}\approx12Ld^2+Vd+Cd
+$$
+其中，该公式忽略了线性层偏置和层归一化中的可学习参数，因此只是近似估计。可以看到，模型参数主要集中在Transformer Block和Token Embedding中。此外，由于Transformer Block的主要权重参数量与$d^2$成正比，因此增大隐藏维度会使模型参数量迅速增长。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch05/gpt1.pdf}
+    \caption{GPT-1的整体架构。输入token经过词嵌入、可学习位置嵌入及12层Transformer Block，再通过共享权重的输出映射和Softmax得到各位置的预测概率。模型隐藏维度为768，包含12个注意力头，前馈网络中间维度为3072，最大上下文长度为512。}
+    \label{fig:gpt1}
+\end{figure}
+
+实际上，我们刚刚构建的Decoder-Only网络，就是\textbf{GPT-1}\footnote{GPT-1由OpenAI的Alec Radford等研究人员于2018年提出，详见论文\href{https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf}{\emph{Improving Language Understanding by Generative Pre-Training}}。}的基本网络架构。GPT是\textbf{生成式预训练Transformer（Generative Pre-trained Transformer）}的缩写，其中“生成式”强调通过预测下一个token进行语言建模，“预训练”则表示模型先通过大规模文本学习语言规律。GPT-1采用12层Transformer Block，隐藏维度为768，每层包含12个注意力头，前馈网络的中间维度为3072，最大上下文长度为512个token，总参数量约为\textbf{1.17亿（117M）}。将这些配置代入参数量估算公式，取$L=12$、$d=768$、$C=512$，词表大小约为4万，可以得到：
+$$
+\begin{aligned}
+N_{\mathrm{param}}&\approx12Ld^2+Vd+Cd\\
+&=12\times12\times768^2+40000\times768+512\times768\\
+&\approx1.16\times10^8
+\end{aligned}
+$$
+可以看到，估算得到的参数量约为\textbf{1.16亿}，与GPT-1实际的1.17亿参数非常接近。两者的差异主要来自估算时忽略的偏置、层归一化参数以及词表大小的近似取值。
+
+\section{GPT架构的演进}
+
+与BERT类似，GPT-1同样采用了\textbf{预训练与微调（Pre-training and Fine-tuning）}的训练方式：首先利用大规模无标签文本进行自回归语言模型预训练，再针对具体的下游任务进行有监督微调。2018年，OpenAI发表GPT-1后，该模型在自然语言推理、阅读理解和文本分类等多项任务中取得了良好的效果，证明了基于Decoder-Only Transformer的生成式预训练语言模型具有较强的应用潜力。这里需要注意一个时间顺序：虽然我们先介绍了BERT，但实际上，GPT-1发表于2018年6月，早于2018年10月提出的BERT。
+
+当时，OpenAI的首席科学家Ilya Sutskever对语言模型的发展有一个重要判断：随着模型规模不断扩大，模型的能力也有望持续提升。他相信，更大的神经网络有望从更多训练数据中学习更加丰富的语言规律，因此持续增加模型参数量、训练数据和计算资源，可能是提升语言模型能力的重要方向\footnote{这一关于模型规模的直觉，后来得到了缩放定律（Scaling Laws）研究的支持。2020年，OpenAI的Jared Kaplan等研究人员在论文\href{https://openai.com/index/scaling-laws-for-neural-language-models/}{\textit{Scaling Laws for Neural Language Models}}中，通过系统实验揭示了语言模型的预测损失与参数规模、训练数据量及计算量之间的经验规律。}。沿着这一思路，2019年，OpenAI在论文\href{https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf}{\textit{Language Models are Unsupervised Multitask Learners}}中提出了\textbf{GPT-2}，其最大版本的参数量达到15亿，约为GPT-1的13倍。2020年，OpenAI又在论文\href{https://proceedings.neurips.cc/paper/2020/file/1457c0d6bfcb4967418bfb8ac142f64a-Paper.pdf}{\textit{Language Models are Few-Shot Learners}}中提出了\textbf{GPT-3}，最大版本的参数量进一步增长至1750亿，约为GPT-2的117倍。
+
+\begin{table}[H]
+    \centering
+    \caption{GPT-1、GPT-2和GPT-3代表性版本的架构配置及模型开放情况对比。}
+    \label{tab:gpt_123}
+    \begin{tabular}{cccccccc}
+        \toprule
+        模型 & 年份 & 参数量 & Block层数 & 隐藏维度 & 注意力头数 & 上下文长度 & 代码与权重 \\
+        \midrule
+        GPT-1 & 2018 & 117M & 12 & 768 & 12 & 512 & \href{https://github.com/openai/finetune-transformer-lm}{GitHub} \\
+        GPT-2 & 2019 & 1.5B & 48 & 1600 & 25 & 1024 & \href{https://github.com/openai/gpt-2}{GitHub} \\
+        GPT-3 & 2020 & 175B & 96 & 12288 & 96 & 2048 & 未公开权重 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+从\cref{tab:gpt_123}可以看到，GPT系列在网络层数、隐藏维度和上下文长度等方面都经历了显著扩展。不过，GPT系列的演进并不只是简单地扩大模型规模。为了支持更深的网络和更长的输入序列，GPT-2和GPT-3还对层归一化位置、输入表示以及注意力结构等细节进行了改进。
+
+\subsection{GPT-2}
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch05/gpt2.pdf}
+    \caption{GPT-2的整体网络架构。模型采用48层Transformer Block，每层包含掩码多头自注意力和前馈网络，并将LayerNorm放置在子模块之前，形成Pre-LN结构。全部Block之后额外添加Final LayerNorm，输出层与Token Embedding共享权重。模型隐藏维度为1600，包含25个注意力头，最大上下文长度为1024个token。}
+    \label{fig:gpt2}
+\end{figure}
+
+如\cref{fig:gpt2}所示，GPT-2的整体架构与GPT-1基本一致，仍然采用Decoder-Only结构，通过多层Transformer Block提取上下文信息，并利用输出层预测下一个token。不过，两者在网络层内部有一个明显的区别：LayerNorm的位置发生了改变。GPT-1采用\textbf{Post-LN}结构，即先执行注意力计算，再将结果与残差相加，最后进行LayerNorm；而GPT-2则采用\textbf{Pre-LN}结构，将LayerNorm移动到注意力模块之前，再将模块输出与原始输入相加。以掩码多头自注意力为例，两种结构可以分别表示为：
+$$
+\begin{aligned}
+\text{Post-LN:}\quad Y&=\operatorname{LN}\bigl(X+\operatorname{MaskedMHA}(X)\bigr),\\
+\text{Pre-LN:}\quad Y&=X+\operatorname{MaskedMHA}\bigl(\operatorname{LN}(X)\bigr).
+\end{aligned}
+$$
+前馈网络同样遵循这一调整：先对输入进行LayerNorm，再经过前馈网络，最后与残差输入相加。此外，由于Pre-LN结构在每个Block末端不再执行层归一化，GPT-2还在全部Transformer Block堆叠结束后，额外添加了一次\textbf{最终层归一化（Final LayerNorm）}。
+
+那么，为什么要调整LayerNorm的位置呢？主要原因与深层网络的梯度传播和训练稳定性有关。在Post-LN结构中，每次残差相加之后都需要经过LayerNorm，因此即使信息沿着残差连接传递，也仍然需要通过归一化操作。当网络层数不断增加时，这些连续的归一化操作可能使梯度传播和网络优化变得更加困难。而在Pre-LN结构中，LayerNorm被移动到子模块的输入端，残差连接则直接将原始输入与子模块输出相加。这样，在反向传播过程中，梯度可以沿着残差分支更加直接地向前传递，而不必经过每个Block末端的LayerNorm，从而有助于缓解深层网络中的梯度传播问题，提高训练稳定性。需要注意的是，Pre-LN并不是取消了LayerNorm，而是改变了它与残差连接的先后顺序，使归一化主要作用于注意力模块和前馈网络的输入，同时保留更加直接的残差路径。
+
+除了LayerNorm的位置，GPT-2还进行了其他几项改进。首先，为了减轻深层网络中残差分支输出不断累积带来的影响，GPT-2调整了参数初始化方式，对相关残差层权重采用与残差层数平方根成反比的缩放因子$1/\sqrt{N}$，以改善训练初期的稳定性。其次，在输入表示方面，GPT-2采用\textbf{字节级BPE（Byte-Level BPE）}分词方案。与通常从字符等符号开始合并的BPE不同，Byte-Level BPE首先将文本转换为UTF-8字节序列，再以字节为基础，通过BPE算法逐步合并高频的相邻符号。例如，英文字母通常对应一个字节，而中文汉字通常需要三个字节表示。由于任意文本都可以转换为字节序列，因此这种方式能够覆盖各种语言和特殊字符，避免因词表中不存在某个字符而产生未知词。需要注意的是，最终生成的token并不一定对应单个字节，也可以由多个字节合并而成。GPT-2的词表大小为50,257，同时将最大上下文长度从512个token增加到1024个token，使模型能够利用更长的历史信息。通过这些改进，GPT-2在保留Decoder-Only基本架构的同时，调整了网络层的归一化方式与参数初始化策略，并进一步扩展了输入表示和上下文长度，为构建更大规模的语言模型奠定了基础。
+
+\subsection{GPT-3}
+
+如\cref{fig:gpt3}所示，GPT-3的整体架构与GPT-2几乎相同，仍然采用Decoder-Only结构，并保留了Pre-LN、可学习位置嵌入和最终层归一化等设计。两者的主要区别在于模型规模和注意力结构：GPT-3进一步增加了Transformer Block的数量、隐藏维度和上下文长度，同时对部分网络层的注意力计算方式进行了调整。因此，GPT-3所需的计算资源也显著增加，尤其是自注意力机制的计算开销。对于输入序列中的每个位置，都需要计算它与当前位置及之前所有token的注意力分数。例如，当输入序列包含100个token时，第100个位置需要计算与前100个位置的注意力分数；如果序列长度增加到1000，第1000个位置就需要计算与前1000个位置的注意力分数。由于整个序列中的各个位置都需要进行类似的计算，因此对于长度为$T$的序列，注意力分数矩阵的大小为$T\times T$，其元素数量随序列长度呈平方增长。例如，GPT-3将最大上下文长度从1024增加到2048个token，当输入达到最大长度时，注意力分数矩阵的元素数量就会增加到原来的4倍，进一步加重计算和存储负担。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch05/gpt3.pdf}
+    \caption{GPT-3的整体网络架构。模型采用96层Transformer Block，延续GPT-2的Pre-LN结构，并在全部网络层之后添加Final LayerNorm。不同网络层交替采用稠密注意力和局部带状稀疏注意力。模型隐藏维度为12288，包含96个注意力头，最大上下文长度为2048个token。}
+    \label{fig:gpt3}
+\end{figure}
+
+那么，是否每个位置都必须直接关注此前的所有token呢？实际上，并非所有网络层都需要计算完整的注意力矩阵。我们可以让部分网络层只关注附近的一部分历史位置，从而减少需要计算的注意力连接，这就是\textbf{稀疏注意力（Sparse Attention）}的基本思想。其中，一种比较直观的实现方式是\textbf{局部带状稀疏注意力（Locally Banded Sparse Attention）}：对于序列中的每个位置，不再关注此前所有token，而是只关注当前位置及附近一定范围内的历史token。
+
+假设局部注意力窗口大小为$k$，那么第$i$个位置只能关注当前位置及之前最多$k-1$个位置，而不能关注更早的位置。例如，当$k=3$时，第6个token只能关注第4、5、6个token，而不能直接关注第1、2、3个token。这种限制可以通过\textbf{局部带状掩码（Banded Mask）}实现。对于注意力分数矩阵中的第$i$行、第$j$列，掩码定义为：
+$$
+M_{\mathrm{band}}(i,j)=
+\begin{cases}
+0, & \max(1,i-k+1)\leq j\leq i,\\
+-\infty, & \text{其他位置}.
+\end{cases}
+$$
+其中，允许关注的位置对应的掩码值为0，而未来位置以及超出局部窗口的历史位置对应的掩码值为$-\infty$。因此，只需要在Softmax之前将该掩码加入注意力分数矩阵，就可以屏蔽不允许关注的位置。局部带状稀疏注意力的计算过程可以表示为：
+$$
+Z=\operatorname{Softmax}\left(\frac{QK^\top}{\sqrt{d_k}}+M_{\mathrm{band}}\right)V
+$$
+可以看到，局部带状稀疏注意力仍然采用缩放点积注意力的基本计算方式，区别主要在于掩码的设计。普通因果掩码只屏蔽未来位置，而局部带状掩码不仅屏蔽未来位置，还会屏蔽超出窗口范围的历史位置。经过Softmax后，这些位置的注意力权重均为0，只有局部窗口内的Value向量会参与最终的加权求和。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch05/sparse.pdf}
+    \caption{完整自注意力、因果自注意力与局部带状稀疏注意力的计算对比。上方为双向自注意力，所有位置之间均可计算注意力；中间为因果自注意力，通过掩码屏蔽未来位置；下方为局部带状稀疏注意力，进一步将可见范围限制在主对角线及其下方宽度为$k$的带状区域内。三者均通过缩放点积、Softmax和Value加权求和得到输出，区别在于注意力分数的可见范围。}
+    \label{fig:sparse}
+\end{figure}
+
+如\cref{fig:sparse}所示，三种注意力机制采用相同的基本计算流程，但允许关注的位置有所不同。完整自注意力允许每个位置关注序列中的所有token，因此注意力权重矩阵中的所有位置都可以具有非零权重；因果自注意力通过掩码屏蔽未来位置，使注意力权重集中在主对角线及其下方的三角区域；局部带状稀疏注意力则进一步缩小这一范围，只保留主对角线附近宽度为$k$的带状区域。由于Softmax会将被屏蔽位置的注意力权重置为0，因此这些位置不再对最终输出产生贡献。例如，当$k=3$时，第6个位置的输出可以表示为：
+$$
+\mathbf z_6=\alpha_{6,4}\mathbf v_4+\alpha_{6,5}\mathbf v_5+\alpha_{6,6}\mathbf v_6
+$$
+其中，$\alpha_{6,4}$、$\alpha_{6,5}$和$\alpha_{6,6}$分别表示第6个位置对第4、5、6个位置的注意力权重。相比普通因果自注意力需要对前6个位置（包含当前位置）的Value向量进行加权，局部带状稀疏注意力只需要考虑其中3个位置。
+
+不过，加入带状掩码并不意味着计算量会自动减少。如果仍然先计算完整的$QK^\top$，得到$T\times T$的注意力分数矩阵，再通过掩码屏蔽其中的大部分位置，那么这些被屏蔽位置的分数实际上已经完成了计算，并没有真正节省运算量。要发挥稀疏注意力的效率优势，需要在具体实现中直接跳过不允许关注的位置。例如，对于第$i$个位置，只计算其Query与局部窗口内Key的点积，再对这些分数执行Softmax，并利用对应的Value向量进行加权求和，而不必生成完整的注意力矩阵。这样一来，普通因果自注意力需要处理的注意力分数数量级为$T^2$，而局部带状稀疏注意力最多只需要处理$Tk$个分数。当窗口大小$k$远小于序列长度$T$时，注意力分数计算的复杂度便可以从$O(T^2d_k)$降低至$O(Tkd_k)$，同时减少注意力权重的存储开销。需要注意的是，这种优化针对的是注意力计算过程，并不会减少Q、K、V等线性映射中的可学习参数，因此模型的参数量基本保持不变。
+
+当然，如果所有网络层都采用局部带状稀疏注意力，那么每个位置在单层中只能直接获取附近的信息，远距离位置之间的信息交互就会受到限制。因此，GPT-3并没有将所有注意力层都替换为局部稀疏注意力，而是交替使用稠密注意力（Dense Attention）和局部带状稀疏注意力。其中，稠密注意力层仍然采用普通因果自注意力，允许每个位置关注全部历史token；局部稀疏注意力层则限制关注范围，以减少部分网络层的计算开销。通过这种方式，GPT-3在保留长距离信息交互能力的同时，也能够利用稀疏注意力降低部分计算开销。
+
+随着GPT系列及其他语言模型的不断发展，模型参数量从最初的亿级逐渐增长到千亿级，甚至在后续研究中突破万亿级。与此同时，借助大规模文本数据进行训练，模型展现出了越来越强的语言理解与生成能力。这类具有庞大参数规模、能够处理多种自然语言任务的模型，称为\textbf{大语言模型（Large Language Model，LLM）}。
+
+% \begin{quote}
+% 至此，我们已经了解了GPT的整体架构及其主要改进。那么，GPT究竟是如何进行预训练的呢？
+% \end{quote}

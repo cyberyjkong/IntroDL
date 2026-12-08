@@ -1,0 +1,163 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== 配色规范（全书严格统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（输入 Token 与可见位置）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（第4位置重点依赖路径高亮）
+\definecolor{orFillLight}{RGB}{253,240,224}  % 浅奶油杏
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（RNN 单元与常规注意力路径）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{neuFill}{RGB}{232,232,232}      % 浅银灰色（未来位置掩码与分割线）
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arrIn/.style={-{Stealth[length=1.9mm, width=1.5mm]}, line width=0.8pt, draw=inLine},
+    arrHid/.style={-{Stealth[length=1.9mm, width=1.5mm]}, line width=0.8pt, draw=hidLine},
+    arrFocus/.style={-{Stealth[length=2.2mm, width=1.7mm]}, line width=1.2pt, draw=orLine},
+    arrBg/.style={-{Stealth[length=1.8mm, width=1.4mm]}, line width=0.7pt, draw=hidLine!45},
+    % 输入 Token 微胶囊
+    tokbox/.style={rounded corners=2.6pt, draw=inLine, fill=inFill, line width=0.75pt, minimum height=0.48cm, minimum width=1.08cm, font=\footnotesize\bfseries, text=inLine!95!black},
+    % RNN 单元与输出节点
+    rnncell/.style={rounded corners=3pt, draw=hidLine, fill=hidFill!75, line width=0.85pt, minimum height=0.54cm, minimum width=1.08cm, font=\footnotesize\bfseries, text=hidLine},
+    statebox/.style={rounded corners=2.6pt, draw=hidLine, fill=hidFill!45, line width=0.75pt, minimum height=0.46cm, minimum width=1.08cm, font=\footnotesize\bfseries, text=hidLine},
+    focusbox/.style={rounded corners=2.6pt, draw=orLine, fill=orFillDark!85, line width=0.9pt, minimum height=0.46cm, minimum width=1.08cm, font=\footnotesize\bfseries, text=orLine!95!black},
+    % 左侧层级标签
+    rowlbl/.style={font=\footnotesize\bfseries, anchor=east}
+  ]
+
+  % =========================================================================
+  % 【上半部分】RNN：按时间顺序逐步传递隐藏状态 (y: 4.80 ~ 8.35)
+  % 四列时间步中心严格对齐于 x = 1.80, 3.80, 5.80, 7.80
+  % =========================================================================
+  \node[font=\footnotesize\bfseries, text=black!90] at (4.80, 8.22)
+    {Recurrent Neural Network \ (Sequential Dependency)};
+
+  % 左侧层级导航标签 (严格右对齐于 x = 0.85)
+  \node[rowlbl, text=hidLine] at (0.85, 7.52) {Output};
+  \node[rowlbl, text=hidLine] at (0.85, 6.50) {RNN Cells};
+  \node[rowlbl, text=inLine]  at (0.85, 5.34) {Input};
+
+  % 1. 输入词元序列 (x_1, x_2, x_3, x_4)
+  \foreach \i/\xpos in {1/1.80, 2/3.80, 3/5.80, 4/7.80} {
+    \node[tokbox] (r_in\i) at (\xpos, 5.34) {$x_{\i}$};
+    \node[font=\scriptsize\bfseries, text=neuLine!85!black] at (\xpos, 4.86) {$t=\i$};
+  }
+
+  % 2. 四个按时间步排列的 RNN 单元
+  \foreach \i/\xpos in {1/1.80, 2/3.80, 3/5.80, 4/7.80} {
+    \node[rnncell] (rnn\i) at (\xpos, 6.50) {RNN};
+    \draw[arrIn] (r_in\i.north) -- (rnn\i.south);
+  }
+
+  % 3. 隐藏状态横向递归链（强调第4位置依赖第3位置隐藏状态 h_3）
+  \draw[arrHid] (rnn1.east) -- (rnn2.west)
+    node[midway, above=3.5pt, font=\scriptsize\bfseries, text=hidLine] {$\mathbf{h}_1$};
+  \draw[arrHid] (rnn2.east) -- (rnn3.west)
+    node[midway, above=3.5pt, font=\scriptsize\bfseries, text=hidLine] {$\mathbf{h}_2$};
+  \draw[arrFocus] (rnn3.east) -- (rnn4.west)
+    node[midway, above=4pt, font=\scriptsize\bfseries, text=orLine] {$\mathbf{h}_3$};
+
+  % 4. 各时间步隐藏状态输出（高亮第4位置 h_4）
+  \foreach \i/\xpos in {1/1.80, 2/3.80, 3/5.80} {
+    \node[statebox] (r_out\i) at (\xpos, 7.52) {$\mathbf{h}_{\i}$};
+    \draw[arrHid] (rnn\i.north) -- (r_out\i.south);
+  }
+  \node[focusbox] (r_out4) at (7.80, 7.52) {$\mathbf{h}_4$};
+  \draw[arrFocus] (rnn4.north) -- (r_out4.south);
+
+  % 右侧串行瓶颈单行提示框 (中心对齐于 x = 10.48, y = 6.50)
+  \node[rounded corners=3.5pt, draw=orLine!85, fill=orFillLight, line width=0.8pt,
+        minimum width=3.48cm, minimum height=0.62cm,
+        font=\scriptsize\bfseries, text=orLine!95!black]
+    at (10.48, 6.50) {Sequential Bottleneck};
+
+  % =========================================================================
+  % 【下半部分】因果自注意力：并行直连历史位置 + 右侧可见性矩阵 (y: 0.20 ~ 4.15)
+  % =========================================================================
+  \node[font=\footnotesize\bfseries, text=black!90] at (4.80, 4.02)
+    {Causal Self-Attention \ (Parallel Direct Access)};
+
+  % 左侧层级导航标签 (与上半部分严格垂直对齐于 x = 0.85)
+  \node[rowlbl, text=hidLine] at (0.85, 3.16) {Output};
+  \node[rowlbl, text=inLine]  at (0.85, 0.72) {Input};
+
+  % 1. 同一层输入端排列完全相同的四个词元 (x_1, x_2, x_3, x_4)
+  \foreach \i/\xpos in {1/1.80, 2/3.80, 3/5.80, 4/7.80} {
+    \node[tokbox] (a_in\i) at (\xpos, 0.72) {$x_{\i}$};
+    \node[font=\scriptsize\bfseries, text=neuLine!85!black] at (\xpos, 0.24) {$t=\i$};
+  }
+
+  % 2. 输出层表示节点（无横向隐藏状态递归链）
+  \foreach \i/\xpos in {1/1.80, 2/3.80, 3/5.80} {
+    \node[statebox] (a_out\i) at (\xpos, 3.16) {$\mathbf{y}_{\i}$};
+  }
+  \node[focusbox] (a_out4) at (7.80, 3.16) {$\mathbf{y}_4$};
+
+  % 3. 因果自注意力连接箭头：全部从下方框顶部正中出发，指向对应上方框底部正中
+  \foreach \i in {1,2,3} {
+    \foreach \j in {1,2,3} {
+      \ifnum\j>\i\else
+        \draw[arrBg] (a_in\j.north) -- (a_out\i.south);
+      \fi
+    }
+  }
+  % 第 4 个位置直接并行连接到第 1 至第 4 个位置（暖橙色加粗强调）
+  \foreach \j in {1,2,3,4} {
+    \draw[arrFocus] (a_in\j.north) -- (a_out4.south);
+  }
+
+  % =========================================================================
+  % 【右侧小型三角形可见性矩阵】x: 9.52 ~ 11.44, y: 1.18 ~ 3.10 (中心 x = 10.48)
+  % =========================================================================
+  \node[font=\footnotesize\bfseries, text=black!90] at (10.48, 4.02) {Visibility Matrix};
+  \node[font=\scriptsize\bfseries, text=neuLine] at (10.48, 3.60) {Key};
+
+  % 列索引 1..4
+  \foreach \c in {1,...,4} {
+    \node[font=\scriptsize\bfseries, text=neuLine] at ({9.52 + (\c - 0.5)*0.48}, 3.28) {$\c$};
+  }
+
+  % 行标签 Query 与行索引 1..4
+  \node[font=\scriptsize\bfseries, text=neuLine, rotate=90] at (8.96, 2.14) {Query};
+  \foreach \r in {1,...,4} {
+    \node[font=\scriptsize\bfseries, text=neuLine, anchor=east] at (9.38, {3.10 - (\r - 0.5)*0.48}) {$\r$};
+  }
+
+  % 绘制 4x4 下三角可见性矩阵（纯色分格，框内无文字）
+  \foreach \r in {0,...,3} {
+    \foreach \c in {0,...,3} {
+      \ifnum\c>\r
+        % 未来位置不可见（灰色）
+        \fill[neuFill!85] ({9.52 + \c*0.48}, {2.62 - \r*0.48}) rectangle ++(0.48, 0.48);
+      \else
+        % 允许关注的历史及当前位置（绿色）
+        \ifnum\r=3
+          \fill[inFill] ({9.52 + \c*0.48}, {2.62 - \r*0.48}) rectangle ++(0.48, 0.48);
+        \else
+          \fill[inFill!75] ({9.52 + \c*0.48}, {2.62 - \r*0.48}) rectangle ++(0.48, 0.48);
+        \fi
+      \fi
+      \draw[line width=0.45pt, draw=neuLine!60] ({9.52 + \c*0.48}, {2.62 - \r*0.48}) rectangle ++(0.48, 0.48);
+    }
+  }
+  \draw[line width=0.8pt, draw=neuLine!85] (9.52, 1.18) rectangle (11.44, 3.10);
+
+  % 矩阵下方居中图例（绿色 = Visible，灰色 = Masked）
+  \draw[fill=inFill!85, draw=inLine, line width=0.6pt] (9.22, 0.54) rectangle ++(0.24, 0.22);
+  \node[font=\scriptsize\bfseries, text=inLine, anchor=west] at (9.54, 0.65) {Visible};
+
+  \draw[fill=neuFill!85, draw=neuLine, line width=0.6pt] (10.62, 0.54) rectangle ++(0.24, 0.22);
+  \node[font=\scriptsize\bfseries, text=neuLine!90!black, anchor=west] at (10.94, 0.65) {Masked};
+
+\end{tikzpicture}
+\end{document}

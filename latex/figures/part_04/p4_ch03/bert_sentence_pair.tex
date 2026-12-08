@@ -1,0 +1,120 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc, decorations.pathreplacing}
+
+% ========== 配色规范（全书严格统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（Sentence A）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（特殊标记 [CLS] / [SEP]）
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（Sentence B）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{neuFill}{RGB}{232,232,232}      % 浅银灰色（Token IDs 与边框）
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=neuLine},
+    arrOr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.85pt, draw=orLine},
+    % 原始句子框
+    sentA/.style={rounded corners=4pt, draw=inLine, fill=inFill!55, line width=0.8pt, minimum height=0.62cm, minimum width=3.90cm, font=\footnotesize\bfseries, text=inLine!90!black},
+    sentB/.style={rounded corners=4pt, draw=hidLine, fill=hidFill!55, line width=0.8pt, minimum height=0.62cm, minimum width=4.20cm, font=\footnotesize\bfseries, text=hidLine!90!black},
+    % Token 节点（统一宽度 1.44cm，步长 1.62cm）
+    tokSpec/.style={rounded corners=3pt, draw=orLine, fill=orFillDark, line width=0.85pt, minimum height=0.58cm, minimum width=1.44cm, font=\footnotesize\bfseries\ttfamily, text=orLine!95!black},
+    tokA/.style={rounded corners=3pt, draw=inLine, fill=inFill, line width=0.75pt, minimum height=0.58cm, minimum width=1.44cm, font=\footnotesize\ttfamily, text=inLine!95!black},
+    tokB/.style={rounded corners=3pt, draw=hidLine, fill=hidFill, line width=0.75pt, minimum height=0.58cm, minimum width=1.44cm, font=\footnotesize\ttfamily, text=hidLine!95!black},
+    % Token ID 节点
+    idbox/.style={rounded corners=2.5pt, draw=neuLine!75, fill=neuFill!55, line width=0.65pt, minimum height=0.52cm, minimum width=1.44cm, font=\scriptsize\ttfamily, text=neuLine!85!black},
+    % 左侧层级标题
+    rowlbl/.style={font=\footnotesize\bfseries, text=black!85, anchor=east}
+  ]
+
+  % =========================================================================
+  % 【左侧层级导航标签】严格右对齐于 x = -1.15
+  % =========================================================================
+  \node[rowlbl] at (-1.15, 3.85) {Input Sentences};
+  \node[rowlbl] at (-1.15, 1.95) {Token Sequence};
+  \node[rowlbl] at (-1.15, 0.62) {Token IDs};
+
+  % =========================================================================
+  % 【第一层：原始输入句子】y = 3.85
+  % =========================================================================
+  % Sentence A（居中于 x = 3.24）
+  \node[font=\scriptsize\bfseries, text=inLine] at (3.24, 4.36) {Sentence A};
+  \node[sentA] (sA) at (3.24, 3.85) {``I like apples''};
+
+  % Sentence B（居中于 x = 9.72）
+  \node[font=\scriptsize\bfseries, text=hidLine] at (9.72, 4.36) {Sentence B};
+  \node[sentB] (sB) at (9.72, 3.85) {``They are delicious''};
+
+  % =========================================================================
+  % 【第二层：统一拼接后的 Token 序列】y = 1.95，中心步长 1.62cm
+  % =========================================================================
+  % 外围轻量虚线聚合框（体现统一输入序列）
+  \draw[rounded corners=5pt, draw=neuLine!45, fill=neuFill!15, dashed, line width=0.65pt] 
+    (-0.88, 1.52) rectangle (13.84, 2.38);
+
+  % 9 个序列 Token
+  \node[tokSpec] (t1) at (0.00,  1.95) {[CLS]};
+  \node[tokA]    (t2) at (1.62,  1.95) {I};
+  \node[tokA]    (t3) at (3.24,  1.95) {like};
+  \node[tokA]    (t4) at (4.86,  1.95) {apples};
+  \node[tokSpec] (t5) at (6.48,  1.95) {[SEP]};
+  \node[tokB]    (t6) at (8.10,  1.95) {They};
+  \node[tokB]    (t7) at (9.72,  1.95) {are};
+  \node[tokB]    (t8) at (11.34, 1.95) {delicious};
+  \node[tokSpec] (t9) at (12.96, 1.95) {[SEP]};
+
+  % =========================================================================
+  % 【第一层 -> 第二层：分词归属括号与特殊标记注入箭头】
+  % =========================================================================
+  % Sentence A 分词括号与下引箭头
+  \draw[decorate, decoration={brace, amplitude=4.5pt, raise=2pt}, draw=inLine, line width=0.8pt]
+    (0.90, 2.38) -- (5.58, 2.38);
+  \draw[arr] (sA.south) -- (3.24, 2.62)
+    node[midway, right=4pt, font=\tiny\bfseries, text=inLine] {Tokenize};
+
+  % Sentence B 分词括号与下引箭头
+  \draw[decorate, decoration={brace, amplitude=4.5pt, raise=2pt}, draw=hidLine, line width=0.8pt]
+    (7.38, 2.38) -- (12.06, 2.38);
+  \draw[arr] (sB.south) -- (9.72, 2.62)
+    node[midway, right=4pt, font=\tiny\bfseries, text=hidLine] {Tokenize};
+
+  % [CLS] 注入箭头与角色说明
+  \node[font=\tiny\bfseries, text=orLine] at (0.00, 3.24) {Classification};
+  \draw[arrOr] (0.00, 3.06) -- (0.00, 2.38);
+
+  % 第一个 [SEP] 注入箭头与角色说明
+  \node[font=\tiny\bfseries, text=orLine] at (6.48, 3.24) {Separator};
+  \draw[arrOr] (6.48, 3.06) -- (6.48, 2.38);
+
+  % 第二个 [SEP] 注入箭头与角色说明
+  \node[font=\tiny\bfseries, text=orLine] at (12.96, 3.24) {Separator};
+  \draw[arrOr] (12.96, 3.06) -- (12.96, 2.38);
+
+  % =========================================================================
+  % 【第三层：对应的 Token IDs】y = 0.62（严格垂直一一映射）
+  % =========================================================================
+  \node[idbox] (id1) at (0.00,  0.62) {101};
+  \node[idbox] (id2) at (1.62,  0.62) {1045};
+  \node[idbox] (id3) at (3.24,  0.62) {2066};
+  \node[idbox] (id4) at (4.86,  0.62) {18108};
+  \node[idbox] (id5) at (6.48,  0.62) {102};
+  \node[idbox] (id6) at (8.10,  0.62) {2027};
+  \node[idbox] (id7) at (9.72,  0.62) {2024};
+  \node[idbox] (id8) at (11.34, 0.62) {12090};
+  \node[idbox] (id9) at (12.96, 0.62) {102};
+
+  % 9 条垂直映射箭头
+  \foreach \i in {1,...,9} {
+    \draw[arr] (t\i.south) -- (id\i.north);
+  }
+
+\end{tikzpicture}
+\end{document}

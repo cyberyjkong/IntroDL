@@ -1,0 +1,115 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== Academic Color Palette ==========
+\definecolor{inFill}{RGB}{183,224,177}       % Soft green (past tokens / allowed)
+\definecolor{inLine}{RGB}{32,102,32}         % Dark green
+\definecolor{orFillDark}{RGB}{246,211,164}   % Warm orange (active token "eat")
+\definecolor{orFillLight}{RGB}{253,240,224}  % Light cream apricot
+\definecolor{orLine}{RGB}{185,115,35}        % Gold-brown
+\definecolor{outFill}{RGB}{243,199,199}      % Soft pink
+\definecolor{outLine}{RGB}{143,52,52}        % Brick red (masked crosses)
+\definecolor{neuFill}{RGB}{242,244,247}      % Light grey (future tokens)
+\definecolor{neuLine}{RGB}{100,105,115}      % Medium grey
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.5mm]}, line width=0.85pt},
+    tokCircle/.style={circle, line width=0.85pt, minimum size=0.92cm, font=\footnotesize\bfseries}
+  ]
+
+  % X-coordinates for the 9 tokens
+  \def\xZero{0.5}    % SOS
+  \def\xOne{1.85}    % I
+  \def\xTwo{3.20}    % like
+  \def\xThree{4.55}  % to
+  \def\xFour{6.00}   % eat (Active center)
+  \def\xFive{7.45}   % big
+  \def\xSix{8.80}    % and
+  \def\xSeven{10.15} % red
+  \def\xEight{11.50} % apples
+
+  % 1. Token Circle Nodes (Y = 0)
+  % Past allowed tokens (0 to 3)
+  \node[tokCircle, draw=inLine, fill=inFill!50, text=inLine] 
+    (T0) at (\xZero, 0) {SOS};
+  \node[tokCircle, draw=inLine, fill=inFill!50, text=inLine] 
+    (T1) at (\xOne, 0) {I};
+  \node[tokCircle, draw=inLine, fill=inFill!50, text=inLine] 
+    (T2) at (\xTwo, 0) {like};
+  \node[tokCircle, draw=inLine, fill=inFill!50, text=inLine] 
+    (T3) at (\xThree, 0) {to};
+
+  % Current active token (4: eat, highlighted orange circle)
+  \node[tokCircle, draw=orLine, fill=orFillDark!85, line width=1.3pt, minimum size=0.98cm, text=orLine!80!black] 
+    (T4) at (\xFour, 0) {eat};
+
+  % Future masked tokens (5 to 8, dashed muted circles)
+  \node[tokCircle, draw=neuLine!60, fill=neuFill!70, dashed, text=neuLine] 
+    (T5) at (\xFive, 0) {big};
+  \node[tokCircle, draw=neuLine!60, fill=neuFill!70, dashed, text=neuLine] 
+    (T6) at (\xSix, 0) {and};
+  \node[tokCircle, draw=neuLine!60, fill=neuFill!70, dashed, text=neuLine] 
+    (T7) at (\xSeven, 0) {red};
+  \node[tokCircle, draw=neuLine!60, fill=neuFill!70, dashed, text=neuLine] 
+    (T8) at (\xEight, 0) {apples};
+
+  % 2. Attention Arcs from 'eat' to past tokens (Allowed: Solid green)
+  % eat -> SOS
+  \draw[arr, draw=inLine, line width=0.9pt] 
+    (T4.north) .. controls (4.5, 2.3) and (2.0, 2.3) .. (T0.north);
+  % eat -> I
+  \draw[arr, draw=inLine, line width=0.9pt] 
+    (T4.north) .. controls (4.8, 1.8) and (3.0, 1.8) .. (T1.north);
+  % eat -> like
+  \draw[arr, draw=inLine, line width=0.9pt] 
+    (T4.north) .. controls (5.1, 1.35) and (4.1, 1.35) .. (T2.north);
+  % eat -> to
+  \draw[arr, draw=inLine, line width=0.9pt] 
+    (T4.north) .. controls (5.5, 0.9) and (5.0, 0.9) .. (T3.north);
+
+  % eat -> eat: 起点与终点均在圆的正上方（对称自环）
+  \draw[arr, draw=orLine, line width=0.95pt] 
+    ($(T4.north)$) .. controls ($(T4.north)+(-0.60, 1.00)$) and ($(T4.north)+(0.6, 1.00)$) .. ($(T4.north)$);
+
+  % 3. Masked Connections from 'eat' to future (Masked: Dashed grey with red crosses)
+  % eat -> big
+  \draw[-{Stealth[length=1.8mm]}, draw=neuLine!70, dashed, line width=0.8pt] 
+    (T4.north) .. controls (6.5, 0.9) and (7.0, 0.9) .. (T5.north);
+  \node[scale=0.8, font=\bfseries, text=outLine] at (6.8, 0.8) {$\times$};
+
+  % eat -> and
+  \draw[-{Stealth[length=1.8mm]}, draw=neuLine!70, dashed, line width=0.8pt] 
+    (T4.north) .. controls (6.9, 1.35) and (7.9, 1.35) .. (T6.north);
+  \node[scale=0.8, font=\bfseries, text=outLine] at (7.35, 1.14) {$\times$};
+
+  % eat -> red
+  \draw[-{Stealth[length=1.8mm]}, draw=neuLine!70, dashed, line width=0.8pt] 
+    (T4.north) .. controls (7.3, 1.8) and (8.8, 1.8) .. (T7.north);
+  \node[scale=0.8, font=\bfseries, text=outLine] at (8.1, 1.48) {$\times$};
+
+  % eat -> apples
+  \draw[-{Stealth[length=1.8mm]}, draw=neuLine!70, dashed, line width=0.8pt] 
+    (T4.north) .. controls (7.8, 2.3) and (9.7, 2.3) .. (T8.north);
+  \node[scale=0.8, font=\bfseries, text=outLine] at (8.8, 1.86) {$\times$};
+
+  % 4. Bottom Context Range Indicators
+  % Allowed context range bar
+  \draw[line width=0.85pt, draw=inLine] (0.0, -0.75) -- (6.5, -0.75);
+  \draw[line width=0.85pt, draw=inLine] (0.0, -0.65) -- (0.0, -0.85);
+  \draw[line width=0.85pt, draw=inLine] (6.5, -0.65) -- (6.5, -0.85);
+  \node[font=\scriptsize\bfseries, text=inLine] at (3.25, -1.05) {Allowed Context ($j \le t$)};
+
+  % Masked future range bar
+  \draw[line width=0.85pt, draw=outLine, dashed] (6.95, -0.75) -- (12.0, -0.75);
+  \draw[line width=0.85pt, draw=outLine] (6.95, -0.65) -- (6.95, -0.85);
+  \draw[line width=0.85pt, draw=outLine] (12.0, -0.65) -- (12.0, -0.85);
+  \node[font=\scriptsize\bfseries, text=outLine] at (9.475, -1.05) {Masked Future ($j > t$)};
+
+\end{tikzpicture}
+\end{document}

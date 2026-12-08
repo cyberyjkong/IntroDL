@@ -1,0 +1,159 @@
+\documentclass[border=12pt]{standalone}
+\usepackage[UTF8]{ctex}
+\setCJKmainfont[AutoFakeBold=2.2]{SimSun}
+\setCJKfamilyfont{zhsong}[AutoFakeBold=2.2]{SimSun}
+
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== 配色规范（全书严格统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（历史片段与历史计数）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（后继目标词元）
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（完整三元组与计数）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红（条件概率估计结果）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{neuFill}{RGB}{232,232,232}      % 浅银灰色（辅助分割线与弱化项）
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色
+
+% 数学公式内中文加粗宋体辅助宏
+\newcommand{\zh}[1]{\text{\songti\bfseries #1}}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=neuLine},
+    arrIn/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=inLine},
+    arrHid/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=hidLine},
+    % 历史词元微胶囊（标准与迷你尺寸）
+    histok/.style={rounded corners=2.5pt, draw=inLine, fill=inFill, line width=0.75pt, minimum height=0.46cm, font=\footnotesize\songti\bfseries, text=inLine!95!black},
+    histokSm/.style={rounded corners=2pt, draw=inLine, fill=inFill!85, line width=0.65pt, minimum height=0.38cm, font=\scriptsize\songti\bfseries, text=inLine!95!black},
+    % 后继目标词元微胶囊（标准与迷你尺寸）
+    targtok/.style={rounded corners=2.8pt, draw=orLine, fill=orFillDark, line width=0.85pt, minimum height=0.52cm, minimum width=1.18cm, font=\footnotesize\songti\bfseries, text=orLine!95!black},
+    targtokSm/.style={rounded corners=2pt, draw=orLine, fill=orFillDark, line width=0.7pt, minimum height=0.38cm, font=\scriptsize\songti\bfseries, text=orLine!95!black},
+    % 卡片容器样式
+    histcard/.style={rounded corners=4pt, draw=inLine, fill=inFill!25, line width=0.8pt},
+    tricard/.style={rounded corners=4pt, draw=hidLine, fill=hidFill!32, line width=0.8pt},
+    probHigh/.style={rounded corners=4pt, draw=outLine, fill=outFill!65, line width=0.85pt},
+    probLow/.style={rounded corners=4pt, draw=outLine!70, fill=outFill!22, line width=0.7pt}
+  ]
+
+  % =========================================================================
+  % 【顶部四列导航标题】y = 5.75（严格对齐下方四列中心）
+  % =========================================================================
+  \node[font=\footnotesize\bfseries, text=inLine]   at (1.60,  5.75) {History \& Count};
+  \node[font=\footnotesize\bfseries, text=orLine]   at (4.85,  5.75) {Successor};
+  \node[font=\footnotesize\bfseries, text=hidLine]  at (7.95,  5.75) {Full Trigram \& Count};
+  \node[font=\footnotesize\bfseries, text=outLine]  at (12.90, 5.75) {Conditional Probability (MLE)};
+
+  % =========================================================================
+  % 【上部分示例】历史 “请 / 先” (出现 100 次) -> 后继 “登录” (65次) / “登陆” (3次)
+  % =========================================================================
+  % 1. 列 1：历史片段与历史计数 (x: 0.00 ~ 3.20, y: 3.35 ~ 4.65)
+  \draw[histcard] (0.00, 3.35) rectangle (3.20, 4.65);
+  \node[histok, minimum width=0.64cm] at (1.14, 4.28) {请};
+  \node[histok, minimum width=0.64cm] at (2.06, 4.28) {先};
+  \draw[line width=0.5pt, draw=inLine!45] (0.22, 3.92) -- (2.98, 3.92);
+  \node[font=\scriptsize\bfseries, text=inLine!95!black] at (1.60, 3.63) {$C(\zh{请},\,\zh{先}) = 100$};
+
+  % 列 1 -> 列 2 圆角分支总线
+  \draw[line width=0.8pt, draw=inLine] (3.20, 4.00) -- (3.68, 4.00);
+  \fill[inLine] (3.68, 4.00) circle (1.2pt);
+  \draw[arrIn, rounded corners=4.5pt] (3.68, 4.00) |- (4.26, 4.75);
+  \draw[arrIn, rounded corners=4.5pt] (3.68, 4.00) |- (4.26, 3.25);
+
+  % 2. 列 2：两个后继词元分支 (中心 x = 4.85)
+  \node[targtok] (t_up)   at (4.85, 4.75) {登录};
+  \node[targtok] (t_down) at (4.85, 3.25) {登陆};
+  \node[font=\tiny\songti\bfseries, text=neuLine!85!black] at (4.85, 2.62) {其他后继词：32次};
+
+  % 列 2 -> 列 3 连接箭头
+  \draw[arrHid] (t_up.east)   -- (6.15, 4.75);
+  \draw[arrHid] (t_down.east) -- (6.15, 3.25);
+
+  % 3. 列 3：完整三元组与组合计数 (x: 6.15 ~ 9.75, 中心 7.95)
+  % 3.1 上分支：请 / 先 / 登录 (65 次)
+  \draw[tricard] (6.15, 4.26) rectangle (9.75, 5.24);
+  \node[histokSm,  minimum width=0.52cm] at (7.10, 4.96) {请};
+  \node[histokSm,  minimum width=0.52cm] at (7.74, 4.96) {先};
+  \node[targtokSm, minimum width=0.76cm] at (8.50, 4.96) {登录};
+  \node[font=\scriptsize\bfseries, text=hidLine] at (7.95, 4.50) {$C(\zh{请},\,\zh{先},\,\zh{登录}) = 65$};
+
+  % 3.2 下分支：请 / 先 / 登陆 (3 次)
+  \draw[tricard] (6.15, 2.76) rectangle (9.75, 3.74);
+  \node[histokSm,  minimum width=0.52cm] at (7.10, 3.46) {请};
+  \node[histokSm,  minimum width=0.52cm] at (7.74, 3.46) {先};
+  \node[targtokSm, minimum width=0.76cm] at (8.50, 3.46) {登陆};
+  \node[font=\scriptsize\bfseries, text=hidLine] at (7.95, 3.00) {$C(\zh{请},\,\zh{先},\,\zh{登陆}) = 3$};
+
+  % 列 3 -> 列 4 连接箭头
+  \draw[arr] (9.75, 4.75) -- (10.45, 4.75);
+  \draw[arr] (9.75, 3.25) -- (10.45, 3.25);
+
+  % 4. 列 4：条件概率计算结果 (x: 10.45 ~ 15.35, 中心 12.90)
+  % 4.1 上分支结果：0.65 (高概率高亮)
+  \draw[probHigh] (10.45, 4.34) rectangle (15.35, 5.16);
+  \node[font=\footnotesize, text=black!90] at (12.90, 4.75) 
+    {$P(\zh{登录}\mid\zh{请},\,\zh{先}) = \dfrac{65}{100} = \mathbf{\color{outLine}0.65}$};
+
+  % 4.2 下分支结果：0.03
+  \draw[probLow] (10.45, 2.84) rectangle (15.35, 3.66);
+  \node[font=\footnotesize, text=black!80] at (12.90, 3.25) 
+    {$P(\zh{登陆}\mid\zh{请},\,\zh{先}) = \dfrac{3}{100} = 0.03$};
+
+  % =========================================================================
+  % 【下部分示例】历史 “先 / 登录” (出现 80 次) -> 后继 “账号” (64次) -> 0.8
+  % =========================================================================
+  % 1. 列 1：历史片段与历史计数 (x: 0.00 ~ 3.20, y: 0.64 ~ 1.86, 中心 y = 1.25)
+  \draw[histcard] (0.00, 0.64) rectangle (3.20, 1.86);
+  \node[histok, minimum width=0.64cm] at (1.02, 1.52) {先};
+  \node[histok, minimum width=0.88cm] at (1.98, 1.52) {登录};
+  \draw[line width=0.5pt, draw=inLine!45] (0.22, 1.18) -- (2.98, 1.18);
+  \node[font=\scriptsize\bfseries, text=inLine!95!black] at (1.60, 0.90) {$C(\zh{先},\,\zh{登录}) = 80$};
+
+  % 列 1 -> 列 2 箭头
+  \draw[arrIn] (3.20, 1.25) -- (4.26, 1.25);
+
+  % 2. 列 2：后继目标词元 “账号” 及其余后继词说明
+  \node[targtok] (t_bot) at (4.85, 1.25) {账号};
+  \node[font=\tiny\songti\bfseries, text=neuLine!85!black] at (4.85, 0.62) {其他后继词：16次};
+
+  % 列 2 -> 列 3 箭头
+  \draw[arrHid] (t_bot.east) -- (6.15, 1.25);
+
+  % 3. 列 3：完整三元组与组合计数 (x: 6.15 ~ 9.75, y: 0.76 ~ 1.74, 中心 y = 1.25)
+  \draw[tricard] (6.15, 0.76) rectangle (9.75, 1.74);
+  \node[histokSm,  minimum width=0.52cm] at (6.98, 1.46) {先};
+  \node[histokSm,  minimum width=0.74cm] at (7.74, 1.46) {登录};
+  \node[targtokSm, minimum width=0.74cm] at (8.62, 1.46) {账号};
+  \node[font=\scriptsize\bfseries, text=hidLine] at (7.95, 1.00) {$C(\zh{先},\,\zh{登录},\,\zh{账号}) = 64$};
+
+  % 列 3 -> 列 4 箭头
+  \draw[arr] (9.75, 1.25) -- (10.45, 1.25);
+
+  % 4. 列 4：条件概率计算结果 (x: 10.45 ~ 15.35, y: 0.84 ~ 1.66, 中心 y = 1.25)
+  \draw[probHigh] (10.45, 0.84) rectangle (15.35, 1.66);
+  \node[font=\footnotesize, text=black!90] at (12.90, 1.25) 
+    {$P(\zh{账号}\mid\zh{先},\,\zh{登录}) = \dfrac{64}{80} = \mathbf{\color{outLine}0.8}$};
+
+  % =========================================================================
+  % 【底栏居中图例】严格居中于全图几何中心 x = 7.675, y = -0.14
+  % =========================================================================
+  \matrix[anchor=center, column sep=2.5pt] at (7.675, -0.14) {
+    \draw[rounded corners=1.8pt, draw=inLine, fill=inFill, line width=0.65pt] (0, -0.11) rectangle (0.30, 0.11); &
+    \node[font=\scriptsize\bfseries, text=inLine] {History Count\hspace{1.4em}}; &
+    \draw[rounded corners=1.8pt, draw=orLine, fill=orFillDark, line width=0.65pt] (0, -0.11) rectangle (0.30, 0.11); &
+    \node[font=\scriptsize\bfseries, text=orLine] {Successor Token\hspace{1.4em}}; &
+    \draw[rounded corners=1.8pt, draw=hidLine, fill=hidFill!65, line width=0.65pt] (0, -0.11) rectangle (0.30, 0.11); &
+    \node[font=\scriptsize\bfseries, text=hidLine] {Full Trigram Count\hspace{1.4em}}; &
+    \draw[rounded corners=1.8pt, draw=outLine, fill=outFill!65, line width=0.65pt] (0, -0.11) rectangle (0.30, 0.11); &
+    \node[font=\scriptsize\bfseries, text=outLine] {MLE Probability}; \\
+  };
+
+\end{tikzpicture}
+\end{document}

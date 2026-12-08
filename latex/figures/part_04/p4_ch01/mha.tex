@@ -1,0 +1,106 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色 ==========
+\definecolor{inFill}{RGB}{183,224,177}  % 绿：Linear
+\definecolor{orFill}{RGB}{250,224,180}  % 橙：Concat
+\definecolor{hidFill}{RGB}{199,203,243} % 蓝紫：SDP
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2mm, width=1.6mm]}, line width=.7pt, draw=black},
+    box/.style={rounded corners=2pt, line width=.8pt, draw=black},
+    ghostg/.style={rounded corners=2pt, line width=.6pt, draw=black, draw opacity=.4, fill=inFill, fill opacity=.35},
+    ghostp/.style={rounded corners=2pt, line width=.6pt, draw=black, draw opacity=.4, fill=hidFill, fill opacity=.3},
+    % 对应两层 Ghost 层的浅色箭头样式
+    arrg1/.style={-{Stealth[length=2mm, width=1.6mm]}, line width=.7pt, draw=black, opacity=.35},
+    arrg2/.style={-{Stealth[length=2mm, width=1.6mm]}, line width=.7pt, draw=black, opacity=.6}
+  ]
+
+  % ##################################################
+  % ########## Ghost 层 1 (最远，主层 +0.45/+0.35) ##########
+  % ##################################################
+  % 1. 输入 V, K, Q -> Ghost 1 Linear 浅色箭头
+  \foreach \cx in {2.0,4.0,6.0}{%
+    \draw[arrg1] (\cx,0.7) -- ({\cx+0.45},1.2+0.35);
+  }
+  
+  \foreach \cx in {2.0,4.0,6.0}{%
+    \draw[ghostg] ({\cx-0.7+0.45},1.2+0.35) rectangle ({\cx+0.7+0.45},1.8+0.35);
+    \node[font=\footnotesize, opacity=.4] at ({\cx+0.45},1.5+0.35) {Linear};
+    % 2. Ghost 1 Linear -> Ghost 1 SDP 浅色箭头
+    \draw[arrg1] ({\cx+0.45},1.8+0.35) -- ({\cx+0.45},3.05);
+  }
+  \draw[ghostp] (1.65,3.05) rectangle (7.25,4.05);
+  \node[font=\footnotesize, opacity=.4] at (4.45,3.55) {Scaled Dot-Product\\ Attention};
+
+  % 3. Ghost 1 SDP -> Concat 浅色箭头
+  \draw[arrg1] (4.45,4.05) -- (4.45,4.4);
+
+  % ##################################################
+  % ########## Ghost 层 2 (中间，主层 +0.22/+0.17) ##########
+  % ##################################################
+  % 1. 输入 V, K, Q -> Ghost 2 Linear 浅色箭头
+  \foreach \cx in {2.0,4.0,6.0}{%
+    \draw[arrg2] (\cx,0.7) -- ({\cx+0.22},1.2+0.17);
+  }
+
+  \foreach \cx in {2.0,4.0,6.0}{%
+    \draw[ghostg] ({\cx-0.7+0.22},1.2+0.17) rectangle ({\cx+0.7+0.22},1.8+0.17);
+    \node[font=\footnotesize, opacity=.6] at ({\cx+0.22},1.5+0.17) {Linear};
+    % 2. Ghost 2 Linear -> Ghost 2 SDP 浅色箭头
+    \draw[arrg2] ({\cx+0.22},1.8+0.17) -- ({\cx+0.22},2.87);
+  }
+  \draw[ghostp] (1.42,2.87) rectangle (7.02,3.87);
+  \node[font=\footnotesize, opacity=.6] at (4.22,3.37) {Scaled Dot-Product\\ Attention};
+
+  % 3. Ghost 2 SDP -> Concat 浅色箭头
+  \draw[arrg2] (4.22,3.87) -- (4.22,4.4);
+
+  % ##################################################
+  % ########## 主层 ##########
+  % ##################################################
+  
+  % 输入 V K Q 及主箭头
+  \node[font=\footnotesize] at (2.0,0.3) {$V$};
+  \node[font=\footnotesize] at (4.0,0.3) {$K$};
+  \node[font=\footnotesize] at (6.0,0.3) {$Q$};
+  \draw[arr] (2.0,0.5) -- (2.0,1.2);
+  \draw[arr] (4.0,0.5) -- (4.0,1.2);
+  \draw[arr] (6.0,0.5) -- (6.0,1.2);
+
+  % Linear（绿色，三个隔开；fill opacity=.8 可保证透视看到后层箭头的箭头尖）
+  \foreach \cx in {2.0,4.0,6.0}{%
+    \draw[box, fill=inFill, fill opacity=.8] ({\cx-0.7},1.2) rectangle ({\cx+0.7},1.8);
+    \node[font=\footnotesize] at (\cx,1.5) {Linear};
+    \draw[arr] (\cx,1.8) -- (\cx,2.7);
+  }
+
+  % SDP（蓝紫，主层，加宽居中）
+  \draw[box, fill=hidFill, fill opacity=.7] (1.2,2.7) rectangle (6.8,3.7);
+  \node[font=\footnotesize] at (4.0,3.2) {Scaled Dot-Product\\ Attention};
+
+  % 右侧多头标注 h（对应右侧红箭头）
+  \draw[line width=.7pt] (6.8,3.2) to[out=-10, in=-110] (7.45,3.4) to[out=70, in=10] (7.25,3.55);
+  \draw[line width=.7pt] (7.45,3.4) -- (7.75,3.4) node[right, font=\small] {$h$};
+
+  % SDP -> Concat
+  \draw[arr] (4.0,3.7) -- (4.0,4.4);
+  % Concat（橙色）
+  \draw[box, fill=orFill] (3.3,4.4) rectangle (4.7,5.0);
+  \node[font=\footnotesize] at (4.0,4.7) {Concat};
+  % Concat -> Linear
+  \draw[arr] (4.0,5.0) -- (4.0,5.4);
+
+  % Linear（绿色）
+  \draw[box, fill=inFill] (3.3,5.4) rectangle (4.7,6.0);
+  \node[font=\footnotesize] at (4.0,5.7) {Linear};
+  % 顶部箭头
+  \draw[arr] (4.0,6.0) -- (4.0,6.4);
+
+\end{tikzpicture}
+\end{document}

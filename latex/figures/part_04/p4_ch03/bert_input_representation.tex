@@ -1,0 +1,115 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== 配色规范（全书严格统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（Sentence A / Segment 0）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（特殊标记 / Position Embedding）
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（Sentence B / Segment 1）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红（Token Embedding）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{neuFill}{RGB}{232,232,232}      % 浅银灰色（最终输入向量与框线）
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=neuLine},
+    % 顶部 Token 节点（与 bert_sentence_pair 保持一致）
+    tokSpec/.style={rounded corners=3pt, draw=orLine, fill=orFillDark, line width=0.85pt, minimum height=0.56cm, minimum width=1.44cm, font=\footnotesize\bfseries\ttfamily, text=orLine!95!black},
+    tokA/.style={rounded corners=3pt, draw=inLine, fill=inFill, line width=0.75pt, minimum height=0.56cm, minimum width=1.44cm, font=\footnotesize\ttfamily, text=inLine!95!black},
+    tokB/.style={rounded corners=3pt, draw=hidLine, fill=hidFill, line width=0.75pt, minimum height=0.56cm, minimum width=1.44cm, font=\footnotesize\ttfamily, text=hidLine!95!black},
+    % 三种嵌入向量节点
+    embTok/.style={rounded corners=2.8pt, draw=outLine, fill=outFill!80, line width=0.7pt, minimum height=0.52cm, minimum width=1.44cm, font=\scriptsize, text=outLine!95!black},
+    embPos/.style={rounded corners=2.8pt, draw=orLine, fill=orFillDark!75, line width=0.7pt, minimum height=0.52cm, minimum width=1.44cm, font=\scriptsize, text=orLine!95!black},
+    embSegA/.style={rounded corners=2.8pt, draw=inLine, fill=inFill!80, line width=0.7pt, minimum height=0.52cm, minimum width=1.44cm, font=\scriptsize, text=inLine!95!black},
+    embSegB/.style={rounded corners=2.8pt, draw=hidLine, fill=hidFill!80, line width=0.7pt, minimum height=0.52cm, minimum width=1.44cm, font=\scriptsize, text=hidLine!95!black},
+    % 加号圆圈
+    plusnode/.style={circle, draw=orLine, fill=white, line width=0.7pt, minimum size=0.34cm, font=\tiny\bfseries, text=orLine},
+    % 最终相加后的输入向量节点
+    vecOut/.style={rounded corners=3pt, draw=neuLine!85, fill=neuFill!65, line width=0.8pt, minimum height=0.56cm, minimum width=1.44cm, font=\footnotesize\bfseries, text=black!90},
+    % 左侧层级标签
+    rowlbl/.style={font=\footnotesize\bfseries, anchor=east}
+  ]
+
+  % =========================================================================
+  % 【左侧层级导航标签】严格右对齐于 x = -1.08
+  % =========================================================================
+  \node[font=\scriptsize\bfseries, text=neuLine!85!black, anchor=east] at (-1.08, 6.08) {Position};
+  \node[rowlbl, text=black!85]     at (-1.08, 5.52) {Tokens};
+  \node[rowlbl, text=outLine]      at (-1.08, 4.24) {Token Embedding};
+  \node[rowlbl, text=orLine]       at (-1.08, 2.98) {Position Embedding};
+  \node[rowlbl, text=black!85]     at (-1.08, 1.72) {Segment Embedding};
+  \node[rowlbl, text=black!90]     at (-1.08, 0.44) {Input Vectors};
+
+  % =========================================================================
+  % 【第 0 层：位置编号与输入 Token 序列】步长 1.62cm
+  % =========================================================================
+  % 位置索引 0 ~ 8
+  \foreach \i in {0,...,8} {
+    \node[font=\tiny\bfseries\ttfamily, text=neuLine!85!black] at (\i*1.62, 6.08) {\i};
+  }
+
+  % 9 个输入 Token（颜色区分特殊标记、Sentence A 与 Sentence B）
+  \node[tokSpec] (t0) at (0*1.62, 5.52) {[CLS]};
+  \node[tokA]    (t1) at (1*1.62, 5.52) {I};
+  \node[tokA]    (t2) at (2*1.62, 5.52) {like};
+  \node[tokA]    (t3) at (3*1.62, 5.52) {apples};
+  \node[tokSpec] (t4) at (4*1.62, 5.52) {[SEP]};
+  \node[tokB]    (t5) at (5*1.62, 5.52) {They};
+  \node[tokB]    (t6) at (6*1.62, 5.52) {are};
+  \node[tokB]    (t7) at (7*1.62, 5.52) {delicious};
+  \node[tokSpec] (t8) at (8*1.62, 5.52) {[SEP]};
+
+  % =========================================================================
+  % 【第 1 层：Token Embedding】y = 4.24
+  % =========================================================================
+  \foreach \i in {0,...,8} {
+    \node[embTok] (et\i) at (\i*1.62, 4.24) {$e_{\i}^{\text{token}}$};
+    \draw[arr] (t\i.south) -- (et\i.north);
+  }
+
+  % =========================================================================
+  % 【第 2 层：Position Embedding】y = 2.98（中间用 + 号连接）
+  % =========================================================================
+  \foreach \i in {0,...,8} {
+    \node[plusnode] at (\i*1.62, 3.61) {$+$};
+    \node[embPos] (ep\i) at (\i*1.62, 2.98) {$e_{\i}^{\text{position}}$};
+  }
+
+  % =========================================================================
+  % 【第 3 层：Segment Embedding】y = 1.72（前 5 个为 Segment 0，后 4 个为 Segment 1）
+  % =========================================================================
+  \foreach \i in {0,...,8} {
+    \node[plusnode] at (\i*1.62, 2.35) {$+$};
+  }
+
+  % Segment ID = 0（[CLS], I, like, apples, [SEP]）
+  \foreach \i in {0,...,4} {
+    \node[embSegA] (es\i) at (\i*1.62, 1.72) {$e_{0}^{\text{segment}}$};
+  }
+
+  % Segment ID = 1（They, are, delicious, [SEP]）
+  \foreach \i in {5,...,8} {
+    \node[embSegB] (es\i) at (\i*1.62, 1.72) {$e_{1}^{\text{segment}}$};
+  }
+
+  % =========================================================================
+  % 【第 4 层：最终输入向量序列】y = 0.44（三者逐元素相加所得）
+  % =========================================================================
+  \draw[rounded corners=5pt, draw=neuLine!50, fill=neuFill!15, dashed, line width=0.65pt] 
+    (-0.88, 0.04) rectangle (13.84, 0.84);
+
+  \foreach \i in {0,...,8} {
+    \node[vecOut] (x\i) at (\i*1.62, 0.44) {$x_{\i}$};
+    \draw[arr] (es\i.south) -- (x\i.north);
+  }
+
+\end{tikzpicture}
+\end{document}

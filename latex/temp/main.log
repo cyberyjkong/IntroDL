@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.7.11)  29 NOV 2026 19:27
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.7.11)  8 DEC 2026 23:08
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1173,7 +1173,7 @@ Package cleveref Info: include cross-reference names in hyperlinks on input line
 Package cleveref Info: include cross-reference names in hyperlinks on input line 7852.
 )
 ==> First Aid for cleveref.sty applied!
-) (temp/main.aux (temp/./chapters/part_01/p1_ch01.aux) (temp/./chapters/part_01/p1_ch02.aux) (temp/./chapters/part_01/p1_ch03.aux) (temp/./chapters/part_01/p1_ch04.aux) (temp/./chapters/part_02/p2_ch01.aux) (temp/./chapters/part_02/p2_ch02.aux) (temp/./chapters/part_02/p2_ch03.aux) (temp/./chapters/part_02/p2_ch04.aux) (temp/./chapters/part_02/p2_ch05.aux) (temp/./chapters/part_02/p2_ch06.aux) (temp/./chapters/part_03/p3_ch01.aux) (temp/./chapters/part_03/p3_ch02.aux) (temp/./chapters/part_03/p3_ch03.aux) (temp/./chapters/part_03/p3_ch04.aux) (temp/./chapters/part_03/p3_ch05.aux) (temp/./chapters/part_03/p3_ch06.aux))
+) (temp/main.aux (temp/./chapters/part_01/p1_ch01.aux) (temp/./chapters/part_01/p1_ch02.aux) (temp/./chapters/part_01/p1_ch03.aux) (temp/./chapters/part_01/p1_ch04.aux) (temp/./chapters/part_02/p2_ch01.aux) (temp/./chapters/part_02/p2_ch02.aux) (temp/./chapters/part_02/p2_ch03.aux) (temp/./chapters/part_02/p2_ch04.aux) (temp/./chapters/part_02/p2_ch05.aux) (temp/./chapters/part_02/p2_ch06.aux) (temp/./chapters/part_03/p3_ch01.aux) (temp/./chapters/part_03/p3_ch02.aux) (temp/./chapters/part_03/p3_ch03.aux) (temp/./chapters/part_03/p3_ch04.aux) (temp/./chapters/part_03/p3_ch05.aux) (temp/./chapters/part_03/p3_ch06.aux) (temp/./chapters/part_04/p4_ch01.aux) (temp/./chapters/part_04/p4_ch02.aux) (temp/./chapters/part_04/p4_ch03.aux) (temp/./chapters/part_04/p4_ch04.aux) (temp/./chapters/part_04/p4_ch05.aux))
 \openout1 = `main.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 20.
@@ -1354,335 +1354,511 @@ LaTeX Font Info:    Calculating math sizes for size <9.125> on input line 105.
 
 ]
 Overfull \hbox (2.61247pt too wide) detected at line 54
- \TU/lmr/bx/n/10.5 101
+ \TU/lmr/bx/n/10.5 103
  []
 
 
 Overfull \hbox (0.24997pt too wide) detected at line 55
- \TU/lmr/m/n/10.5 101
+ \TU/lmr/m/n/10.5 103
  []
 
 
 Overfull \hbox (0.24997pt too wide) detected at line 56
- \TU/lmr/m/n/10.5 102
+ \TU/lmr/m/n/10.5 104
  []
 
 
 Overfull \hbox (0.24997pt too wide) detected at line 57
- \TU/lmr/m/n/10.5 106
+ \TU/lmr/m/n/10.5 108
  []
 
 
 Overfull \hbox (2.61247pt too wide) detected at line 58
- \TU/lmr/bx/n/10.5 110
+ \TU/lmr/bx/n/10.5 112
  []
 
 
 Overfull \hbox (0.24997pt too wide) detected at line 59
- \TU/lmr/m/n/10.5 110
- []
-
-
-Overfull \hbox (0.24997pt too wide) detected at line 60
  \TU/lmr/m/n/10.5 112
  []
 
 
+Overfull \hbox (0.24997pt too wide) detected at line 60
+ \TU/lmr/m/n/10.5 114
+ []
+
+
 Overfull \hbox (0.24997pt too wide) detected at line 61
- \TU/lmr/m/n/10.5 115
+ \TU/lmr/m/n/10.5 117
  []
 
 
 Overfull \hbox (0.24997pt too wide) detected at line 62
- \TU/lmr/m/n/10.5 117
+ \TU/lmr/m/n/10.5 119
  []
 
 [4]
 Overfull \hbox (2.61247pt too wide) detected at line 63
- \TU/lmr/bx/n/10.5 122
+ \TU/lmr/bx/n/10.5 124
  []
 
 
 Overfull \hbox (0.24997pt too wide) detected at line 64
- \TU/lmr/m/n/10.5 122
- []
-
-
-Overfull \hbox (0.24997pt too wide) detected at line 65
- \TU/lmr/m/n/10.5 123
- []
-
-
-Overfull \hbox (0.24997pt too wide) detected at line 66
  \TU/lmr/m/n/10.5 124
  []
 
 
-Overfull \hbox (0.24997pt too wide) detected at line 67
+Overfull \hbox (0.24997pt too wide) detected at line 65
+ \TU/lmr/m/n/10.5 125
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 66
  \TU/lmr/m/n/10.5 126
  []
 
 
-Overfull \hbox (0.24997pt too wide) detected at line 68
+Overfull \hbox (0.24997pt too wide) detected at line 67
  \TU/lmr/m/n/10.5 128
  []
 
 
-Overfull \hbox (0.24997pt too wide) detected at line 69
+Overfull \hbox (0.24997pt too wide) detected at line 68
  \TU/lmr/m/n/10.5 130
  []
 
 
+Overfull \hbox (0.24997pt too wide) detected at line 69
+ \TU/lmr/m/n/10.5 132
+ []
+
+
 Overfull \hbox (0.24997pt too wide) detected at line 70
- \TU/lmr/m/n/10.5 131
+ \TU/lmr/m/n/10.5 133
  []
 
 
 Overfull \hbox (4.76797pt too wide) detected at line 71
- \TU/lmr/bx/n/12 135
+ \TU/lmr/bx/n/12 137
  []
 
 
 Overfull \hbox (2.61247pt too wide) detected at line 72
- \TU/lmr/bx/n/10.5 137
+ \TU/lmr/bx/n/10.5 139
  []
 
 
 Overfull \hbox (0.24997pt too wide) detected at line 73
- \TU/lmr/m/n/10.5 137
+ \TU/lmr/m/n/10.5 139
  []
 
 
 Overfull \hbox (0.24997pt too wide) detected at line 74
- \TU/lmr/m/n/10.5 139
- []
-
-
-Overfull \hbox (0.24997pt too wide) detected at line 75
- \TU/lmr/m/n/10.5 139
- []
-
-
-Overfull \hbox (0.24997pt too wide) detected at line 76
  \TU/lmr/m/n/10.5 141
  []
 
 
+Overfull \hbox (0.24997pt too wide) detected at line 75
+ \TU/lmr/m/n/10.5 141
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 76
+ \TU/lmr/m/n/10.5 143
+ []
+
+
 Overfull \hbox (0.24997pt too wide) detected at line 77
- \TU/lmr/m/n/10.5 142
+ \TU/lmr/m/n/10.5 144
  []
 
 
 Overfull \hbox (0.24997pt too wide) detected at line 78
- \TU/lmr/m/n/10.5 148
+ \TU/lmr/m/n/10.5 150
  []
 
 
 Overfull \hbox (2.61247pt too wide) detected at line 79
- \TU/lmr/bx/n/10.5 154
+ \TU/lmr/bx/n/10.5 156
  []
 
 
 Overfull \hbox (0.24997pt too wide) detected at line 80
- \TU/lmr/m/n/10.5 154
- []
-
-
-Overfull \hbox (0.24997pt too wide) detected at line 81
  \TU/lmr/m/n/10.5 156
  []
 
 
-Overfull \hbox (0.24997pt too wide) detected at line 82
+Overfull \hbox (0.24997pt too wide) detected at line 81
  \TU/lmr/m/n/10.5 158
  []
 
 
-Overfull \hbox (0.24997pt too wide) detected at line 83
- \TU/lmr/m/n/10.5 159
- []
-
-
-Overfull \hbox (0.24997pt too wide) detected at line 84
+Overfull \hbox (0.24997pt too wide) detected at line 82
  \TU/lmr/m/n/10.5 160
  []
 
 
-Overfull \hbox (0.24997pt too wide) detected at line 85
+Overfull \hbox (0.24997pt too wide) detected at line 83
  \TU/lmr/m/n/10.5 161
  []
 
 
+Overfull \hbox (0.24997pt too wide) detected at line 84
+ \TU/lmr/m/n/10.5 162
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 85
+ \TU/lmr/m/n/10.5 163
+ []
+
+
 Overfull \hbox (0.24997pt too wide) detected at line 86
- \TU/lmr/m/n/10.5 164
- []
-
-
-Overfull \hbox (2.61247pt too wide) detected at line 87
- \TU/lmr/bx/n/10.5 166
- []
-
-
-Overfull \hbox (0.24997pt too wide) detected at line 88
  \TU/lmr/m/n/10.5 166
  []
 
 
-Overfull \hbox (0.24997pt too wide) detected at line 89
+Overfull \hbox (2.61247pt too wide) detected at line 87
+ \TU/lmr/bx/n/10.5 168
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 88
  \TU/lmr/m/n/10.5 168
  []
 
 
+Overfull \hbox (0.24997pt too wide) detected at line 89
+ \TU/lmr/m/n/10.5 170
+ []
+
+
 Overfull \hbox (0.24997pt too wide) detected at line 90
- \TU/lmr/m/n/10.5 172
+ \TU/lmr/m/n/10.5 174
  []
 
 
 Overfull \hbox (0.24997pt too wide) detected at line 91
- \TU/lmr/m/n/10.5 176
+ \TU/lmr/m/n/10.5 178
  []
 
 
 Overfull \hbox (0.24997pt too wide) detected at line 92
- \TU/lmr/m/n/10.5 179
- []
-
-
-Overfull \hbox (0.24997pt too wide) detected at line 93
- \TU/lmr/m/n/10.5 180
- []
-
-
-Overfull \hbox (0.24997pt too wide) detected at line 94
  \TU/lmr/m/n/10.5 181
  []
 
 
-Overfull \hbox (0.24997pt too wide) detected at line 95
+Overfull \hbox (0.24997pt too wide) detected at line 93
  \TU/lmr/m/n/10.5 182
  []
 
 
-Overfull \hbox (2.61247pt too wide) detected at line 96
- \TU/lmr/bx/n/10.5 184
+Overfull \hbox (0.24997pt too wide) detected at line 94
+ \TU/lmr/m/n/10.5 183
  []
 
-[5]
-Overfull \hbox (0.24997pt too wide) detected at line 97
+
+Overfull \hbox (0.24997pt too wide) detected at line 95
  \TU/lmr/m/n/10.5 184
  []
 
 
-Overfull \hbox (0.24997pt too wide) detected at line 98
- \TU/lmr/m/n/10.5 188
+Overfull \hbox (2.61247pt too wide) detected at line 96
+ \TU/lmr/bx/n/10.5 186
+ []
+
+[5]
+Overfull \hbox (0.24997pt too wide) detected at line 97
+ \TU/lmr/m/n/10.5 186
  []
 
 
-Overfull \hbox (0.24997pt too wide) detected at line 99
+Overfull \hbox (0.24997pt too wide) detected at line 98
  \TU/lmr/m/n/10.5 190
  []
 
 
+Overfull \hbox (0.24997pt too wide) detected at line 99
+ \TU/lmr/m/n/10.5 192
+ []
+
+
 Overfull \hbox (0.24997pt too wide) detected at line 100
- \TU/lmr/m/n/10.5 191
+ \TU/lmr/m/n/10.5 193
  []
 
 
 Overfull \hbox (0.24997pt too wide) detected at line 101
- \TU/lmr/m/n/10.5 195
- []
-
-
-Overfull \hbox (0.24997pt too wide) detected at line 102
  \TU/lmr/m/n/10.5 197
  []
 
 
-Overfull \hbox (0.24997pt too wide) detected at line 103
- \TU/lmr/m/n/10.5 198
- []
-
-
-Overfull \hbox (0.24997pt too wide) detected at line 104
+Overfull \hbox (0.24997pt too wide) detected at line 102
  \TU/lmr/m/n/10.5 199
  []
 
 
+Overfull \hbox (0.24997pt too wide) detected at line 103
+ \TU/lmr/m/n/10.5 200
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 104
+ \TU/lmr/m/n/10.5 201
+ []
+
+
 Overfull \hbox (2.61247pt too wide) detected at line 105
- \TU/lmr/bx/n/10.5 202
+ \TU/lmr/bx/n/10.5 204
  []
 
 
 Overfull \hbox (0.24997pt too wide) detected at line 106
- \TU/lmr/m/n/10.5 204
+ \TU/lmr/m/n/10.5 206
  []
 
 
 Overfull \hbox (0.24997pt too wide) detected at line 107
- \TU/lmr/m/n/10.5 205
+ \TU/lmr/m/n/10.5 207
  []
 
 
 Overfull \hbox (0.24997pt too wide) detected at line 108
- \TU/lmr/m/n/10.5 209
- []
-
-
-Overfull \hbox (0.24997pt too wide) detected at line 109
  \TU/lmr/m/n/10.5 211
  []
 
 
+Overfull \hbox (0.24997pt too wide) detected at line 109
+ \TU/lmr/m/n/10.5 213
+ []
+
+
 Overfull \hbox (2.61247pt too wide) detected at line 110
- \TU/lmr/bx/n/10.5 214
+ \TU/lmr/bx/n/10.5 216
  []
 
 
 Overfull \hbox (0.24997pt too wide) detected at line 111
- \TU/lmr/m/n/10.5 214
- []
-
-
-Overfull \hbox (0.24997pt too wide) detected at line 112
- \TU/lmr/m/n/10.5 215
- []
-
-
-Overfull \hbox (0.24997pt too wide) detected at line 113
  \TU/lmr/m/n/10.5 216
  []
 
 
-Overfull \hbox (0.24997pt too wide) detected at line 114
+Overfull \hbox (0.24997pt too wide) detected at line 112
  \TU/lmr/m/n/10.5 217
  []
 
 
-Overfull \hbox (0.24997pt too wide) detected at line 115
+Overfull \hbox (0.24997pt too wide) detected at line 113
+ \TU/lmr/m/n/10.5 218
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 114
  \TU/lmr/m/n/10.5 219
  []
 
 
+Overfull \hbox (0.24997pt too wide) detected at line 115
+ \TU/lmr/m/n/10.5 221
+ []
+
+
 Overfull \hbox (0.24997pt too wide) detected at line 116
- \TU/lmr/m/n/10.5 222
+ \TU/lmr/m/n/10.5 224
  []
 
 
 Overfull \hbox (0.24997pt too wide) detected at line 117
- \TU/lmr/m/n/10.5 225
+ \TU/lmr/m/n/10.5 227
  []
 
 
 Overfull \hbox (0.24997pt too wide) detected at line 118
- \TU/lmr/m/n/10.5 227
+ \TU/lmr/m/n/10.5 229
+ []
+
+
+Overfull \hbox (4.76797pt too wide) detected at line 119
+ \TU/lmr/bx/n/12 235
+ []
+
+
+Overfull \hbox (2.61247pt too wide) detected at line 120
+ \TU/lmr/bx/n/10.5 237
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 121
+ \TU/lmr/m/n/10.5 239
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 122
+ \TU/lmr/m/n/10.5 245
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 123
+ \TU/lmr/m/n/10.5 248
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 124
+ \TU/lmr/m/n/10.5 252
+ []
+
+
+Overfull \hbox (2.61247pt too wide) detected at line 125
+ \TU/lmr/bx/n/10.5 255
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 126
+ \TU/lmr/m/n/10.5 255
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 127
+ \TU/lmr/m/n/10.5 256
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 128
+ \TU/lmr/m/n/10.5 260
+ []
+
+[6]
+Overfull \hbox (0.24997pt too wide) detected at line 129
+ \TU/lmr/m/n/10.5 263
+ []
+
+
+Overfull \hbox (2.61247pt too wide) detected at line 130
+ \TU/lmr/bx/n/10.5 267
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 131
+ \TU/lmr/m/n/10.5 268
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 132
+ \TU/lmr/m/n/10.5 272
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 133
+ \TU/lmr/m/n/10.5 273
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 134
+ \TU/lmr/m/n/10.5 275
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 135
+ \TU/lmr/m/n/10.5 277
+ []
+
+
+Overfull \hbox (2.61247pt too wide) detected at line 136
+ \TU/lmr/bx/n/10.5 282
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 137
+ \TU/lmr/m/n/10.5 283
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 138
+ \TU/lmr/m/n/10.5 285
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 139
+ \TU/lmr/m/n/10.5 286
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 140
+ \TU/lmr/m/n/10.5 288
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 141
+ \TU/lmr/m/n/10.5 289
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 142
+ \TU/lmr/m/n/10.5 290
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 143
+ \TU/lmr/m/n/10.5 292
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 144
+ \TU/lmr/m/n/10.5 293
+ []
+
+
+Overfull \hbox (2.61247pt too wide) detected at line 145
+ \TU/lmr/bx/n/10.5 297
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 146
+ \TU/lmr/m/n/10.5 297
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 147
+ \TU/lmr/m/n/10.5 299
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 148
+ \TU/lmr/m/n/10.5 301
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 149
+ \TU/lmr/m/n/10.5 304
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 150
+ \TU/lmr/m/n/10.5 307
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 151
+ \TU/lmr/m/n/10.5 308
+ []
+
+
+Overfull \hbox (0.24997pt too wide) detected at line 152
+ \TU/lmr/m/n/10.5 309
+ []
+
+
+Overfull \hbox (2.61247pt too wide) detected at line 153
+ \TU/lmr/bx/n/10.5 313
  []
 
 )
 \tf@toc=\write6
 \openout6 = `main.toc'.
 
- [6] [1
+ [7] [8
 
+] [1
 
 
 ] [2
@@ -1976,33 +2152,38 @@ Underfull \vbox (badness 10000) has occurred while \output is active []
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [50]
+File: figures/part_01/p1_ch04/mlp_example.pdf Graphic file (type pdf)
+<use figures/part_01/p1_ch04/mlp_example.pdf>
+ [51]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [52]
 File: figures/part_01/p1_ch04/underfit_overfit_plot.pdf Graphic file (type pdf)
 <use figures/part_01/p1_ch04/underfit_overfit_plot.pdf>
+File: figures/part_01/p1_ch04/underfit_overfit_loss.pdf Graphic file (type pdf)
+<use figures/part_01/p1_ch04/underfit_overfit_loss.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [51]
-File: figures/part_01/p1_ch04/underfit_overfit_loss.pdf Graphic file (type pdf)
-<use figures/part_01/p1_ch04/underfit_overfit_loss.pdf>
- [52]
+ [53] [54]
 File: figures/part_01/p1_ch04/l1_l2.pdf Graphic file (type pdf)
 <use figures/part_01/p1_ch04/l1_l2.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [53]
+ [55]
 File: figures/part_01/p1_ch04/dropout.pdf Graphic file (type pdf)
 <use figures/part_01/p1_ch04/dropout.pdf>
- [54]
+ [56]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [55]) [56] [57
+ [57]) [58] [59
 \def\@LN@column{1}
 
 
 
 
-] [58
+] [60
 
 ]
 \openout2 = `./chapters/part_02/p2_ch01.aux'.
@@ -2014,7 +2195,7 @@ File: figures/part_02/p2_ch01/mnist_7.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [59
+ [61
 
 
 ]
@@ -2023,7 +2204,7 @@ File: figures/part_02/p2_ch01/fcn.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [60]
+ [62]
 File: figures/part_02/p2_ch01/flatten.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch01/flatten.pdf>
 File: figures/part_02/p2_ch01/translate.pdf Graphic file (type pdf)
@@ -2031,7 +2212,7 @@ File: figures/part_02/p2_ch01/translate.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [61]
+ [63]
 File: figures/part_02/p2_ch01/mnist_7_local.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch01/mnist_7_local.pdf>
 File: figures/part_02/p2_ch01/convolution.pdf Graphic file (type pdf)
@@ -2039,13 +2220,13 @@ File: figures/part_02/p2_ch01/convolution.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [62]
+ [64]
 File: figures/part_02/p2_ch01/full_convolution.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch01/full_convolution.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [63]
+ [65]
 File: figures/part_02/p2_ch01/multi_channel_convolution.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch01/multi_channel_convolution.pdf>
 File: figures/part_02/p2_ch01/multi_channel_output.pdf Graphic file (type pdf)
@@ -2053,37 +2234,37 @@ File: figures/part_02/p2_ch01/multi_channel_output.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [64]
+ [66]
 File: figures/part_02/p2_ch01/padding.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch01/padding.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [65]
+ [67]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [66]
+ [68]
 File: figures/part_02/p2_ch01/pooling.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch01/pooling.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [67]
+ [69]
 File: figures/part_02/p2_ch01/pooling_comparison.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch01/pooling_comparison.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [68]
+ [70]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [69]
+ [71]
 File: figures/part_02/p2_ch01/lenet.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch01/lenet.pdf>
 
 Underfull \vbox (badness 1902) has occurred while \output is active []
 
- [70]) [71]
+ [72]) [73]
 \openout2 = `./chapters/part_02/p2_ch02.aux'.
 
  (./chapters/part_02/p2_ch02.tex
@@ -2093,7 +2274,7 @@ File: figures/part_02/p2_ch02/cnn.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [72
+ [74
 
 
 
@@ -2101,34 +2282,28 @@ Underfull \vbox (badness 10000) has occurred while \output is active []
 ]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [73]
+ [75]
 File: figures/part_02/p2_ch02/bp_pooling.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch02/bp_pooling.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [74]
+ [76]
 File: figures/part_02/p2_ch02/bp_convolution.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch02/bp_convolution.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [75]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [76]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
  [77]
-File: figures/part_02/p2_ch02/bp_input.pdf Graphic file (type pdf)
-<use figures/part_02/p2_ch02/bp_input.pdf>
-
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [78]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [79]
+File: figures/part_02/p2_ch02/bp_input.pdf Graphic file (type pdf)
+<use figures/part_02/p2_ch02/bp_input.pdf>
+
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [80]
@@ -2141,18 +2316,24 @@ Underfull \vbox (badness 10000) has occurred while \output is active []
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [83]
-File: figures/part_02/p2_ch02/translation_equivariance.pdf Graphic file (type pdf)
-<use figures/part_02/p2_ch02/translation_equivariance.pdf>
-
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [84]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [85]
+File: figures/part_02/p2_ch02/translation_equivariance.pdf Graphic file (type pdf)
+<use figures/part_02/p2_ch02/translation_equivariance.pdf>
+
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [86]) [87]
+ [86]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [87]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [88]) [89]
 \openout2 = `./chapters/part_02/p2_ch03.aux'.
 
  (./chapters/part_02/p2_ch03.tex
@@ -2162,7 +2343,7 @@ File: figures/part_02/p2_ch03/alexnet.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 3343) has occurred while \output is active []
 
- [88
+ [90
 
 
 
@@ -2175,62 +2356,62 @@ File: figures/part_02/p2_ch03/alexnet_single.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 1107) has occurred while \output is active []
 
- [89]
-Underfull \vbox (badness 4060) has occurred while \output is active []
-
- [90]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
  [91]
-Underfull \vbox (badness 10000) has occurred while \output is active []
+Underfull \vbox (badness 4060) has occurred while \output is active []
 
  [92]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [93]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [94]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [95]
 File: figures/part_02/p2_ch03/vgg_receptive_field.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch03/vgg_receptive_field.pdf>
 
 Underfull \vbox (badness 2142) has occurred while \output is active []
 
- [94]
+ [96]
 File: figures/part_02/p2_ch03/vggnet.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch03/vggnet.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [95]
+ [97]
 File: figures/part_02/p2_ch03/inception.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch03/inception.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [96]
+ [98]
 File: figures/part_02/p2_ch03/11_convolution.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch03/11_convolution.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [97]
+ [99]
 File: figures/part_02/p2_ch03/inception_module.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch03/inception_module.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [98]
+ [100]
 File: figures/part_02/p2_ch03/googlenet.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch03/googlenet.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [99]) [100]
+ [101]) [102]
 \openout2 = `./chapters/part_02/p2_ch04.aux'.
 
  (./chapters/part_02/p2_ch04.tex
 Chapter 8.
 File: figures/part_02/p2_ch04/degradation.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch04/degradation.pdf>
-[101
+[103
 
 
 
@@ -2241,28 +2422,28 @@ File: figures/part_02/p2_ch04/residual.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [102]
+ [104]
 File: figures/part_02/p2_ch04/residual_basic.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch04/residual_basic.pdf>
- [103]
+ [105]
 File: figures/part_02/p2_ch04/residual_bottleneck.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch04/residual_bottleneck.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [104]
+ [106]
 File: figures/part_02/p2_ch04/resnet.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch04/resnet.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [105]
+ [107]
 File: figures/part_02/p2_ch04/add_concat.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch04/add_concat.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [106]
+ [108]
 File: figures/part_02/p2_ch04/dense_block.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch04/dense_block.pdf>
 File: figures/part_02/p2_ch04/dense.pdf Graphic file (type pdf)
@@ -2270,7 +2451,7 @@ File: figures/part_02/p2_ch04/dense.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [107] [108]) [109]
+ [109] [110]) [111]
 \openout2 = `./chapters/part_02/p2_ch05.aux'.
 
  (./chapters/part_02/p2_ch05.tex
@@ -2280,7 +2461,7 @@ File: figures/part_02/p2_ch05/convolution.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [110
+ [112
 
 
 
@@ -2291,13 +2472,13 @@ File: figures/part_02/p2_ch05/group.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [111]
+ [113]
 File: figures/part_02/p2_ch05/depthwise.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch05/depthwise.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [112]
+ [114]
 File: figures/part_02/p2_ch05/pointwise.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch05/pointwise.pdf>
 File: figures/part_02/p2_ch05/depthwise_separable.pdf Graphic file (type pdf)
@@ -2305,13 +2486,13 @@ File: figures/part_02/p2_ch05/depthwise_separable.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [113] [114]
+ [115] [116]
 File: figures/part_02/p2_ch05/receptive_field.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch05/receptive_field.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [115]
+ [117]
 File: figures/part_02/p2_ch05/dilated.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch05/dilated.pdf>
 File: figures/part_02/p2_ch05/dilated_example.pdf Graphic file (type pdf)
@@ -2319,25 +2500,25 @@ File: figures/part_02/p2_ch05/dilated_example.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 5817) has occurred while \output is active []
 
- [116]
+ [118]
 File: figures/part_02/p2_ch05/channel.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch05/channel.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [117]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [118]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
  [119]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [120]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [121]
 File: figures/part_02/p2_ch05/se.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch05/se.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [120]) [121]
+ [122]) [123]
 \openout2 = `./chapters/part_02/p2_ch06.aux'.
 
  (./chapters/part_02/p2_ch06.tex
@@ -2349,7 +2530,7 @@ File: figures/part_02/p2_ch06/segment.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [122
+ [124
 
 
 
@@ -2372,36 +2553,36 @@ File: figures/part_02/p2_ch06/conv_pool.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [123]
+ [125]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [124]
+ [126]
 File: figures/part_02/p2_ch06/transpose_convolution.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch06/transpose_convolution.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [125]
+ [127]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [126]
+ [128]
 File: figures/part_02/p2_ch06/conv_pool_transpose.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch06/conv_pool_transpose.pdf>
 File: figures/part_02/p2_ch06/full_convolution_network.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch06/full_convolution_network.pdf>
- [127]
+ [129]
 File: figures/part_02/p2_ch06/unet.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch06/unet.pdf>
 
 Underfull \vbox (badness 5403) has occurred while \output is active []
 
- [128]
+ [130]
 Underfull \vbox (badness 5316) has occurred while \output is active []
 
- [129]
+ [131]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [130]
+ [132]
 File: figures/part_02/p2_ch06/aspp.pdf Graphic file (type pdf)
 <use figures/part_02/p2_ch06/aspp.pdf>
 File: figures/part_02/p2_ch06/deeplab.pdf Graphic file (type pdf)
@@ -2409,14 +2590,14 @@ File: figures/part_02/p2_ch06/deeplab.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [131] [132]) [133] [134
+ [133] [134]) [135] [136
 \def\@LN@column{1}
 
 
 
-] [135
+] [137
 
-] [136
+] [138
 
 ]
 \openout2 = `./chapters/part_03/p3_ch01.aux'.
@@ -2426,7 +2607,7 @@ Chapter 11.
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [137
+ [139
 
 
 ]
@@ -2435,64 +2616,64 @@ File: figures/part_03/p3_ch01/tokenization_process.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [138]
+ [140]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [139]
+ [141]
 File: figures/part_03/p3_ch01/word_character.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch01/word_character.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [140]
+ [142]
 File: figures/part_03/p3_ch01/token_granularity.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch01/token_granularity.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [141]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [142]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
  [143]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [144]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [145]
 File: figures/part_03/p3_ch01/bpe_1.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch01/bpe_1.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [144]
+ [146]
 File: figures/part_03/p3_ch01/bpe_2.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch01/bpe_2.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [145]
+ [147]
 Underfull \vbox (badness 1092) has occurred while \output is active []
 
- [146] [147]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [148]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [149]
+ [148] [149]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [150]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [151]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [152]
 File: figures/part_03/p3_ch01/wordpiece.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch01/wordpiece.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [151]
+ [153]
 File: figures/part_03/p3_ch01/wordpiece_tokenization.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch01/wordpiece_tokenization.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [152]) [153]
+ [154]) [155]
 \openout2 = `./chapters/part_03/p3_ch02.aux'.
 
  (./chapters/part_03/p3_ch02.tex
@@ -2500,7 +2681,7 @@ Chapter 12.
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [154
+ [156
 
 
 
@@ -2511,31 +2692,31 @@ File: figures/part_03/p3_ch02/cosine_similarity.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [155]
+ [157]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [156]
+ [158]
 File: figures/part_03/p3_ch02/dense_embedding.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch02/dense_embedding.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [157]
+ [159]
 File: figures/part_03/p3_ch02/word2vec.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch02/word2vec.pdf>
- [158]
+ [160]
 File: figures/part_03/p3_ch02/cbow.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch02/cbow.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [159] [160]
+ [161] [162]
 File: figures/part_03/p3_ch02/skip_gram.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch02/skip_gram.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [161] [162]
+ [163] [164]
 File: figures/part_03/p3_ch02/negative_sampling.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch02/negative_sampling.pdf>
 File: figures/part_03/p3_ch02/word2vec_analogy.pdf Graphic file (type pdf)
@@ -2543,10 +2724,10 @@ File: figures/part_03/p3_ch02/word2vec_analogy.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [163]
+ [165]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [164]) [165]
+ [166]) [167]
 \openout2 = `./chapters/part_03/p3_ch03.aux'.
 
  (./chapters/part_03/p3_ch03.tex
@@ -2556,7 +2737,7 @@ File: figures/part_03/p3_ch03/limitation_fcn.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [166
+ [168
 
 
 
@@ -2567,46 +2748,46 @@ File: figures/part_03/p3_ch03/limitation_cnn.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [167]
+ [169]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [168]
+ [170]
 File: figures/part_03/p3_ch03/rnn_cell.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch03/rnn_cell.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [169]
+ [171]
 File: figures/part_03/p3_ch03/rnn_architecture.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch03/rnn_architecture.pdf>
- [170]
+ [172]
 File: figures/part_03/p3_ch03/rnn_fold.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch03/rnn_fold.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [171]
+ [173]
 File: figures/part_03/p3_ch03/rnn_forward.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch03/rnn_forward.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [172]
+ [174]
 File: figures/part_03/p3_ch03/rnn_computation.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch03/rnn_computation.pdf>
 
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [173]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [174]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [175]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [176]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [177]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [178]
 File: figures/part_03/p3_ch03/rnn_io.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch03/rnn_io.pdf>
 File: figures/part_03/p3_ch03/many_to_many.pdf Graphic file (type pdf)
@@ -2614,34 +2795,34 @@ File: figures/part_03/p3_ch03/many_to_many.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [177]
+ [179]
 File: figures/part_03/p3_ch03/encoder_decoder_architecture.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch03/encoder_decoder_architecture.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [178]
+ [180]
 File: figures/part_03/p3_ch03/activation_comparison.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch03/activation_comparison.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [179]
+ [181]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [180]
+ [182]
 File: figures/part_03/p3_ch03/gradient_magnitude.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch03/gradient_magnitude.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [181]
+ [183]
 File: figures/part_03/p3_ch03/long_term_dependency.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch03/long_term_dependency.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [182]) [183]
+ [184]) [185]
 \openout2 = `./chapters/part_03/p3_ch04.aux'.
 
  (./chapters/part_03/p3_ch04.tex
@@ -2649,7 +2830,7 @@ Chapter 14.
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [184
+ [186
 
 
 
@@ -2657,13 +2838,13 @@ Underfull \vbox (badness 10000) has occurred while \output is active []
 ]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [185]
+ [187]
 File: figures/part_03/p3_ch04/gate_mechanism.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch04/gate_mechanism.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [186]
+ [188]
 File: figures/part_03/p3_ch04/gate_addition.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch04/gate_addition.pdf>
 File: figures/part_03/p3_ch04/gate_and_rnn.pdf Graphic file (type pdf)
@@ -2671,10 +2852,10 @@ File: figures/part_03/p3_ch04/gate_and_rnn.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [187]
+ [189]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [188]
+ [190]
 File: figures/part_03/p3_ch04/lstm_blackbox.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch04/lstm_blackbox.pdf>
 File: figures/part_03/p3_ch04/lstm_cell_overview.pdf Graphic file (type pdf)
@@ -2682,28 +2863,28 @@ File: figures/part_03/p3_ch04/lstm_cell_overview.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [189]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [190]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
  [191]
-File: figures/part_03/p3_ch04/cell_update.pdf Graphic file (type pdf)
-<use figures/part_03/p3_ch04/cell_update.pdf>
-
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [192]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [193]
+File: figures/part_03/p3_ch04/cell_update.pdf Graphic file (type pdf)
+<use figures/part_03/p3_ch04/cell_update.pdf>
+
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [194]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [195]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [196]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [197]
 File: figures/part_03/p3_ch04/lstm_cell.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch04/lstm_cell.pdf>
 File: figures/part_03/p3_ch04/lstm_vs_rnn.pdf Graphic file (type pdf)
@@ -2711,25 +2892,25 @@ File: figures/part_03/p3_ch04/lstm_vs_rnn.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [196]
+ [198]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [197]
+ [199]
 Underfull \vbox (badness 1383) has occurred while \output is active []
 
- [198]
+ [200]
 File: figures/part_03/p3_ch04/gru_cell.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch04/gru_cell.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [199]
+ [201]
 File: figures/part_03/p3_ch04/gru_cell_version.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch04/gru_cell_version.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [200]) [201]
+ [202]) [203]
 \openout2 = `./chapters/part_03/p3_ch05.aux'.
 
  (./chapters/part_03/p3_ch05.tex
@@ -2739,7 +2920,7 @@ File: figures/part_03/p3_ch05/rnn_structures.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [202
+ [204
 
 
 
@@ -2752,49 +2933,49 @@ File: figures/part_03/p3_ch05/encoder_decoder.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [203]
+ [205]
 File: figures/part_03/p3_ch05/seq2seq_encoder.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch05/seq2seq_encoder.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [204]
+ [206]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [205] [206]
+ [207] [208]
 File: figures/part_03/p3_ch05/seq2seq_decoder.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch05/seq2seq_decoder.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [207]
+ [209]
 File: figures/part_03/p3_ch05/seq2seq_full.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch05/seq2seq_full.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [208]
+ [210]
 File: figures/part_03/p3_ch05/seq2seq_teacher_forcing.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch05/seq2seq_teacher_forcing.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [209]
+ [211]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [210]
+ [212]
 File: figures/part_03/p3_ch05/seq2seq_train_infer.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch05/seq2seq_train_infer.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [211]
+ [213]
 File: figures/part_03/p3_ch05/seq2seq_context.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch05/seq2seq_context.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [212]) [213]
+ [214]) [215]
 \openout2 = `./chapters/part_03/p3_ch06.aux'.
 
  (./chapters/part_03/p3_ch06.tex
@@ -2804,7 +2985,7 @@ File: figures/part_03/p3_ch06/attention_score.pdf Graphic file (type pdf)
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [214
+ [216
 
 
 
@@ -2812,52 +2993,52 @@ Underfull \vbox (badness 10000) has occurred while \output is active []
 ]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [215]
+ [217]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [216]
+ [218]
 File: figures/part_03/p3_ch06/additive_attention.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch06/additive_attention.pdf>
 
 Underfull \vbox (badness 5756) has occurred while \output is active []
 
- [217]
+ [219]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [218]
+ [220]
 File: figures/part_03/p3_ch06/decoder_comparison.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch06/decoder_comparison.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [219]
+ [221]
 File: figures/part_03/p3_ch06/attention_seq2seq_decoder.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch06/attention_seq2seq_decoder.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [220]
+ [222]
 File: figures/part_03/p3_ch06/attention_matrix.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch06/attention_matrix.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [221]
+ [223]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [222]
+ [224]
 File: figures/part_03/p3_ch06/dot_product_attention.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch06/dot_product_attention.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [223]
+ [225]
 File: figures/part_03/p3_ch06/additive_dot_product.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch06/additive_dot_product.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [224]
+ [226]
 LaTeX Font Info:    Calculating math sizes for size <14> on input line 247.
 
 
@@ -2887,48 +3068,438 @@ Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [225]
+ [227]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [226]
+ [228]
 File: figures/part_03/p3_ch06/coreference_problem.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch06/coreference_problem.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [227]
+ [229]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [228] [229]
+ [230] [231]
 File: figures/part_03/p3_ch06/self_attention.pdf Graphic file (type pdf)
 <use figures/part_03/p3_ch06/self_attention.pdf>
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [230]) [231] (./chapters/back_cover.tex [232
+ [232]) [233] [234
+\def\@LN@column{1}
+
+
+
+] [235
+
+] [236
+
+]
+\openout2 = `./chapters/part_04/p4_ch01.aux'.
+
+ (./chapters/part_04/p4_ch01.tex
+Chapter 17.
+File: figures/part_04/p4_ch01/transformer.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch01/transformer.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [237
+
+
+]
+File: figures/part_04/p4_ch01/transformer_seq2seq.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch01/transformer_seq2seq.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [238]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [239] [240]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [241] [242]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [243]
+File: figures/part_04/p4_ch01/positional_encoding.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch01/positional_encoding.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [244]
+File: figures/part_04/p4_ch01/mha.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch01/mha.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [245]
+File: figures/part_04/p4_ch01/multi_head_attention.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch01/multi_head_attention.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [246]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [247]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [248]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [249]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [250]
+File: figures/part_04/p4_ch01/layernorm.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch01/layernorm.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [251]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [252]
+File: figures/part_04/p4_ch01/feed_forward.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch01/feed_forward.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [253]
+File: figures/part_04/p4_ch01/transformer_encoder.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch01/transformer_encoder.pdf>
+) [254]
+\openout2 = `./chapters/part_04/p4_ch02.aux'.
+
+ (./chapters/part_04/p4_ch02.tex
+Chapter 18.
+File: figures/part_04/p4_ch02/transformer_seq2seq_decoder.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch02/transformer_seq2seq_decoder.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [255
+
+
+
+
+]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [256]
+File: figures/part_04/p4_ch02/causal_visibility.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch02/causal_visibility.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [257]
+File: figures/part_04/p4_ch02/masked_attention.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch02/masked_attention.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [258]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [259]
+Underfull \vbox (badness 4608) has occurred while \output is active []
+
+ [260]
+File: figures/part_04/p4_ch02/cross_attention.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch02/cross_attention.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [261]
+File: figures/part_04/p4_ch02/transformer_decoder.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch02/transformer_decoder.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [262]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [263]
+File: figures/part_04/p4_ch02/causal_mask.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch02/causal_mask.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [264]
+File: figures/part_04/p4_ch02/transformer_decoder_train_infer.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch02/transformer_decoder_train_infer.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [265]) [266]
+\openout2 = `./chapters/part_04/p4_ch03.aux'.
+
+ (./chapters/part_04/p4_ch03.tex
+Chapter 19.
+File: figures/part_04/p4_ch03/pretrain_finetune.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch03/pretrain_finetune.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [267
+
+
+
+
+]
+File: figures/part_04/p4_ch03/bidirection.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch03/bidirection.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [268]
+File: figures/part_04/p4_ch03/bert_encoder_stack.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch03/bert_encoder_stack.pdf>
+LaTeX Font Info:    Font shape `TU/lmtt/bx/n' in size <10.5> not available
+(Font)              Font shape `TU/lmtt/b/n' tried instead on input line 45.
+LaTeX Font Info:    Font shape `TU/lmtt/bx/n' in size <9.5> not available
+(Font)              Font shape `TU/lmtt/b/n' tried instead on input line 45.
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [269]
+File: figures/part_04/p4_ch03/bert_sentence_pair.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch03/bert_sentence_pair.pdf>
+
+Underfull \vbox (badness 4634) has occurred while \output is active []
+
+ [270]
+File: figures/part_04/p4_ch03/bert_input_representation.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch03/bert_input_representation.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [271]
+File: figures/part_04/p4_ch03/bert.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch03/bert.pdf>
+ [272]
+File: figures/part_04/p4_ch03/bert_mlm_example.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch03/bert_mlm_example.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [273]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [274]
+File: figures/part_04/p4_ch03/bert_nsp_example.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch03/bert_nsp_example.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [275]
+File: figures/part_04/p4_ch03/bert_pretraining_pipeline.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch03/bert_pretraining_pipeline.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [276]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [277]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [278]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [279]
+File: figures/part_04/p4_ch03/bert_finetune_tasks.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch03/bert_finetune_tasks.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [280]) [281]
+\openout2 = `./chapters/part_04/p4_ch04.aux'.
+
+ (./chapters/part_04/p4_ch04.tex
+Chapter 20.
+File: figures/part_04/p4_ch04/autoregressive.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch04/autoregressive.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [282
+
+
+
+
+]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [283]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [284]
+File: figures/part_04/p4_ch04/chain_rule.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch04/chain_rule.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [285]
+File: figures/part_04/p4_ch04/ngram_window.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch04/ngram_window.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [286]
+File: figures/part_04/p4_ch04/ngram_count.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch04/ngram_count.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [287]
+File: figures/part_04/p4_ch04/ngram_sparsity.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch04/ngram_sparsity.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [288]
+File: figures/part_04/p4_ch04/ngram_sparsity_example.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch04/ngram_sparsity_example.pdf>
+
+Underfull \vbox (badness 1515) has occurred while \output is active []
+
+ [289]
+Underfull \vbox (badness 6236) has occurred while \output is active []
+
+ [290]
+File: figures/part_04/p4_ch04/nnlm_ffn.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch04/nnlm_ffn.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [291] [292]
+File: figures/part_04/p4_ch04/nnlm_rnn.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch04/nnlm_rnn.pdf>
+ [293]
+File: figures/part_04/p4_ch04/nnlm_train.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch04/nnlm_train.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [294]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [295]) [296]
+\openout2 = `./chapters/part_04/p4_ch05.aux'.
+
+ (./chapters/part_04/p4_ch05.tex
+Chapter 21.
+File: figures/part_04/p4_ch05/transformer_encoder_decoder.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch05/transformer_encoder_decoder.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [297
+
+
+
+
+]
+File: figures/part_04/p4_ch05/decoder_only.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch05/decoder_only.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [298]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [299]
+File: figures/part_04/p4_ch05/input_embedding.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch05/input_embedding.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [300]
+Underfull \vbox (badness 6428) has occurred while \output is active []
+
+ [301]
+File: figures/part_04/p4_ch05/relu_gelu.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch05/relu_gelu.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [302]
+File: figures/part_04/p4_ch05/gpt1_block.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch05/gpt1_block.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [303]
+File: figures/part_04/p4_ch05/output_embedding.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch05/output_embedding.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [304]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [305]
+File: figures/part_04/p4_ch05/gpt1.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch05/gpt1.pdf>
+ [306]
+Underfull \vbox (badness 3954) has occurred while \output is active []
+
+ [307]
+File: figures/part_04/p4_ch05/gpt2.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch05/gpt2.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [308]
+File: figures/part_04/p4_ch05/gpt3.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch05/gpt3.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [309]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [310]
+File: figures/part_04/p4_ch05/sparse.pdf Graphic file (type pdf)
+<use figures/part_04/p4_ch05/sparse.pdf>
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [311]) [312] (./chapters/back_cover.tex [313
 \def\@LN@column{1}
 
 
 
 
 
-] [233] [234
+] [314
 
-]) (temp/main.aux (temp/./chapters/part_01/p1_ch01.aux) (temp/./chapters/part_01/p1_ch02.aux) (temp/./chapters/part_01/p1_ch03.aux) (temp/./chapters/part_01/p1_ch04.aux) (temp/./chapters/part_02/p2_ch01.aux) (temp/./chapters/part_02/p2_ch02.aux) (temp/./chapters/part_02/p2_ch03.aux) (temp/./chapters/part_02/p2_ch04.aux) (temp/./chapters/part_02/p2_ch05.aux) (temp/./chapters/part_02/p2_ch06.aux) (temp/./chapters/part_03/p3_ch01.aux) (temp/./chapters/part_03/p3_ch02.aux) (temp/./chapters/part_03/p3_ch03.aux) (temp/./chapters/part_03/p3_ch04.aux) (temp/./chapters/part_03/p3_ch05.aux) (temp/./chapters/part_03/p3_ch06.aux))
+]
+File: ./figures/back_cover/wechat_pay.png Graphic file (type bmp)
+<./figures/back_cover/wechat_pay.png>
+File: ./figures/back_cover/ali_pay.png Graphic file (type bmp)
+<./figures/back_cover/ali_pay.png>
+ [315] [316
+
+]) (temp/main.aux (temp/./chapters/part_01/p1_ch01.aux) (temp/./chapters/part_01/p1_ch02.aux) (temp/./chapters/part_01/p1_ch03.aux) (temp/./chapters/part_01/p1_ch04.aux) (temp/./chapters/part_02/p2_ch01.aux) (temp/./chapters/part_02/p2_ch02.aux) (temp/./chapters/part_02/p2_ch03.aux) (temp/./chapters/part_02/p2_ch04.aux) (temp/./chapters/part_02/p2_ch05.aux) (temp/./chapters/part_02/p2_ch06.aux) (temp/./chapters/part_03/p3_ch01.aux) (temp/./chapters/part_03/p3_ch02.aux) (temp/./chapters/part_03/p3_ch03.aux) (temp/./chapters/part_03/p3_ch04.aux) (temp/./chapters/part_03/p3_ch05.aux) (temp/./chapters/part_03/p3_ch06.aux) (temp/./chapters/part_04/p4_ch01.aux) (temp/./chapters/part_04/p4_ch02.aux) (temp/./chapters/part_04/p4_ch03.aux) (temp/./chapters/part_04/p4_ch04.aux) (temp/./chapters/part_04/p4_ch05.aux))
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2022/08/05>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 4211EF1BA4468007C5FE95DF4790DBC8;14803.
+(rerunfilecheck)             Checksum: 476780C406AB9BD429B342D1368F9F50;19539.
  ) 
 Here is how much of TeX's memory you used:
- 54116 strings out of 468168
- 1404651 string characters out of 5436524
- 1861041 words of memory out of 5000000
- 81642 multiletter control sequences out of 15000+600000
- 665336 words of font info for 292 fonts, out of 8000000 for 9000
+ 54886 strings out of 468168
+ 1438607 string characters out of 5436524
+ 1880254 words of memory out of 5000000
+ 82313 multiletter control sequences out of 15000+600000
+ 665384 words of font info for 298 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 108i,17n,131p,1271b,1351s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 108i,17n,131p,1271b,1349s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on temp/main.xdv (242 pages, 4241556 bytes).
+Output written on temp/main.xdv (326 pages, 5726280 bytes).

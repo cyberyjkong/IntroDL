@@ -1,0 +1,511 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== 配色（全书严格统一）==========
+\definecolor{inFill}{RGB}{183,224,177}   % 浅豆绿 (输入 Z)
+\definecolor{inLine}{RGB}{32,102,32}     % 深墨绿
+\definecolor{orFill}{RGB}{250,224,180}   % 淡奶油橘 (Head 1 / Q)
+\definecolor{orLine}{RGB}{190,110,20}    % 金棕色
+\definecolor{hidFill}{RGB}{199,203,243}  % 淡薰衣草紫 (Head 2 / K)
+\definecolor{hidLine}{RGB}{52,58,143}    % 深靛蓝
+\definecolor{ctxFill}{RGB}{178,223,219}  % 青色系 (Head h / V)
+\definecolor{ctxLine}{RGB}{0,121,107}
+\definecolor{outFill}{RGB}{243,199,199}  % 淡粉红 (最终 Output H)
+\definecolor{outLine}{RGB}{143,52,52}    % 深砖红
+\definecolor{neuFill}{RGB}{236,236,236}  % 浅银灰 (运算符)
+\definecolor{neuLine}{RGB}{90,90,90}     % 中灰
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=.75pt},
+    opbox/.style={rounded corners=3.5pt, line width=.75pt, draw=neuLine, fill=neuFill!50, minimum height=0.46cm, font=\scriptsize\bfseries, text=neuLine},
+    headbox/.style={rounded corners=7pt, dashed, line width=.85pt}
+]
+
+  % 网格单元基准尺寸：0.22cm
+  % T = 4 行 -> 0.88cm
+  % d_{model} = 6 列 -> 1.32cm
+  % d_k = d_v = 2 列 -> 0.44cm
+
+  % =========================================================================
+  % STAGE 1: 顶部生成统一一套完整的 Q, K, V (三个并行分支)
+  % =========================================================================
+
+  % 分支大标题（对齐 x = -5.6, 0.0, 5.6）
+  \node[font=\normalsize\bfseries, text=orLine]  at (-5.6, 23.9) {Query Projection};
+  \node[font=\normalsize\bfseries, text=hidLine] at ( 0.0, 23.9) {Key Projection};
+  \node[font=\normalsize\bfseries, text=ctxLine] at ( 5.6, 23.9) {Value Projection};
+
+  % ---------- 1.1 Query 投影: Z (T x d_model) * W^Q (d_model x d_model) -> Q (T x d_model) ----------
+  \begin{scope}[xshift=-5.6cm]
+    \node[font=\small\bfseries, text=neuLine] at (0, 22.2) {$\times$};
+
+    % Z 矩阵: 4 行 6 列 (0.88 x 1.32)
+    \draw[line width=.75pt, draw=inLine, fill=inFill!45] (-1.76, 21.76) rectangle ++(1.32, 0.88);
+    \foreach \k in {1,...,5}{ \draw[line width=.25pt, draw=inLine!60] ({-1.76 + \k*0.22}, 21.76) -- ++(0, 0.88); }
+    \foreach \j in {1,2,3}{ \draw[line width=.25pt, draw=inLine!60] (-1.76, {21.76 + \j*0.22}) -- ++(1.32, 0); }
+    \node[font=\tiny, text=inLine, anchor=east]  at (-1.86, 22.2) {$T$};
+    \node[font=\tiny, text=inLine, anchor=south] at (-1.10, 22.7) {$d_{\text{model}}$};
+    \node[font=\scriptsize\bfseries, text=inLine, anchor=south] at (-1.10, 22.95) {$Z$};
+
+    % W^Q 矩阵: 6 行 6 列 (1.32 x 1.32)
+    \draw[line width=.75pt, draw=orLine, fill=orFill!40] (0.44, 21.54) rectangle ++(1.32, 1.32);
+    \foreach \k in {1,...,5}{ \draw[line width=.25pt, draw=orLine!60] ({0.44 + \k*0.22}, 21.54) -- ++(0, 1.32); }
+    \foreach \j in {1,...,5}{ \draw[line width=.25pt, draw=orLine!60] (0.44, {21.54 + \j*0.22}) -- ++(1.32, 0); }
+    \node[font=\tiny, text=orLine, anchor=west]  at (1.86, 22.2) {$d_{\text{model}}$};
+    \node[font=\tiny, text=orLine, anchor=south] at (1.10, 22.92) {$d_{\text{model}}$};
+    \node[font=\scriptsize\bfseries, text=orLine, anchor=south] at (1.10, 23.17) {$W^Q$};
+
+    % 箭头向下到 Q (T x d_model)
+    \draw[arr, draw=orLine] (0, 21.4) -- (0, 20.6);
+
+    % Q 完整矩阵: 4 行 6 列 (T x d_model)
+    \draw[line width=.85pt, draw=orLine, fill=orFill!35] (-0.66, 19.5) rectangle ++(1.32, 0.88);
+    \foreach \k in {1,...,5}{ \draw[line width=.25pt, draw=orLine!60] ({-0.66 + \k*0.22}, 19.5) -- ++(0, 0.88); }
+    \foreach \j in {1,2,3}{ \draw[line width=.25pt, draw=orLine!60] (-0.66, {19.5 + \j*0.22}) -- ++(1.32, 0); }
+    \node[font=\tiny, text=orLine, anchor=east]  at (-0.76, 19.94) {$T$};
+    \node[font=\tiny, text=orLine, anchor=south] at (0, 20.44) {$d_{\text{model}}$};
+    \node[font=\scriptsize\bfseries, text=orLine, anchor=east] at (-1.0, 19.94) {$\mathbf{Q}$};
+  \end{scope}
+
+  % ---------- 1.2 Key 投影: Z (T x d_model) * W^K (d_model x d_model) -> K (T x d_model) ----------
+  \begin{scope}[xshift=0.0cm]
+    \node[font=\small\bfseries, text=neuLine] at (0, 22.2) {$\times$};
+
+    % Z 矩阵
+    \draw[line width=.75pt, draw=inLine, fill=inFill!45] (-1.76, 21.76) rectangle ++(1.32, 0.88);
+    \foreach \k in {1,...,5}{ \draw[line width=.25pt, draw=inLine!60] ({-1.76 + \k*0.22}, 21.76) -- ++(0, 0.88); }
+    \foreach \j in {1,2,3}{ \draw[line width=.25pt, draw=inLine!60] (-1.76, {21.76 + \j*0.22}) -- ++(1.32, 0); }
+    \node[font=\tiny, text=inLine, anchor=east]  at (-1.86, 22.2) {$T$};
+    \node[font=\tiny, text=inLine, anchor=south] at (-1.10, 22.7) {$d_{\text{model}}$};
+    \node[font=\scriptsize\bfseries, text=inLine, anchor=south] at (-1.10, 22.95) {$Z$};
+
+    % W^K 矩阵: 6 行 6 列
+    \draw[line width=.75pt, draw=hidLine, fill=hidFill!40] (0.44, 21.54) rectangle ++(1.32, 1.32);
+    \foreach \k in {1,...,5}{ \draw[line width=.25pt, draw=hidLine!60] ({0.44 + \k*0.22}, 21.54) -- ++(0, 1.32); }
+    \foreach \j in {1,...,5}{ \draw[line width=.25pt, draw=hidLine!60] (0.44, {21.54 + \j*0.22}) -- ++(1.32, 0); }
+    \node[font=\tiny, text=hidLine, anchor=west]  at (1.86, 22.2) {$d_{\text{model}}$};
+    \node[font=\tiny, text=hidLine, anchor=south] at (1.10, 22.92) {$d_{\text{model}}$};
+    \node[font=\scriptsize\bfseries, text=hidLine, anchor=south] at (1.10, 23.17) {$W^K$};
+
+    % 箭头向下到 K (T x d_model)
+    \draw[arr, draw=hidLine] (0, 21.4) -- (0, 20.6);
+
+    % K 完整矩阵: 4 行 6 列
+    \draw[line width=.85pt, draw=hidLine, fill=hidFill!35] (-0.66, 19.5) rectangle ++(1.32, 0.88);
+    \foreach \k in {1,...,5}{ \draw[line width=.25pt, draw=hidLine!60] ({-0.66 + \k*0.22}, 19.5) -- ++(0, 0.88); }
+    \foreach \j in {1,2,3}{ \draw[line width=.25pt, draw=hidLine!60] (-0.66, {19.5 + \j*0.22}) -- ++(1.32, 0); }
+    \node[font=\tiny, text=hidLine, anchor=east]  at (-0.76, 19.94) {$T$};
+    \node[font=\tiny, text=hidLine, anchor=south] at (0, 20.44) {$d_{\text{model}}$};
+    \node[font=\scriptsize\bfseries, text=hidLine, anchor=east] at (-1.0, 19.94) {$\mathbf{K}$};
+  \end{scope}
+
+  % ---------- 1.3 Value 投影: Z (T x d_model) * W^V (d_model x d_model) -> V (T x d_model) ----------
+  \begin{scope}[xshift=5.6cm]
+    \node[font=\small\bfseries, text=neuLine] at (0, 22.2) {$\times$};
+
+    % Z 矩阵
+    \draw[line width=.75pt, draw=inLine, fill=inFill!45] (-1.76, 21.76) rectangle ++(1.32, 0.88);
+    \foreach \k in {1,...,5}{ \draw[line width=.25pt, draw=inLine!60] ({-1.76 + \k*0.22}, 21.76) -- ++(0, 0.88); }
+    \foreach \j in {1,2,3}{ \draw[line width=.25pt, draw=inLine!60] (-1.76, {21.76 + \j*0.22}) -- ++(1.32, 0); }
+    \node[font=\tiny, text=inLine, anchor=east]  at (-1.86, 22.2) {$T$};
+    \node[font=\tiny, text=inLine, anchor=south] at (-1.10, 22.7) {$d_{\text{model}}$};
+    \node[font=\scriptsize\bfseries, text=inLine, anchor=south] at (-1.10, 22.95) {$Z$};
+
+    % W^V 矩阵: 6 行 6 列
+    \draw[line width=.75pt, draw=ctxLine, fill=ctxFill!40] (0.44, 21.54) rectangle ++(1.32, 1.32);
+    \foreach \k in {1,...,5}{ \draw[line width=.25pt, draw=ctxLine!60] ({0.44 + \k*0.22}, 21.54) -- ++(0, 1.32); }
+    \foreach \j in {1,...,5}{ \draw[line width=.25pt, draw=ctxLine!60] (0.44, {21.54 + \j*0.22}) -- ++(1.32, 0); }
+    \node[font=\tiny, text=ctxLine, anchor=west]  at (1.86, 22.2) {$d_{\text{model}}$};
+    \node[font=\tiny, text=ctxLine, anchor=south] at (1.10, 22.92) {$d_{\text{model}}$};
+    \node[font=\scriptsize\bfseries, text=ctxLine, anchor=south] at (1.10, 23.17) {$W^V$};
+
+    % 箭头向下到 V (T x d_model)
+    \draw[arr, draw=ctxLine] (0, 21.4) -- (0, 20.6);
+
+    % V 完整矩阵: 4 行 6 列
+    \draw[line width=.85pt, draw=ctxLine, fill=ctxFill!35] (-0.66, 19.5) rectangle ++(1.32, 0.88);
+    \foreach \k in {1,...,5}{ \draw[line width=.25pt, draw=ctxLine!60] ({-0.66 + \k*0.22}, 19.5) -- ++(0, 0.88); }
+    \foreach \j in {1,2,3}{ \draw[line width=.25pt, draw=ctxLine!60] (-0.66, {19.5 + \j*0.22}) -- ++(1.32, 0); }
+    \node[font=\tiny, text=ctxLine, anchor=east]  at (-0.76, 19.94) {$T$};
+    \node[font=\tiny, text=ctxLine, anchor=south] at (0, 20.44) {$d_{\text{model}}$};
+    \node[font=\scriptsize\bfseries, text=ctxLine, anchor=west] at (0.75, 19.94) {$\mathbf{V}$};
+  \end{scope}
+
+  % =========================================================================
+  % STAGE 2: 拆分多头 (带内部网格，Q1/Q2/Qh 等置于矩阵下方)
+  % =========================================================================
+  \node[opbox, minimum width=14cm, fill=neuFill!60, draw=neuLine] at (0, 18.65) 
+    {$\mathbb{R}^{T \times d_{\text{model}}} \longrightarrow \big[\mathbb{R}^{T \times d_k}\big] \times h, \; \big[\mathbb{R}^{T \times d_v}\big] \times h$ \quad (\textbf{Per-Head Dimension: } $d_k = d_{\text{model}}/h, \; d_v = d_{\text{model}}/h$)};
+
+  % Sliced Q
+  \begin{scope}[xshift=-5.6cm]
+    \draw[arr, draw=orLine] (0, 19.4) -- (0, 18.95);
+    \draw[line width=.85pt, draw=orLine] (-0.66, 17.2) rectangle ++(1.32, 0.88);
+    \fill[orFill!70]  (-0.66, 17.2) rectangle ++(0.44, 0.88);
+    \fill[hidFill!70] (-0.22, 17.2) rectangle ++(0.44, 0.88);
+    \fill[ctxFill!70] ( 0.22, 17.2) rectangle ++(0.44, 0.88);
+    % 内部网格线
+    \foreach \k in {1,...,5}{ \draw[line width=.25pt, draw=orLine!50] ({-0.66 + \k*0.22}, 17.2) -- ++(0, 0.88); }
+    \foreach \j in {1,2,3}{ \draw[line width=.25pt, draw=orLine!50] (-0.66, {17.2 + \j*0.22}) -- ++(1.32, 0); }
+    % 分块虚线
+    \foreach \k in {1,2}{ \draw[line width=.6pt, draw=neuLine, dashed] ({-0.66 + \k*0.44}, 17.2) -- ++(0, 0.88); }
+    % 顶部维度
+    \node[font=\tiny, text=neuLine, anchor=south] at (-0.44, 18.12) {$d_k$};
+    \node[font=\tiny, text=neuLine, anchor=south] at ( 0.00, 18.12) {$d_k$};
+    \node[font=\tiny, text=neuLine, anchor=south] at ( 0.44, 18.12) {$d_k$};
+    \node[font=\tiny, text=neuLine, anchor=east]  at (-0.76, 17.64) {$T$};
+    % 下方标签
+    \node[font=\tiny\bfseries, text=orLine, anchor=north]  at (-0.44, 17.12) {$Q_1$};
+    \node[font=\tiny\bfseries, text=hidLine, anchor=north] at ( 0.00, 17.12) {$Q_2$};
+    \node[font=\tiny\bfseries, text=ctxLine, anchor=north] at ( 0.44, 17.12) {$Q_h$};
+  \end{scope}
+
+  % Sliced K
+  \begin{scope}[xshift=0.0cm]
+    \draw[arr, draw=hidLine] (0, 19.4) -- (0, 18.95);
+    \draw[line width=.85pt, draw=hidLine] (-0.66, 17.2) rectangle ++(1.32, 0.88);
+    \fill[orFill!70]  (-0.66, 17.2) rectangle ++(0.44, 0.88);
+    \fill[hidFill!70] (-0.22, 17.2) rectangle ++(0.44, 0.88);
+    \fill[ctxFill!70] ( 0.22, 17.2) rectangle ++(0.44, 0.88);
+    % 内部网格线
+    \foreach \k in {1,...,5}{ \draw[line width=.25pt, draw=hidLine!50] ({-0.66 + \k*0.22}, 17.2) -- ++(0, 0.88); }
+    \foreach \j in {1,2,3}{ \draw[line width=.25pt, draw=hidLine!50] (-0.66, {17.2 + \j*0.22}) -- ++(1.32, 0); }
+    % 分块虚线
+    \foreach \k in {1,2}{ \draw[line width=.6pt, draw=neuLine, dashed] ({-0.66 + \k*0.44}, 17.2) -- ++(0, 0.88); }
+    % 顶部维度
+    \node[font=\tiny, text=neuLine, anchor=south] at (-0.44, 18.12) {$d_k$};
+    \node[font=\tiny, text=neuLine, anchor=south] at ( 0.00, 18.12) {$d_k$};
+    \node[font=\tiny, text=neuLine, anchor=south] at ( 0.44, 18.12) {$d_k$};
+    \node[font=\tiny, text=neuLine, anchor=east]  at (-0.76, 17.64) {$T$};
+    % 下方标签
+    \node[font=\tiny\bfseries, text=orLine, anchor=north]  at (-0.44, 17.12) {$K_1$};
+    \node[font=\tiny\bfseries, text=hidLine, anchor=north] at ( 0.00, 17.12) {$K_2$};
+    \node[font=\tiny\bfseries, text=ctxLine, anchor=north] at ( 0.44, 17.12) {$K_h$};
+  \end{scope}
+
+  % Sliced V
+  \begin{scope}[xshift=5.6cm]
+    \draw[arr, draw=ctxLine] (0, 19.4) -- (0, 18.95);
+    \draw[line width=.85pt, draw=ctxLine] (-0.66, 17.2) rectangle ++(1.32, 0.88);
+    \fill[orFill!70]  (-0.66, 17.2) rectangle ++(0.44, 0.88);
+    \fill[hidFill!70] (-0.22, 17.2) rectangle ++(0.44, 0.88);
+    \fill[ctxFill!70] ( 0.22, 17.2) rectangle ++(0.44, 0.88);
+    % 内部网格线
+    \foreach \k in {1,...,5}{ \draw[line width=.25pt, draw=ctxLine!50] ({-0.66 + \k*0.22}, 17.2) -- ++(0, 0.88); }
+    \foreach \j in {1,2,3}{ \draw[line width=.25pt, draw=ctxLine!50] (-0.66, {17.2 + \j*0.22}) -- ++(1.32, 0); }
+    % 分块虚线
+    \foreach \k in {1,2}{ \draw[line width=.6pt, draw=neuLine, dashed] ({-0.66 + \k*0.44}, 17.2) -- ++(0, 0.88); }
+    % 顶部维度
+    \node[font=\tiny, text=neuLine, anchor=south] at (-0.44, 18.12) {$d_v$};
+    \node[font=\tiny, text=neuLine, anchor=south] at ( 0.00, 18.12) {$d_v$};
+    \node[font=\tiny, text=neuLine, anchor=south] at ( 0.44, 18.12) {$d_v$};
+    \node[font=\tiny, text=neuLine, anchor=east]  at (-0.76, 17.64) {$T$};
+    % 下方标签
+    \node[font=\tiny\bfseries, text=orLine, anchor=north]  at (-0.44, 17.12) {$V_1$};
+    \node[font=\tiny\bfseries, text=hidLine, anchor=north] at ( 0.00, 17.12) {$V_2$};
+    \node[font=\tiny\bfseries, text=ctxLine, anchor=north] at ( 0.44, 17.12) {$V_h$};
+  \end{scope}
+
+  % =========================================================================
+  % STAGE 3: 多头注意力计算 (Q_i 与 K_i^T 拉开间距，对称进入 MatMul，消除挤压)
+  % =========================================================================
+
+  % ---------- 3.1 Head 1 ----------
+  \begin{scope}[xshift=-5.6cm]
+    \draw[headbox, draw=orLine, fill=orFill!6] (-2.6, 6.9) rectangle (2.6, 16.5);
+    \node[font=\footnotesize\bfseries, text=orLine, fill=white, inner sep=3pt, rounded corners=2pt] at (0, 16.5) {$\mathbf{Head}_1$ (Subspace $1$)};
+
+    % Q_1: 中心移至 x = -1.85，与 K_1^T 充分拉开
+    \draw[line width=.75pt, draw=orLine, fill=orFill!45] (-2.07, 14.6) rectangle ++(0.44, 0.88);
+    \draw[line width=.25pt, draw=orLine!60] (-1.85, 14.6) -- ++(0, 0.88);
+    \foreach \j in {1,2,3}{ \draw[line width=.25pt, draw=orLine!60] (-2.07, {14.6 + \j*0.22}) -- ++(0.44, 0); }
+    \node[font=\tiny, text=orLine, anchor=east] at (-2.15, 15.04) {$T$};
+    \node[font=\tiny, text=orLine, anchor=south] at (-1.85, 15.52) {$d_k$};
+    \node[font=\scriptsize\bfseries, text=orLine, anchor=south] at (-1.85, 15.82) {$Q_1$};
+
+    % K_1^T: 中心移至 x = +0.25，与 Q_1 充分拉开
+    \draw[line width=.75pt, draw=orLine, fill=orFill!45] (-0.19, 14.82) rectangle ++(0.88, 0.44);
+    \foreach \k in {1,2,3}{ \draw[line width=.25pt, draw=orLine!60] ({-0.19 + \k*0.22}, 14.82) -- ++(0, 0.44); }
+    \draw[line width=.25pt, draw=orLine!60] (-0.19, 15.04) -- ++(0.88, 0);
+    \node[font=\tiny, text=orLine, anchor=east]  at (-0.27, 15.04) {$d_k$};
+    \node[font=\tiny, text=orLine, anchor=south] at (0.25, 15.30) {$T$};
+    \node[font=\scriptsize\bfseries, text=orLine, anchor=south] at (0.25, 15.60) {$K_1^\top$};
+
+    % V_1: 中心对齐 x = +1.95
+    \draw[line width=.75pt, draw=orLine, fill=orFill!45] (1.73, 14.6) rectangle ++(0.44, 0.88);
+    \draw[line width=.25pt, draw=orLine!60] (1.95, 14.6) -- ++(0, 0.88);
+    \foreach \j in {1,2,3}{ \draw[line width=.25pt, draw=orLine!60] (1.73, {14.6 + \j*0.22}) -- ++(0.44, 0); }
+    \node[font=\tiny, text=orLine, anchor=east]  at (1.65, 15.04) {$T$};
+    \node[font=\tiny, text=orLine, anchor=south] at (1.95, 15.52) {$d_v$};
+    \node[font=\scriptsize\bfseries, text=orLine, anchor=south] at (1.95, 15.82) {$V_1$};
+
+    % MatMul 1: 完美居中于 Q_1 与 K_1^T 之间 (x = -0.80)
+    \node[opbox, minimum width=1.25cm] (mm1_1) at (-0.80, 13.6) {$\text{MatMul}$};
+    \draw[arr, draw=orLine, rounded corners=4pt] (-1.85, 14.6) |- (mm1_1.west);
+    \draw[arr, draw=orLine, rounded corners=4pt] (0.25, 14.82) |- (mm1_1.east);
+
+    % Softmax
+    \node[opbox, minimum width=2.4cm] (sm1) at (-0.80, 12.6) {$\operatorname{Softmax}\left(\frac{\cdot}{\sqrt{d_k}}\right)$};
+    \draw[arr, draw=neuLine] (mm1_1.south) -- (sm1.north);
+
+    % Attention Map A_1
+    \draw[line width=.75pt, draw=orLine, fill=orFill!25] (-1.24, 10.65) rectangle ++(0.88, 0.88);
+    \foreach \k in {1,2,3}{
+      \draw[line width=.25pt, draw=orLine!50] ({-1.24 + \k*0.22}, 10.65) -- ++(0, 0.88);
+      \draw[line width=.25pt, draw=orLine!50] (-1.24, {10.65 + \k*0.22}) -- ++(0.88, 0);
+    }
+    \fill[orFill!85!orLine] ({-1.24 + 0*0.22}, {10.65 + 3*0.22}) rectangle ++(0.22, 0.22);
+    \fill[orFill!85!orLine] ({-1.24 + 1*0.22}, {10.65 + 2*0.22}) rectangle ++(0.22, 0.22);
+    \fill[orFill!85!orLine] ({-1.24 + 2*0.22}, {10.65 + 1*0.22}) rectangle ++(0.22, 0.22);
+    \fill[orFill!85!orLine] ({-1.24 + 3*0.22}, {10.65 + 0*0.22}) rectangle ++(0.22, 0.22);
+    \node[font=\tiny, text=orLine, anchor=east] at (-1.31, 11.09) {$T$};
+    \node[font=\tiny\bfseries, text=orLine, anchor=east] at (-1.56, 11.09) {$A_1$};
+    \node[font=\tiny, text=orLine, anchor=south] at (-0.80, 11.57) {$T$};
+
+    \draw[arr, draw=orLine] (sm1.south) -- (-0.80, 11.85);
+
+    % MatMul 2
+    \node[opbox, minimum width=1.35cm] (mm2_1) at (0.0, 9.4) {$\text{MatMul}$};
+    
+    % A1 指向 MatMul 上方 (mm2_1.north)
+    \draw[arr, draw=orLine, rounded corners=5pt] (-0.80, 10.65) -- (-0.80, 10.05) -- (0.0, 10.05) -- (mm2_1.north);
+    % V1 从右侧进入 MatMul.east
+    \draw[arr, draw=orLine, rounded corners=5pt] (1.95, 14.6) -- (1.95, 9.4) -- (mm2_1.east);
+
+    % Head 1 输出 H_1
+    \draw[line width=.85pt, draw=orLine, fill=orFill!65] (-0.22, 7.8) rectangle ++(0.44, 0.88);
+    \draw[line width=.25pt, draw=orLine!60] (0.00, 7.8) -- ++(0, 0.88);
+    \foreach \j in {1,2,3}{ \draw[line width=.25pt, draw=orLine!60] (-0.22, {7.8 + \j*0.22}) -- ++(0.44, 0); }
+    \node[font=\tiny, text=orLine, anchor=east]  at (-0.28, 8.24) {$T$};
+    \node[font=\tiny\bfseries, text=orLine, anchor=east] at (-0.52, 8.24) {$H_1$};
+    \node[font=\tiny, text=orLine, anchor=south] at (0.00, 8.74) {$d_v$};
+    \node[font=\footnotesize\bfseries, text=orLine, anchor=north] at (0.00, 7.55) {$\text{head}_1$};
+
+    \draw[arr, draw=orLine] (mm2_1.south) -- (0.00, 8.95);
+  \end{scope}
+
+  % ---------- 3.2 Head 2 ----------
+  \begin{scope}[xshift=0.0cm]
+    \draw[headbox, draw=hidLine, fill=hidFill!6] (-2.6, 6.9) rectangle (2.6, 16.5);
+    \node[font=\footnotesize\bfseries, text=hidLine, fill=white, inner sep=3pt, rounded corners=2pt] at (0, 16.5) {$\mathbf{Head}_2$ (Subspace $2$)};
+
+    % Q_2: 中心移至 x = -1.85
+    \draw[line width=.75pt, draw=hidLine, fill=hidFill!45] (-2.07, 14.6) rectangle ++(0.44, 0.88);
+    \draw[line width=.25pt, draw=hidLine!60] (-1.85, 14.6) -- ++(0, 0.88);
+    \foreach \j in {1,2,3}{ \draw[line width=.25pt, draw=hidLine!60] (-2.07, {14.6 + \j*0.22}) -- ++(0.44, 0); }
+    \node[font=\tiny, text=hidLine, anchor=east] at (-2.15, 15.04) {$T$};
+    \node[font=\tiny, text=hidLine, anchor=south] at (-1.85, 15.52) {$d_k$};
+    \node[font=\scriptsize\bfseries, text=hidLine, anchor=south] at (-1.85, 15.82) {$Q_2$};
+
+    % K_2^T: 中心移至 x = +0.25
+    \draw[line width=.75pt, draw=hidLine, fill=hidFill!45] (-0.19, 14.82) rectangle ++(0.88, 0.44);
+    \foreach \k in {1,2,3}{ \draw[line width=.25pt, draw=hidLine!60] ({-0.19 + \k*0.22}, 14.82) -- ++(0, 0.44); }
+    \draw[line width=.25pt, draw=hidLine!60] (-0.19, 15.04) -- ++(0.88, 0);
+    \node[font=\tiny, text=hidLine, anchor=east]  at (-0.27, 15.04) {$d_k$};
+    \node[font=\tiny, text=hidLine, anchor=south] at (0.25, 15.30) {$T$};
+    \node[font=\scriptsize\bfseries, text=hidLine, anchor=south] at (0.25, 15.60) {$K_2^\top$};
+
+    % V_2: 中心对齐 x = +1.95
+    \draw[line width=.75pt, draw=hidLine, fill=hidFill!45] (1.73, 14.6) rectangle ++(0.44, 0.88);
+    \draw[line width=.25pt, draw=hidLine!60] (1.95, 14.6) -- ++(0, 0.88);
+    \foreach \j in {1,2,3}{ \draw[line width=.25pt, draw=hidLine!60] (1.73, {14.6 + \j*0.22}) -- ++(0.44, 0); }
+    \node[font=\tiny, text=hidLine, anchor=east]  at (1.65, 15.04) {$T$};
+    \node[font=\tiny, text=hidLine, anchor=south] at (1.95, 15.52) {$d_v$};
+    \node[font=\scriptsize\bfseries, text=hidLine, anchor=south] at (1.95, 15.82) {$V_2$};
+
+    % MatMul 1
+    \node[opbox, minimum width=1.25cm] (mm1_2) at (-0.80, 13.6) {$\text{MatMul}$};
+    \draw[arr, draw=hidLine, rounded corners=4pt] (-1.85, 14.6) |- (mm1_2.west);
+    \draw[arr, draw=hidLine, rounded corners=4pt] (0.25, 14.82) |- (mm1_2.east);
+
+    % Softmax
+    \node[opbox, minimum width=2.4cm] (sm2) at (-0.80, 12.6) {$\operatorname{Softmax}\left(\frac{\cdot}{\sqrt{d_k}}\right)$};
+    \draw[arr, draw=neuLine] (mm1_2.south) -- (sm2.north);
+
+    % Attention Map A_2
+    \draw[line width=.75pt, draw=hidLine, fill=hidFill!25] (-1.24, 10.65) rectangle ++(0.88, 0.88);
+    \foreach \k in {1,2,3}{
+      \draw[line width=.25pt, draw=hidLine!50] ({-1.24 + \k*0.22}, 10.65) -- ++(0, 0.88);
+      \draw[line width=.25pt, draw=hidLine!50] (-1.24, {10.65 + \k*0.22}) -- ++(0.88, 0);
+    }
+    \fill[hidFill!85!hidLine] ({-1.24 + 1*0.22}, {10.65 + 3*0.22}) rectangle ++(0.22, 0.22);
+    \fill[hidFill!85!hidLine] ({-1.24 + 2*0.22}, {10.65 + 2*0.22}) rectangle ++(0.22, 0.22);
+    \fill[hidFill!85!hidLine] ({-1.24 + 3*0.22}, {10.65 + 1*0.22}) rectangle ++(0.22, 0.22);
+    \fill[hidFill!85!hidLine] ({-1.24 + 0*0.22}, {10.65 + 0*0.22}) rectangle ++(0.22, 0.22);
+    \node[font=\tiny, text=hidLine, anchor=east] at (-1.31, 11.09) {$T$};
+    \node[font=\tiny\bfseries, text=hidLine, anchor=east] at (-1.56, 11.09) {$A_2$};
+    \node[font=\tiny, text=hidLine, anchor=south] at (-0.80, 11.57) {$T$};
+
+    \draw[arr, draw=hidLine] (sm2.south) -- (-0.80, 11.85);
+
+    % MatMul 2
+    \node[opbox, minimum width=1.35cm] (mm2_2) at (0.0, 9.4) {$\text{MatMul}$};
+    
+    % A2 指向 MatMul 上方
+    \draw[arr, draw=hidLine, rounded corners=5pt] (-0.80, 10.65) -- (-0.80, 10.05) -- (0.0, 10.05) -- (mm2_2.north);
+    % V2 进入 MatMul.east
+    \draw[arr, draw=hidLine, rounded corners=5pt] (1.95, 14.6) -- (1.95, 9.4) -- (mm2_2.east);
+
+    % Head 2 输出 H_2
+    \draw[line width=.85pt, draw=hidLine, fill=hidFill!65] (-0.22, 7.8) rectangle ++(0.44, 0.88);
+    \draw[line width=.25pt, draw=hidLine!60] (0.00, 7.8) -- ++(0, 0.88);
+    \foreach \j in {1,2,3}{ \draw[line width=.25pt, draw=hidLine!60] (-0.22, {7.8 + \j*0.22}) -- ++(0.44, 0); }
+    \node[font=\tiny, text=hidLine, anchor=east]  at (-0.28, 8.24) {$T$};
+    \node[font=\tiny\bfseries, text=hidLine, anchor=east] at (-0.52, 8.24) {$H_2$};
+    \node[font=\tiny, text=hidLine, anchor=south] at (0.00, 8.74) {$d_v$};
+    \node[font=\footnotesize\bfseries, text=hidLine, anchor=north] at (0.00, 7.55) {$\text{head}_2$};
+
+    \draw[arr, draw=hidLine] (mm2_2.south) -- (0.00, 8.95);
+  \end{scope}
+
+  % 中间省略号
+  \node[font=\LARGE\bfseries, text=neuLine] at (3.0, 11.5) {$\dots$};
+
+  % ---------- 3.3 Head h ----------
+  \begin{scope}[xshift=5.6cm]
+    \draw[headbox, draw=ctxLine, fill=ctxFill!6] (-2.6, 6.9) rectangle (2.6, 16.5);
+    \node[font=\footnotesize\bfseries, text=ctxLine, fill=white, inner sep=3pt, rounded corners=2pt] at (0, 16.5) {$\mathbf{Head}_h$ (Subspace $h$)};
+
+    % Q_h: 中心移至 x = -1.85
+    \draw[line width=.75pt, draw=ctxLine, fill=ctxFill!45] (-2.07, 14.6) rectangle ++(0.44, 0.88);
+    \draw[line width=.25pt, draw=ctxLine!60] (-1.85, 14.6) -- ++(0, 0.88);
+    \foreach \j in {1,2,3}{ \draw[line width=.25pt, draw=ctxLine!60] (-2.07, {14.6 + \j*0.22}) -- ++(0.44, 0); }
+    \node[font=\tiny, text=ctxLine, anchor=east] at (-2.15, 15.04) {$T$};
+    \node[font=\tiny, text=ctxLine, anchor=south] at (-1.85, 15.52) {$d_k$};
+    \node[font=\scriptsize\bfseries, text=ctxLine, anchor=south] at (-1.85, 15.82) {$Q_h$};
+
+    % K_h^T: 中心移至 x = +0.25
+    \draw[line width=.75pt, draw=ctxLine, fill=ctxFill!45] (-0.19, 14.82) rectangle ++(0.88, 0.44);
+    \foreach \k in {1,2,3}{ \draw[line width=.25pt, draw=ctxLine!60] ({-0.19 + \k*0.22}, 14.82) -- ++(0, 0.44); }
+    \draw[line width=.25pt, draw=ctxLine!60] (-0.19, 15.04) -- ++(0.88, 0);
+    \node[font=\tiny, text=ctxLine, anchor=east]  at (-0.27, 15.04) {$d_k$};
+    \node[font=\tiny, text=ctxLine, anchor=south] at (0.25, 15.30) {$T$};
+    \node[font=\scriptsize\bfseries, text=ctxLine, anchor=south] at (0.25, 15.60) {$K_h^\top$};
+
+    % V_h: 中心对齐 x = +1.95
+    \draw[line width=.75pt, draw=ctxLine, fill=ctxFill!45] (1.73, 14.6) rectangle ++(0.44, 0.88);
+    \draw[line width=.25pt, draw=ctxLine!60] (1.95, 14.6) -- ++(0, 0.88);
+    \foreach \j in {1,2,3}{ \draw[line width=.25pt, draw=ctxLine!60] (1.73, {14.6 + \j*0.22}) -- ++(0.44, 0); }
+    \node[font=\tiny, text=ctxLine, anchor=east]  at (1.65, 15.04) {$T$};
+    \node[font=\tiny, text=ctxLine, anchor=south] at (1.95, 15.52) {$d_v$};
+    \node[font=\scriptsize\bfseries, text=ctxLine, anchor=south] at (1.95, 15.82) {$V_h$};
+
+    % MatMul 1
+    \node[opbox, minimum width=1.25cm] (mm1_h) at (-0.80, 13.6) {$\text{MatMul}$};
+    \draw[arr, draw=ctxLine, rounded corners=4pt] (-1.85, 14.6) |- (mm1_h.west);
+    \draw[arr, draw=ctxLine, rounded corners=4pt] (0.25, 14.82) |- (mm1_h.east);
+
+    % Softmax
+    \node[opbox, minimum width=2.4cm] (smh) at (-0.80, 12.6) {$\operatorname{Softmax}\left(\frac{\cdot}{\sqrt{d_k}}\right)$};
+    \draw[arr, draw=neuLine] (mm1_h.south) -- (smh.north);
+
+    % Attention Map A_h
+    \draw[line width=.75pt, draw=ctxLine, fill=ctxFill!25] (-1.24, 10.65) rectangle ++(0.88, 0.88);
+    \foreach \k in {1,2,3}{
+      \draw[line width=.25pt, draw=ctxLine!50] ({-1.24 + \k*0.22}, 10.65) -- ++(0, 0.88);
+      \draw[line width=.25pt, draw=ctxLine!50] (-1.24, {10.65 + \k*0.22}) -- ++(0.88, 0);
+    }
+    \fill[ctxFill!85!ctxLine] ({-1.24 + 0*0.22}, {10.65 + 3*0.22}) rectangle ++(0.22, 0.22);
+    \fill[ctxFill!85!ctxLine] ({-1.24 + 3*0.22}, {10.65 + 3*0.22}) rectangle ++(0.22, 0.22);
+    \fill[ctxFill!85!ctxLine] ({-1.24 + 1*0.22}, {10.65 + 1*0.22}) rectangle ++(0.22, 0.22);
+    \fill[ctxFill!85!ctxLine] ({-1.24 + 2*0.22}, {10.65 + 0*0.22}) rectangle ++(0.22, 0.22);
+    \node[font=\tiny, text=ctxLine, anchor=east] at (-1.31, 11.09) {$T$};
+    \node[font=\tiny\bfseries, text=ctxLine, anchor=east] at (-1.56, 11.09) {$A_h$};
+    \node[font=\tiny, text=ctxLine, anchor=south] at (-0.80, 11.57) {$T$};
+
+    \draw[arr, draw=ctxLine] (smh.south) -- (-0.80, 11.85);
+
+    % MatMul 2
+    \node[opbox, minimum width=1.35cm] (mm2_h) at (0.0, 9.4) {$\text{MatMul}$};
+    
+    % Ah 指向 MatMul 上方
+    \draw[arr, draw=ctxLine, rounded corners=5pt] (-0.80, 10.65) -- (-0.80, 10.05) -- (0.0, 10.05) -- (mm2_h.north);
+    % Vh 进入 MatMul.east
+    \draw[arr, draw=ctxLine, rounded corners=5pt] (1.95, 14.6) -- (1.95, 9.4) -- (mm2_h.east);
+
+    % Head h 输出 H_h
+    \draw[line width=.85pt, draw=ctxLine, fill=ctxFill!65] (-0.22, 7.8) rectangle ++(0.44, 0.88);
+    \draw[line width=.25pt, draw=ctxLine!60] (0.00, 7.8) -- ++(0, 0.88);
+    \foreach \j in {1,2,3}{ \draw[line width=.25pt, draw=ctxLine!60] (-0.22, {7.8 + \j*0.22}) -- ++(0.44, 0); }
+    \node[font=\tiny, text=ctxLine, anchor=east]  at (-0.28, 8.24) {$T$};
+    \node[font=\tiny\bfseries, text=ctxLine, anchor=east] at (-0.52, 8.24) {$H_h$};
+    \node[font=\tiny, text=ctxLine, anchor=south] at (0.00, 8.74) {$d_v$};
+    \node[font=\footnotesize\bfseries, text=ctxLine, anchor=north] at (0.00, 7.55) {$\text{head}_h$};
+
+    \draw[arr, draw=ctxLine] (mm2_h.south) -- (0.00, 8.95);
+  \end{scope}
+
+  % =========================================================================
+  % STAGE 4: Concatenation 与 投影输出 W^O -> H
+  % =========================================================================
+
+  % Concat 操作框 (紧凑居中于 x = 0.0, y = 5.6)
+  \node[opbox, minimum width=5.2cm, fill=outFill!25, draw=outLine] (concat_op) at (0.0, 5.6) 
+    {$\operatorname{Concat}\left(\text{head}_1, \;\text{head}_2, \;\dots, \;\text{head}_h\right)$};
+
+  % 各头平滑汇入 Concat
+  \draw[arr, draw=orLine, line width=.85pt, rounded corners=6pt]  (-5.6, 7.2) -- (-5.6, 5.6) -- (concat_op.west);
+  \draw[arr, draw=hidLine, line width=.85pt] (0.0, 7.2) -- (concat_op.north);
+  \draw[arr, draw=ctxLine, line width=.85pt, rounded corners=6pt] ( 5.6, 7.2) -- ( 5.6, 5.6) -- (concat_op.east);
+
+  % 1. Concat 下引线直达正下方的 H_concat 矩阵
+  \draw[arr, draw=outLine, line width=.85pt] (concat_op.south) -- (0.0, 4.75);
+
+  % 2. H_concat 矩阵居中位于箭头正下方: 4 行 6 列 (3 个头依次拼合: 橙 H_1, 紫 H_2, 青 H_h)
+  \draw[line width=.85pt, draw=outLine] (-0.66, 3.65) rectangle ++(1.32, 0.88);
+  \fill[orFill!65]  (-0.66, 3.65) rectangle ++(0.44, 0.88);
+  \fill[hidFill!65] (-0.22, 3.65) rectangle ++(0.44, 0.88);
+  \fill[ctxFill!65] ( 0.22, 3.65) rectangle ++(0.44, 0.88);
+
+  \foreach \k in {1,...,5}{
+    \draw[line width=.25pt, draw=outLine!60] ({-0.66 + \k*0.22}, 3.65) -- ++(0, 0.88);
+  }
+  \foreach \j in {1,2,3}{
+    \draw[line width=.25pt, draw=outLine!60] (-0.66, {3.65 + \j*0.22}) -- ++(1.32, 0);
+  }
+  \node[font=\scriptsize, text=outLine, anchor=east]  at (-0.76, 4.09) {$T$};
+  \node[font=\scriptsize, text=outLine, anchor=south] at (0.00, 4.60) {$h \cdot d_v = d_{\text{model}}$};
+  \node[font=\footnotesize\bfseries, text=outLine, anchor=west] at (0.80, 4.09) {$\mathbf{H}_{\text{concat}}$};
+
+  % 3. W^O 投影权重矩阵位于左侧: 6 行 6 列 (d_model x d_model)
+  \draw[line width=.85pt, draw=orLine, fill=orFill!35] (-2.95, 3.43) rectangle ++(1.32, 1.32);
+  \foreach \k in {1,...,5}{
+    \draw[line width=.25pt, draw=orLine!60] ({-2.95 + \k*0.22}, 3.43) -- ++(0, 1.32);
+    \draw[line width=.25pt, draw=orLine!60] (-2.95, {3.43 + \k*0.22}) -- ++(1.32, 0);
+  }
+  \node[font=\scriptsize, text=orLine, anchor=east]  at (-3.05, 4.09) {$h \cdot d_v$};
+  \node[font=\scriptsize, text=orLine, anchor=south] at (-2.29, 4.83) {$d_{\text{model}}$};
+
+  % 4. 底部 MatMul 节点
+  \node[opbox, minimum width=1.5cm] (mm_out) at (0.0, 2.3) {$\text{MatMul}$};
+
+  % H_concat 正直向下汇入 MatMul.north
+  \draw[arr, draw=outLine, line width=.85pt] (0.0, 3.65) -- (mm_out.north);
+
+  % W^O 箭头从下面引出指向 MatMul，并将 W^O 放箭头旁边
+  \draw[arr, draw=orLine, line width=.85pt, rounded corners=6pt] (-2.29, 3.43) -- (-2.29, 2.3) -- (mm_out.west);
+  \node[font=\footnotesize\bfseries, text=orLine, anchor=south] at (-1.8, 3.0) {$\mathbf{W}^O$};
+
+  % 5. 向下的箭头指向最终的 output 矩阵
+  \draw[arr, draw=outLine, line width=.9pt] (mm_out.south) -- (0.0, 1.25);
+
+  % 最终多头注意力输出矩阵 H: 4 行 6 列 (统一收敛为粉红色 outFill / outLine)
+  \draw[line width=.9pt, draw=outLine, fill=outFill!70] (-0.66, 0.15) rectangle ++(1.32, 0.88);
+  \foreach \k in {1,...,5}{
+    \draw[line width=.25pt, draw=outLine!70] ({-0.66 + \k*0.22}, 0.15) -- ++(0, 0.88);
+  }
+  \foreach \j in {1,2,3}{
+    \draw[line width=.25pt, draw=outLine!70] (-0.66, {0.15 + \j*0.22}) -- ++(1.32, 0);
+  }
+  \node[font=\scriptsize, text=outLine, anchor=east]  at (-0.76, 0.59) {$T$};
+  \node[font=\scriptsize, text=outLine, anchor=south] at (0.00, 1.10) {$d_{\text{model}}$};
+  \node[font=\footnotesize\bfseries, text=outLine, anchor=north] at (0.00, -0.05) {$\mathbf{H} \in \mathbb{R}^{T \times d_{\text{model}}}$};
+  \node[font=\scriptsize\bfseries, text=outLine, anchor=west] at (0.85, 0.59) {Multi-Head Attention\\Final Output};
+
+\end{tikzpicture}
+\end{document}

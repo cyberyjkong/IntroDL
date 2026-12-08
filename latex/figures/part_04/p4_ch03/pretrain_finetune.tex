@@ -1,0 +1,137 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿色（输入层填充）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿色（输入层边框）
+
+% --- 优化后的两个低饱和学术橙 ---
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（填充，温润不刺眼）
+\definecolor{orFillLight}{RGB}{253,240,224}  % 浅奶油杏（柔和清爽）
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕（橙色系边框）
+
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（隐藏层填充）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝色（隐藏层边框）
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红色（输出层填充）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红色（输出层边框）
+\definecolor{neuFill}{RGB}{230,230,230}      % 浅银灰色（中性填充）
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色（中性边框）
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=neuLine},
+    arrOr/.style={-{Stealth[length=2.2mm, width=1.7mm]}, line width=1.0pt, draw=orLine},
+    % 无标注数据框（中性银灰）
+    unlabbox/.style={rounded corners=3.5pt, draw=neuLine, fill=neuFill, line width=0.75pt, font=\footnotesize\bfseries, text=neuLine!85!black},
+    % 有标注数据框（浅豆绿）
+    labbox/.style={rounded corners=3.5pt, draw=inLine, fill=inFill, line width=0.75pt, font=\footnotesize\bfseries, text=inLine},
+    % 模型主干框（淡薰衣草紫）
+    modelbox/.style={rounded corners=4pt, draw=hidLine, fill=hidFill, line width=0.85pt, font=\footnotesize\bfseries, text=hidLine},
+    % 任务适配头（柔杏暖橙）
+    headbox/.style={rounded corners=3pt, draw=orLine, fill=orFillDark, line width=0.75pt, font=\scriptsize\bfseries, text=orLine!90!black},
+    % 任务目标输出框（淡粉红）
+    taskbox/.style={rounded corners=3.5pt, draw=outLine, fill=outFill, line width=0.75pt, font=\footnotesize\bfseries, text=outLine}
+]
+
+  % =========================================================================
+  % 【阶段总标题】严格水平对齐于 y = 5.75
+  % =========================================================================
+  \node[font=\normalsize\bfseries, text=black] at (2.05, 5.75) {Pre-training};
+  \node[font=\normalsize\bfseries, text=black] at (9.90, 5.75) {Fine-tuning};
+
+  % =========================================================================
+  % 【左侧】Stage 1: Pre-training（自上而下：海量无标注语料 -> Model -> 预训练任务）
+  % =========================================================================
+  % 1. 顶部：大规模无标注语料（增大尺寸 + 5层错位堆叠体现海量语料）
+  \draw[rounded corners=3.5pt, draw=neuLine!45, fill=neuFill!35, line width=0.55pt] 
+    (0.67, 4.46) rectangle (3.97, 5.22);
+  \draw[rounded corners=3.5pt, draw=neuLine!60, fill=neuFill!50, line width=0.60pt] 
+    (0.59, 4.38) rectangle (3.89, 5.14);
+  \draw[rounded corners=3.5pt, draw=neuLine!75, fill=neuFill!65, line width=0.65pt] 
+    (0.51, 4.30) rectangle (3.81, 5.06);
+  \draw[rounded corners=3.5pt, draw=neuLine!88, fill=neuFill!82, line width=0.70pt] 
+    (0.43, 4.22) rectangle (3.73, 4.98);
+  \node[unlabbox, minimum width=3.30cm, minimum height=0.76cm] 
+    (unlabeled) at (2.00, 4.52) {Unlabeled Corpus};
+
+  % 2. 中部：Model 主干（中心严格位于 y = 3.00）
+  \node[modelbox, minimum width=3.10cm, minimum height=1.06cm] 
+    (pre_model) at (2.00, 3.00) {Model};
+
+  \draw[arr] (unlabeled.south) -- (pre_model.north);
+
+  % 3. 底部：自监督预训练任务（中心严格位于 y = 0.91）
+  \node[taskbox, minimum width=3.10cm, minimum height=0.56cm] 
+    (pre_task) at (2.00, 0.91) {Pre-training Tasks};
+
+  \draw[arr] (pre_model.south) -- (pre_task.north);
+
+  % =========================================================================
+  % 【中部桥梁】Parameter Transfer（预训练参数迁移）
+  % =========================================================================
+  \draw[arrOr] (3.55, 3.00) -- (5.45, 3.00)
+    node[midway, above=3.5pt, font=\scriptsize\bfseries, text=orLine] {Transfer}
+    node[midway, below=3.5pt, font=\scriptsize\bfseries, text=orLine] {Parameters};
+
+  % =========================================================================
+  % 【右侧】Stage 2: Fine-tuning（纵向箭头统一缩短至约 75%）
+  % =========================================================================
+  % 共享初始化主干外围聚合框
+  \draw[rounded corners=5pt, draw=hidLine!45, fill=hidFill!15, dashed, line width=0.65pt] 
+    (5.45, 2.40) rectangle (14.35, 3.60);
+
+  % -------------------------------------------------------------------------
+  % 下游任务 1：情感分类 (Sentiment, x = 6.80)
+  % -------------------------------------------------------------------------
+  \node[labbox, minimum width=2.25cm, minimum height=0.56cm] 
+    (ft_data1) at (6.80, 4.50) {Labeled Data};
+  \node[modelbox, minimum width=2.10cm, minimum height=0.96cm] 
+    (ft_model1) at (6.80, 3.00) {Model};
+  \node[headbox, minimum width=2.10cm, minimum height=0.44cm] 
+    (ft_head1) at (6.80, 1.85) {Task Head};
+  \node[taskbox, minimum width=2.10cm, minimum height=0.54cm] 
+    (ft_out1) at (6.80, 0.91) {Sentiment};
+
+  \draw[arr] (ft_data1.south)  -- (ft_model1.north);
+  \draw[arr] (ft_model1.south) -- (ft_head1.north);
+  \draw[arr] (ft_head1.south)  -- (ft_out1.north);
+
+  % -------------------------------------------------------------------------
+  % 下游任务 2：命名实体识别 (NER, x = 9.90)
+  % -------------------------------------------------------------------------
+  \node[labbox, minimum width=2.25cm, minimum height=0.56cm] 
+    (ft_data2) at (9.90, 4.50) {Labeled Data};
+  \node[modelbox, minimum width=2.10cm, minimum height=0.96cm] 
+    (ft_model2) at (9.90, 3.00) {Model};
+  \node[headbox, minimum width=2.10cm, minimum height=0.44cm] 
+    (ft_head2) at (9.90, 1.85) {Task Head};
+  \node[taskbox, minimum width=2.10cm, minimum height=0.54cm] 
+    (ft_out2) at (9.90, 0.91) {NER};
+
+  \draw[arr] (ft_data2.south)  -- (ft_model2.north);
+  \draw[arr] (ft_model2.south) -- (ft_head2.north);
+  \draw[arr] (ft_head2.south)  -- (ft_out2.north);
+
+  % -------------------------------------------------------------------------
+  % 下游任务 3：问答任务 (QA, x = 13.00)
+  % -------------------------------------------------------------------------
+  \node[labbox, minimum width=2.25cm, minimum height=0.56cm] 
+    (ft_data3) at (13.00, 4.50) {Labeled Data};
+  \node[modelbox, minimum width=2.10cm, minimum height=0.96cm] 
+    (ft_model3) at (13.00, 3.00) {Model};
+  \node[headbox, minimum width=2.10cm, minimum height=0.44cm] 
+    (ft_head3) at (13.00, 1.85) {Task Head};
+  \node[taskbox, minimum width=2.10cm, minimum height=0.54cm] 
+    (ft_out3) at (13.00, 0.91) {QA};
+
+  \draw[arr] (ft_data3.south)  -- (ft_model3.north);
+  \draw[arr] (ft_model3.south) -- (ft_head3.north);
+  \draw[arr] (ft_head3.south)  -- (ft_out3.north);
+
+\end{tikzpicture}
+\end{document}

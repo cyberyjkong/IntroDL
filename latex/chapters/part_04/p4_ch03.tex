@@ -1,0 +1,284 @@
+% !TEX root = ../../main.tex
+
+\chapter{BERT}
+
+在自然语言处理中，情感分类、机器翻译和文本问答等任务通常需要大量带有标注的训练数据。例如，情感分类需要为文本标注情感类别，机器翻译需要收集相互对应的双语句子，而文本问答则需要提供问题及其正确答案。然而，高质量数据的标注往往需要投入大量时间与人力，成本较高。与此同时，互联网上存在着海量的新闻、书籍和百科文章等文本资源。这些文本虽然没有附带特定任务的标签，却包含了丰富的语言信息，例如词语之间的搭配关系、句子结构以及上下文中的语义联系。更重要的是，虽然不同任务的目标各不相同，但它们都需要模型具备一定的语言理解能力。如果每个任务都从随机初始化开始训练，模型就需要反复学习许多相似的语言规律。那么，我们能不能先利用海量的无标注文本，让模型学习通用的语言知识，再针对具体任务，利用相对较少的标注数据进行进一步训练呢？
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch03/pretrain_finetune.pdf}
+    \caption{预训练与微调的整体流程。模型首先利用大规模无标注语料学习通用语言知识，再将预训练参数迁移到不同任务，并结合标注数据和任务头进行微调。}
+    \label{fig:pretrain_finetune}
+\end{figure}
+
+这种“先预训练、再微调”的思路，正是\textbf{预训练语言模型（Pre-trained Language Model）}的核心思想。在预训练阶段，我们首先利用大规模无标注文本构造训练任务，让模型在训练过程中学习词语之间的联系、句子结构以及上下文关系，从而获得具有一定通用性的语言表示能力。完成预训练后，模型已经学习到了一组包含语言知识的参数，因此，当我们需要完成某个具体任务时，就不必再从随机初始化开始训练，而是可以直接利用这些预训练参数，并在模型的输出端添加与当前任务对应的输出层，称为\textbf{任务头（Task Head）}。不同任务的预测目标有所不同，因此，所需要的任务头也不尽相同，例如，情感分类需要预测整个文本的情感类别，而命名实体识别则需要为文本中的不同Token预测相应的标签。随后，我们利用该任务的标注数据继续训练，使模型在保留已有语言知识的基础上，进一步学习与当前任务相关的特征，这个过程称为\textbf{微调（Fine-tuning）}。预训练与微调的整体流程如\cref{fig:pretrain_finetune}所示。通过这种方式，同一组预训练参数可以分别迁移到不同的下游任务中，而不需要为每个任务重新训练一个全新的语言模型，从而减少对大量标注数据的依赖，并提高模型的训练效率和效果。
+
+\section{BERT架构}
+
+那么，我们应该设计一个什么样的网络，才能从大量文本中学习通用的语言表示呢？Transformer架构中，Encoder与Decoder具有不同的作用：Encoder通过多头自注意力机制提取输入序列的上下文信息，而Decoder则通过掩码多头自注意力机制建立目标序列内部的联系，并结合交叉注意力机制获取编码器提供的信息，逐步生成目标序列。对于预训练语言模型而言，如果我们的主要目标是理解输入文本，并学习其中词语之间的关系，而不是逐步生成新的文本，那么，能不能只利用Transformer Encoder来构建模型呢？
+
+实际上，Transformer Encoder非常适合这一任务。由于编码器中的多头自注意力机制不需要使用因果掩码，因此，每个Token都可以关注输入序列中的其他位置，同时利用左右两侧的上下文信息。例如，在句子\emph{He went to the bank to deposit money}中，当模型计算\emph{bank}的表示时，不仅可以参考左侧的\emph{He went to the}，还可以结合右侧的\emph{to deposit money}，从而根据\emph{deposit}和\emph{money}等词语提供的语义信息，判断这里的\emph{bank}表示银行，而不是河岸，如\cref{fig:bidirection}所示。这种同时利用左右两侧的上下文信息，为每个Token生成上下文相关表示的方式，称为\textbf{双向上下文建模（Bidirectional Context Modeling）}。与只能利用单侧上下文的方式相比，双向上下文建模能够提供更加完整的语境信息，有助于模型理解词语在不同上下文中的含义。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth, trim=0 0 0 {0.15\height}, clip]{figures/part_04/p4_ch03/bidirection.pdf}
+    \caption{双向上下文建模示意图。以bank为例，通过自注意力机制同时关联左右两侧的Token，并利用deposit和money等上下文信息理解其含义。}
+    \label{fig:bidirection}
+\end{figure}
+
+不过，仅使用一个Transformer Encoder层，能够提取的上下文特征仍然比较有限。因此，我们可以将多个结构相同的编码器层依次堆叠，使输入序列经过多层处理，逐步学习更加丰富的上下文信息。每个编码器层仍然由多头自注意力、Add \& Norm和前馈神经网络等结构组成，其内部计算方式与已经介绍的Transformer Encoder相同。通过这种方式，我们就可以构建一个以双向上下文建模为核心的网络，利用多个编码器层逐步提取输入文本的上下文特征。假设输入序列包含$n$个Token，将它们转换成向量后，可以表示为：
+$$
+X=[x_0,x_1,\ldots,x_{n-1}]
+$$
+经过$N$个Transformer Encoder层处理后，模型输出：
+$$
+H=\operatorname{Encoder}^{(N)}(X)=[h_0,h_1,\ldots,h_{n-1}]
+$$
+其中，$h_i$表示输入序列中第$i$个位置经过多层编码器处理后得到的隐藏状态。需要注意的是，这些隐藏状态并不只包含对应Token本身的信息，还融合了其他位置的上下文特征。因此，即使同一个Token出现在不同的句子中，也可以根据上下文得到不同的表示。多层Transformer Encoder的堆叠结构如\cref{fig:bert_encoder_stack}所示。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch03/bert_encoder_stack.pdf}
+    \caption{多层Transformer Encoder的堆叠结构。输入序列依次经过多个编码器层，最终得到各Token对应的上下文表示。}
+    \label{fig:bert_encoder_stack}
+\end{figure}
+
+不过，还有一个问题，我们应该如何构建模型的输入序列呢？按照Transformer的处理方式，我们可以先将原始文本划分成一系列Token，再根据词表转换成对应的Token ID，并通过词嵌入和位置编码得到输入向量。这种方式已经能够让Transformer Encoder处理文本，并为每个Token生成上下文表示。但是，如果希望同一个模型能够适应不同的自然语言处理任务，我们还需要考虑两种情况。例如，在情感分类任务中，模型需要根据整个句子的内容预测一个情感类别，而Transformer Encoder输出的是每个Token对应的隐藏状态，那么，我们应该使用哪个位置的表示来完成整个句子的分类呢？另一方面，在句子关系判断或文本问答任务中，模型通常需要同时处理两个句子或文本片段。如果直接将它们拼接成一个Token序列，模型虽然能够进行计算，但输入中并没有明确标记两个句子的边界，也无法直接区分每个Token属于哪个句子。那么，我们能否设计一种统一的输入格式，既能够明确区分不同的句子，又能够为整个输入序列提供一个专门用于分类的表示位置呢？
+
+我们可以在原始Token序列中加入一些特殊标记，用于表示句子的边界，以及整个输入序列的起始位置。我们可以引入两个特殊Token，分别是\textbf{分类标记（Classification，\texttt{[CLS]}）}和\textbf{分隔标记（Separator，\texttt{[SEP]}）}。其中，\texttt{[CLS]}放在输入序列的最前面，其对应的输出表示可以用于整个句子或句子对的分类；\texttt{[SEP]}则用于分隔不同的句子或文本片段，同时也可以作为输入片段的结束标记。对于两个句子$A$和$B$，我们可以将它们组织成如下形式：
+$$
+\text{\texttt{[CLS]}}\quad\text{句子A}\quad\text{\texttt{[SEP]}}\quad\text{句子B}\quad\text{\texttt{[SEP]}}
+$$
+如果输入只有一个句子，则可以省略句子$B$，直接使用\texttt{[CLS]}、句子内容和\texttt{[SEP]}构成输入。需要注意的是，\texttt{[CLS]}和\texttt{[SEP]}并不是原始文本中的普通词语，而是词表中预先定义的特殊Token，因此，它们同样具有对应的Token ID和可学习的向量表示。
+
+那么，为什么要在序列开头添加\texttt{[CLS]}呢？这是因为Transformer Encoder会为输入序列中的每个位置生成一个对应的隐藏状态。如果我们的目标是对整个句子进行分类，就需要从这些隐藏状态中获得一个能够代表整个输入序列的表示。因此，我们可以专门添加一个\texttt{[CLS]}位置，让它与其他Token一起经过多层Transformer Encoder。由于双向自注意力机制允许不同位置之间相互关注，因此，\texttt{[CLS]}位置的最终隐藏状态也能够融合整个输入序列的信息。这样，在完成情感分类等任务时，我们就可以利用这个特殊位置的输出进行预测，而不需要指定某个普通Token来代表整个句子。假设我们希望同时输入\emph{I like apples}和\emph{They are delicious}两个句子，那么可以将它们组成如下序列：
+$$
+\text{\texttt{[CLS]}}\quad\text{\emph{I like apples}}\quad\text{\texttt{[SEP]}}\quad\text{\emph{They are delicious}}\quad\text{\texttt{[SEP]}}
+$$
+实际处理时，两个句子仍然需要经过分词器，得到相应的Token序列，再与特殊标记一起转换成Token ID。通过这种方式，我们就能够将单句或句子对统一组织成Transformer Encoder可以处理的输入序列，如\cref{fig:bert_sentence_pair}所示。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch03/bert_sentence_pair.pdf}
+    \caption{句子对的输入格式。两个句子经过分词后，利用\texttt{[CLS]}和\texttt{[SEP]}构建统一的Token序列，再通过词表映射为对应的Token ID。}
+    \label{fig:bert_sentence_pair}
+\end{figure}
+
+不过，仅仅通过特殊标记组织输入序列，还不能完整地表示每个Token的信息。我们不仅需要知道当前位置对应什么Token，还需要知道它位于整个序列的什么位置，以及它属于哪个句子。因此，在构建输入向量时，可以进一步考虑三种不同的信息：\textbf{Token本身的信息、Token的位置信息，以及Token所属的句子信息}。为了将这些信息统一表示，我们可以为每个位置分别构建三种嵌入向量，再将它们相加，作为Transformer Encoder的实际输入。
+
+首先是\textbf{Token Embedding}，用于表示Token本身。其计算方式与普通的词嵌入相同：输入文本经过WordPiece分词后，每个Token都会对应词表中的一个Token ID，再通过嵌入矩阵查找相应的向量。由于WordPiece采用子词级分词，因此，一个完整的单词可能被拆分成多个Token，而每个Token都有自己的嵌入向量。此外，\texttt{[CLS]}和\texttt{[SEP]}等特殊标记同样具有对应的Token ID和嵌入向量。
+
+其次是\textbf{Position Embedding}，用于表示Token在输入序列中的位置。由于Transformer Encoder中的自注意力机制本身无法直接区分Token的先后顺序，因此，仍然需要显式地引入位置信息。与原始Transformer采用固定的正弦余弦位置编码不同，这里使用\textbf{可学习的位置向量}\footnote{原始Transformer论文也尝试过可学习的位置编码，发现其与正弦余弦位置编码取得的实验结果相近。研究者最终选择正弦余弦位置编码，主要是考虑其可能具有更好的长度外推能力。因此，BERT采用可学习的位置向量更多是一种架构设计上的选择，并不意味着它必然优于原始Transformer使用的正弦余弦位置编码。}，让模型在训练过程中自行学习不同位置的表示。我们可以建立一张位置嵌入表，为序列中的每个位置分配一个独立的向量。例如，第0个位置对应一个向量，第1个位置对应另一个向量，以此类推。这些向量在训练开始时进行初始化，并作为模型参数，通过反向传播不断更新。因此，与Token Embedding根据Token ID查询向量类似，Position Embedding只需要根据当前位置的编号，从位置嵌入表中取出对应的向量即可。
+
+最后是\textbf{Segment Embedding}，用于表示Token属于哪个句子。对于包含两个句子的输入序列，我们可以使用两个不同的编号，分别是0和1，并为每个编号分配一个可学习的嵌入向量。其中，句子$A$中的Token使用Segment ID 0，句子$B$中的Token使用Segment ID 1。例如，对于\emph{I like apples}和\emph{They are delicious}组成的句子对，前一个句子中的Token对应编号0，后一个句子中的Token对应编号1。对于特殊标记，\texttt{[CLS]}和第一个\texttt{[SEP]}使用编号0，而最后一个\texttt{[SEP]}使用编号1。如果只输入一个句子，则通常全部使用编号0。这样，模型就可以根据Segment ID查询相应的嵌入向量，使同一个句子中的Token共享相同的Segment Embedding，从而区分不同Token所属的句子。
+
+对于输入序列中的第$i$个位置，我们将上述三种嵌入向量相加，得到最终的输入向量：
+$$
+x_i=e_i^{\text{token}}+e_i^{\text{position}}+e_i^{\text{segment}}
+$$
+其中，$e_i^{\text{token}}$表示当前Token对应的嵌入向量，$e_i^{\text{position}}$表示当前位置的嵌入向量，$e_i^{\text{segment}}$表示该Token所属句子的嵌入向量。由于三种向量具有相同的维度，因此，可以直接进行逐元素相加。这样，最终得到的输入向量就同时包含了Token本身、位置以及句子来源的信息。三种嵌入向量的组合方式如\cref{fig:bert_input_representation}所示。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch03/bert_input_representation.pdf}
+    \caption{BERT输入表示的构建过程。每个Token对应的输入向量由Token Embedding、Position Embedding和Segment Embedding相加得到。}
+    \label{fig:bert_input_representation}
+\end{figure}
+
+现在，我们可以将上述各个部分组合起来，构建一个完整的网络。首先，原始文本经过WordPiece分词，并通过词表转换成对应的Token ID；随后，利用\texttt{[CLS]}和\texttt{[SEP]}等特殊标记构建统一的输入序列，再将Token Embedding、Position Embedding和Segment Embedding相加，得到最终的输入向量；最后，将这些向量送入多个Transformer Encoder层，逐步提取整个序列的双向上下文特征，得到各个位置对应的隐藏状态，如\cref{fig:bert}所示。其中，$h_0$表示特殊Token \texttt{[CLS]}对应的隐藏状态，它能够融合整个输入序列的上下文信息，可以用于文本分类等序列级任务；而$h_1,h_2,\ldots$则表示后续各个Token对应的隐藏状态，其中普通Token位置的输出可以用于命名实体识别等Token级任务。需要注意的是，这些隐藏状态并不是最终的预测结果，而是模型学习到的上下文表示，后续还需要根据具体任务添加相应的输出层。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch03/bert.pdf}
+    \caption{BERT整体架构。输入Token经嵌入层和多层Transformer Encoder处理，得到双向上下文表示。其中，\texttt{[CLS]}用于序列级分类，其余Token的输出可用于序列标注等任务。}
+    \label{fig:bert}
+\end{figure}
+
+最终，我们就得到了\textbf{BERT（Bidirectional Encoder Representations from Transformers）}\footnote{BERT由Jacob Devlin等人于2018年提出，论文为\href{https://aclanthology.org/N19-1423/}{\textit{BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding}}。}的基本架构。从名称可以看出，\emph{Bidirectional}强调模型能够同时利用左右两侧的上下文信息，而\emph{Encoder Representations from Transformers}则说明模型利用Transformer Encoder学习输入文本的上下文表示。在原始论文中，研究者提出了两种不同规模的模型，分别是BERT-Base和BERT-Large。其中，BERT-Base包含12个Transformer Encoder层，隐藏维度为768，注意力头数为12，总参数量约为1.1亿；BERT-Large则包含24个Encoder层，隐藏维度为1024，注意力头数为16，总参数量约为3.4亿。虽然两者的规模不同，但整体架构与设计思想是一致的。
+
+BERT的网络架构已经确定了，那么，我们应该如何利用大规模无标注文本对模型进行预训练，使其学习通用的语言知识呢？
+
+\section{MLM \& NSP}
+
+在训练BERT之前，我们首先需要明确手中有什么样的数据。在原始BERT中，研究者主要使用BooksCorpus和英文维基百科等大规模文本语料。这些数据由大量书籍、文章和段落组成，例如，某段文本可能包含以下内容：
+\begin{align*}
+&\text{\emph{The boy opened the door.}}\\
+&\text{\emph{He walked into the room.}}\\
+&\text{\emph{A dog was sleeping by the window.}}\\
+&\quad\cdots
+\end{align*}
+可以看到，这些数据只有原始的文本内容，并没有附带情感类别、实体标签或问题答案等人工标注信息。虽然我们可以将文本转换成Token序列，并输入BERT得到上下文表示，但由于缺少明确的预测目标，模型无法直接根据这些表示计算训练损失。因此，如果希望利用这些无标注文本进行预训练，就需要解决一个问题：能不能直接从文本本身构造训练目标，让模型在没有人工标注的情况下学习语言知识呢？
+
+实际上，虽然这些文本没有人工标注的标签，但文本本身就包含可以利用的信息。例如，每个句子中的Token都是已知的，我们可以随机遮盖其中的一部分，让模型根据上下文预测它们原来的内容；此外，同一篇文章中的句子具有一定的先后顺序，我们也可以利用这种关系，让模型判断两个句子是否前后相邻。这样，我们就能够直接从原始文本中构造预测目标，而不需要人工提供额外的标签。这种利用数据自身构造监督信号的训练方式，称为\textbf{自监督学习（Self-Supervised Learning）}。
+
+\subsection{MLM}
+
+首先，我们考虑如何利用上下文预测某个位置的Token。由于BERT采用双向自注意力机制，每个位置都可以关注自身，如果直接将完整句子输入模型，那么需要预测的Token实际上已经包含在输入中了。例如，对于句子\emph{He went to the bank to deposit money}，如果要求模型预测其中的\emph{bank}，它就可能直接利用当前位置的信息得到正确答案，而不必学习上下文之间的关系。为了解决这个问题，我们可以将需要预测的Token替换为特殊标记\texttt{[MASK]}，让模型根据剩余的上下文恢复其原始内容。例如，将上述句子修改为：
+$$
+\text{He went to the \texttt{[MASK]} to deposit money.}
+$$
+其中，\texttt{[MASK]}是一个特殊Token，用于表示被遮盖的位置。此时，模型无法直接看到原来的\emph{bank}，而需要结合左右两侧的上下文，特别是\emph{deposit}和\emph{money}等词语提供的语义信息，推断出该位置原来的Token。这样，模型就能够通过预测被遮盖的内容，学习词语与上下文之间的关系。整个预测过程如\cref{fig:bert_mlm_example}所示。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch03/bert_mlm_example.pdf}
+    \caption{MLM的预测过程。模型利用双向自注意力机制提取上下文信息，并通过被遮盖位置的隐藏状态预测原始Token。}
+    \label{fig:bert_mlm_example}
+\end{figure}
+
+当然，被遮盖Token的比例不能太高，否则模型就难以获得足够的上下文信息，影响对原始内容的预测。因此，我们需要在保留上下文信息和构造预测目标之间取得平衡。在原始BERT中，研究者选择约15\%的Token作为预测目标。例如，对于包含100个普通Token的输入序列，可以随机选择其中约15个位置，让模型根据上下文预测这些位置原来的内容。
+
+不过，这又带来了一个新问题：在预训练阶段，被遮盖的位置通常使用特殊标记\texttt{[MASK]}作为输入，而在实际的情感分类、命名实体识别和问答等任务中，模型处理的通常是完整文本，并不会出现这个标记。如果所有被选中的Token都替换为\texttt{[MASK]}，模型就可能过于适应这种特殊的输入形式，从而影响其在实际任务中的表现。为了减轻预训练与微调之间的差异，原始BERT对选中的Token采用以下三种处理策略：
+$$
+\begin{aligned}
+80\%&\text{的情况：替换为}\ \text{\texttt{[MASK]}}\\
+10\%&\text{的情况：替换为随机Token}\\
+10\%&\text{的情况：保持原始Token不变}
+\end{aligned}
+$$
+需要注意的是，这三个比例针对的是已经选中的15\%的Token，而不是整个输入序列。例如，假设某个位置原来的Token是\texttt{bank}，那么大多数情况下会将其替换为\texttt{[MASK]}；少数情况下会替换为其他Token，例如\texttt{book}；还有少数情况下则保持原样。无论采用哪一种处理方式，模型的预测目标始终是原来的\texttt{bank}。即使该位置没有发生替换，也仍然参与损失计算。
+
+那么，模型应该如何计算损失呢？假设原始Token序列为$W=[w_1,w_2,\ldots,w_n]$，经过遮盖或替换后得到的输入序列记为$\widetilde{W}$，被选中进行预测的位置集合记为$\mathcal{M}$。对于每个被选中的位置，模型利用对应的隐藏状态，通过预测层和Softmax计算词表中各个Token的概率，再根据原始Token计算交叉熵损失。因此，MLM的损失函数可以表示为：
+$$
+\mathcal{L}_{\mathrm{MLM}}=-\frac{1}{|\mathcal{M}|}\sum_{i\in\mathcal{M}}\log P_{\theta}(w_i\mid\widetilde{W})
+$$
+其中，$P_{\theta}(w_i\mid\widetilde{W})$表示模型对第$i$个位置原始Token给出的预测概率，$\theta$表示模型参数，$|\mathcal{M}|$表示被选中位置的数量。例如，假设某条输入序列中有两个位置被选中，原始Token分别为\texttt{bank}和\texttt{money}，模型给出的正确Token预测概率分别为0.8和0.5，那么对应的平均损失为：
+$$
+\mathcal{L}_{\mathrm{MLM}}=-\frac{1}{2}(\log 0.8+\log 0.5)\approx 0.458
+$$
+可以看到，模型对正确Token给出的概率越高，损失就越小。需要注意的是，损失只在被选中的位置上计算，无论这些位置最终被替换成什么内容，未被选中的Token都不参与该损失的计算。此外，MLM并不是每次只预测一个Token，而是对输入序列中被选中的多个位置分别进行预测。虽然训练初期模型可能难以准确恢复原始Token，但仍然可以根据预测误差更新参数。随着模型在大量文本上不断训练，它会逐渐学会利用上下文提高正确Token的预测概率，从而获得更加准确的语言表示。
+
+这种随机选择部分Token，并利用上下文预测其原始内容的训练方法，称为\textbf{遮盖语言模型（Masked Language Modeling，MLM）}。需要注意的是，这里的“遮盖”指的是对输入中的部分Token进行替换，而不是像Transformer Decoder那样，通过因果掩码限制注意力机制能够关注的位置。因此，BERT仍然可以利用双向自注意力机制，同时结合左右两侧的上下文完成预测。
+
+\subsection{NSP}
+
+不过，MLM主要通过预测被选中的Token来学习上下文信息，而许多自然语言处理任务还需要模型理解不同句子之间的关系。例如，在文本问答中，模型需要结合问题与文章内容寻找答案；在自然语言推理中，则需要判断两个句子之间是否存在特定的逻辑关系。因此，除了学习词语与上下文之间的联系，我们还希望BERT能够进一步学习句子之间的关系。那么，在没有人工标注的情况下，应该如何构造这样的训练任务呢？
+
+实际上，书籍和百科文章不仅包含大量Token，还保留了句子之间原有的先后顺序。在一段连续的文章中，相邻句子通常具有一定的联系，后一个句子可能承接前一个句子的内容，也可能进一步描述某个事件。因此，我们可以直接利用原始文本中的句子顺序构造训练样本：如果两个句子在原始文章中确实前后相邻，就将它们作为正样本；如果第二个句子是从语料中随机抽取的，则将它们作为负样本。这样，模型就需要根据输入的两个句子，判断第二个句子是否为第一个句子的真实后续内容。假设某篇文章中连续出现以下两个句子：
+$$
+\begin{aligned}
+A &: \text{\emph{The man went to the store.}}\\
+B &: \text{\emph{He bought a bottle of milk.}}
+\end{aligned}
+$$
+由于句子$B$确实紧接在句子$A$之后，因此，可以将它们组成一个正样本。相反，如果保留句子$A$，再从语料中的其他位置随机抽取一个句子作为$B$，例如：
+$$
+\begin{aligned}
+A &: \text{\emph{The man went to the store.}}\\
+B &: \text{\emph{The weather was very pleasant today.}}
+\end{aligned}
+$$
+那么，就可以将它们组成一个负样本。通过这种方式，我们无需人工标注，就能够直接利用原始文本构造二分类训练数据。在原始BERT中，研究者按照各50\%的比例构造两类样本，分别使用\texttt{IsNext}和\texttt{NotNext}作为标签。需要注意的是，这里判断的并不是两个句子在语义上是否相似，而是第二个句子是否确实为第一个句子的后续内容。因此，即使两个句子讨论相近的话题，只要第二个句子是随机抽取的，也可以构成负样本。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch03/bert_nsp_example.pdf}
+    \caption{句子间关系的预测过程。模型将句子$A$和句子$B$组成统一的输入序列，并通过Segment Embedding区分两个句子。经过多层Transformer Encoder的双向自注意力计算后，模型利用\texttt{[CLS]}位置的隐藏状态，通过分类层预测\texttt{IsNext}和\texttt{NotNext}的概率，从而判断句子$B$是否为句子$A$的真实后续内容。}
+    \label{fig:bert_nsp_example}
+\end{figure}
+
+那么，应该如何利用BERT完成这一预测任务呢？由于我们已经设计了统一的句子对输入格式，因此，可以直接将句子$A$和句子$B$组成以下序列：
+$$
+\text{\texttt{[CLS]}}\quad\text{句子A}\quad\text{\texttt{[SEP]}}\quad\text{句子B}\quad\text{\texttt{[SEP]}}
+$$
+随后，利用Segment Embedding区分两个句子，并将整个序列送入BERT。经过多层Transformer Encoder后，模型能够通过双向自注意力机制融合两个句子的信息。不过，这个任务需要预测的是整个句子对的类别，而不是某个Token的内容。因此，我们可以利用\texttt{[CLS]}位置对应的隐藏状态$h_0$，将其送入一个分类层，判断两个句子是否具有真实的前后关系。整个预测过程如\cref{fig:bert_nsp_example}所示。
+
+假设\texttt{[CLS]}位置的最终隐藏状态为$h_0$，我们可以先通过一个可学习的变换，得到整个句子对的表示：
+$$
+z=\tanh(W_p \cdot h_0+b_p)
+$$
+再将其送入分类层，通过Softmax计算两个类别的预测概率：
+$$
+\hat{y}=\operatorname{Softmax}(W_{\mathrm{NSP}}z+b_{\mathrm{NSP}})
+$$
+其中，$W_p$、$b_p$、$W_{\mathrm{NSP}}$和$b_{\mathrm{NSP}}$均为可学习参数，$\hat{y}$表示模型对\texttt{IsNext}和\texttt{NotNext}两个类别的预测概率。随后，根据真实标签计算交叉熵损失，并通过反向传播更新模型参数。相应的损失记为$\mathcal{L}_{\mathrm{NSP}}$。
+
+这种利用原始文本中的先后关系，让模型判断第二个文本片段是否为第一个片段真实后续内容的训练方法，称为\textbf{下一句预测（Next Sentence Prediction，NSP）}。需要说明的是，虽然我们使用单个句子进行举例，但原始BERT中的两个输入片段也可以包含多个连续句子。NSP的主要目的是让模型在学习词语与上下文关系的同时，进一步学习不同文本片段之间的联系，为文本问答和自然语言推理等任务提供帮助。至此，BERT的两种预训练任务就介绍完成了。其中，MLM通过预测被选中的Token，学习词语与上下文之间的关系；NSP则通过判断两个文本片段是否具有真实的前后关系，提供句子级的训练信号。两种任务都能够直接从原始文本中构造监督信息，无需额外的人工标注。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch03/bert_pretraining_pipeline.pdf}
+    \caption{BERT的联合预训练过程。输入序列经过共享的Transformer Encoder后，得到各个Token对应的上下文表示。模型分别利用\texttt{[CLS]}位置的隐藏状态预测句子间关系，以及被遮盖位置的隐藏状态预测原始Token，从而完成NSP和MLM两个任务，并通过两项损失共同更新模型参数。}
+    \label{fig:bert_pretraining_pipeline}
+\end{figure}
+
+那么，这两种任务应该分别训练两个BERT模型，还是可以在同一个模型中完成呢？实际上，MLM需要利用被选中Token位置的隐藏状态，而NSP需要利用\texttt{[CLS]}位置的输出表示。因此，二者完全可以共享同一个Transformer Encoder，只需要在输出端添加不同的预测层即可。在实际预训练中，我们首先从原始语料中构造真实或随机组合的文本片段，为NSP生成训练标签；随后，随机选择部分Token进行遮盖或替换，为MLM构造预测目标。处理后的输入序列经过嵌入层和多层Transformer Encoder后，模型一方面利用被选中位置的隐藏状态预测原始Token，另一方面利用\texttt{[CLS]}位置的输出判断两个文本片段是否具有真实的前后关系。整个预训练流程如\cref{fig:bert_pretraining_pipeline}所示。
+
+由于MLM和NSP分别产生一个训练损失，因此，可以将二者相加，得到BERT预训练的总损失：
+$$
+\mathcal{L}=\mathcal{L}_{\mathrm{MLM}}+\mathcal{L}_{\mathrm{NSP}}
+$$
+其中，$\mathcal{L}_{\mathrm{MLM}}$表示被选中Token的预测损失，$\mathcal{L}_{\mathrm{NSP}}$表示文本片段关系的分类损失。通过反向传播同时优化这两个目标，模型能够利用大规模无标注文本学习通用的语言表示。需要说明的是，NSP只是原始BERT采用的一种预训练设计，并不是所有预训练语言模型都必须使用这一任务。后续研究也探索了不使用NSP的训练方式，但通过原始文本自身构造监督信号、学习可迁移的语言表示，仍然是预训练语言模型的重要思想。
+
+\section{模型微调}
+
+经过MLM和NSP两个任务的预训练后，BERT已经能够根据输入文本生成包含上下文信息的隐藏表示。然而，这些表示并不是最终的预测结果，模型仍然无法直接完成情感分类、命名实体识别和文本问答等任务。那么，我们应该如何利用已经学到的语言知识，让BERT适应这些具体任务呢？
+
+一种自然的思路是，保留预训练得到的模型参数，根据具体任务的需求，在BERT的输出端添加相应的\textbf{任务头（Task Head）}，再利用该任务的标注数据继续训练，这个过程称为\textbf{微调（Fine-tuning）}。由于不同任务的预测目标有所不同，我们也需要采用不同的输出方式。例如，情感分类需要为整个文本预测一个类别，而命名实体识别则需要为每个Token预测对应的标签。因此，我们可以根据任务的要求，选择BERT输出的不同隐藏状态，并通过相应的任务头完成预测，而不必重新设计整个网络。
+
+我们首先考虑\textbf{文本分类任务}。假设我们希望判断一条电影评论的情感是正面还是负面，那么最终只需要输出一个类别标签，而不必为每个Token单独进行预测。例如，对于句子\emph{The movie was wonderful}，我们可以在输入序列的最前面添加\texttt{[CLS]}，再将整个序列送入BERT。经过多层Transformer Encoder后，模型会为各个位置生成对应的隐藏状态。其中，\texttt{[CLS]}位置的隐藏状态$h_0$能够融合整个输入序列的上下文信息，因此，可以将其作为文本分类的依据。在实际操作中，我们只需要在$h_0$后面添加一个全连接层，再通过Softmax计算不同类别的预测概率：
+$$
+\hat{y}=\operatorname{Softmax}(W_{\mathrm{cls}} \cdot h_0+b_{\mathrm{cls}})
+$$
+其中，$W_{\mathrm{cls}}$和$b_{\mathrm{cls}}$为分类层的可学习参数，$\hat{y}$表示模型对不同情感类别的预测概率。例如，对于句子\emph{The movie was wonderful}，模型可能预测正面情感的概率为0.9，负面情感的概率为0.1，因此，最终将其分类为正面情感。在训练过程中，我们可以根据人工标注的真实情感类别计算交叉熵损失，再通过反向传播更新模型参数，使预测结果逐渐接近正确答案。
+
+需要注意的是，在常见的BERT微调过程中，不仅新增的任务头需要训练，原本经过预训练的Transformer Encoder参数也会继续更新。这意味着，BERT并不是简单地提取一组固定特征，再交给分类器处理，而是能够根据具体任务的训练目标，进一步调整自身的上下文表示。例如，在情感分类任务中，模型可以逐渐学习哪些词语及其上下文关系对情感判断更加重要，从而生成更适合当前任务的隐藏表示。
+
+接下来我们考虑\textbf{序列标注任务}，例如命名实体识别。与文本分类不同，这类任务并不需要为整个句子预测一个类别，而是需要为句子中的不同Token分别预测标签。例如，对于句子\emph{Alice works in Paris}，我们希望模型能够识别出\emph{Alice}属于人名，\emph{Paris}属于地名，而其他词语不属于需要识别的实体。其输入与期望输出可以表示为：
+$$
+\begin{array}{cccc}
+\text{\emph{Alice}} & \text{\emph{works}} & \text{\emph{in}} & \text{\emph{Paris}}\\
+\downarrow & \downarrow & \downarrow & \downarrow\\
+\text{\texttt{PER}} & \text{\texttt{O}} & \text{\texttt{O}} & \text{\texttt{LOC}}
+\end{array}
+$$
+其中，\texttt{PER}表示人名，\texttt{LOC}表示地名，\texttt{O}表示不属于需要识别的实体。可以看到，序列标注任务需要为输入序列中的各个Token分别预测对应的标签，而不是为整个句子输出一个分类结果。
+
+那么，应该如何利用BERT完成这样的任务呢？由于BERT会为输入序列中的每个Token生成一个对应的隐藏状态，因此，我们不再只使用\texttt{[CLS]}位置的输出，而是直接利用各个普通Token对应的上下文表示。对于第$i$个Token，可以将其隐藏状态$h_i$送入一个分类层，计算该位置属于不同标签的概率：
+$$
+\hat{y}_i=\operatorname{Softmax}(W_{\mathrm{tag}} \cdot h_i+b_{\mathrm{tag}})
+$$
+其中，$W_{\mathrm{tag}}$和$b_{\mathrm{tag}}$为所有Token位置共享的分类参数，$\hat{y}_i$表示第$i$个Token的标签预测概率。例如，对于\emph{Alice works in Paris}，模型可以分别预测出人名、非实体、非实体和地名等标签。随后，将各个位置的预测结果与人工标注的真实标签进行比较，计算相应的损失，并利用反向传播更新参数。
+
+这里，BERT的一个重要优势是能够结合上下文判断词语所属的实体类别。例如，\emph{Jordan}既可以表示人名，也可以表示国家名，如果仅依赖静态词向量，同一个词语在不同语境下通常具有相同的表示，难以直接区分这些含义。而BERT通过双向自注意力机制，将左右两侧的上下文信息融入对应Token的隐藏状态，使模型能够根据具体语境判断其实体类别。需要注意的是，由于BERT使用WordPiece分词，一个完整的单词可能被拆分成多个子词Token，因此，在实际训练时，还需要按照具体的标注规则，将词语级标签与对应的子词位置进行对齐。
+
+最后我们考虑\textbf{抽取式问答任务（Extractive Question Answering）}。在这类任务中，模型通常会同时接收一个问题和一段文章，并从文章中找出能够回答问题的文本片段。例如，假设文章包含以下内容：
+$$
+\text{\emph{Albert Einstein was born in Ulm.}}
+$$
+而问题是：
+$$
+\text{\emph{Where was Albert Einstein born?}}
+$$
+那么，我们希望模型能够从文章中找到\emph{Ulm}，并将其作为最终答案。可以看到，这个任务与文本分类和序列标注有所不同：我们既不需要为整个句子预测一个类别，也不需要为所有Token分配实体标签，而是需要确定答案在原文中的具体位置。
+
+那么，又应该如何利用BERT完成这一任务呢？一种直接的思路是，将问题和文章作为两个文本片段，按照统一的句子对输入格式组成序列：
+$$
+\text{\texttt{[CLS]}}\quad\text{问题}\quad\text{\texttt{[SEP]}}\quad\text{文章}\quad\text{\texttt{[SEP]}}
+$$
+随后，将整个序列送入BERT。由于双向自注意力机制允许不同位置之间相互关注，因此，问题中的Token可以利用文章的信息，文章中的Token也能够结合问题的内容生成上下文表示。这样，模型就有机会根据问题判断文章中的哪些位置包含答案。
+
+不过，仅仅得到上下文表示还不够，我们仍然需要确定答案从哪里开始、到哪里结束。为此，可以在BERT的输出端添加两个预测层，分别计算各个位置作为答案起点和终点的分数。假设第$i$个位置的隐藏状态为$h_i$，那么可以表示为：
+$$
+\begin{aligned}
+s_i&=w_s^\top h_i\\
+e_i&=w_e^\top h_i
+\end{aligned}
+$$
+其中，$w_s$和$w_e$分别为预测答案起点和终点的可学习参数，$s_i$和$e_i$则表示第$i$个位置作为答案起点和终点的分数。随后，分别通过Softmax将这些分数转换成概率：
+$$
+\begin{aligned}
+P_{\mathrm{start}}(i)&=\frac{\exp(s_i)}{\sum_j\exp(s_j)}\\
+P_{\mathrm{end}}(i)&=\frac{\exp(e_i)}{\sum_j\exp(e_j)}
+\end{aligned}
+$$
+这样，模型就能够得到各个位置作为答案起点和终点的概率。例如，对于前面的问答示例，模型应当让\emph{Ulm}对应的位置同时具有较高的起点概率和终点概率，从而确定答案就是\emph{Ulm}。如果答案由多个Token组成，则可以根据预测的起止位置，从原文中提取相应的文本片段。在训练过程中，我们可以利用人工标注的答案起止位置计算交叉熵损失，并通过反向传播更新模型参数，使模型逐渐学会根据问题定位正确答案。需要注意的是，这里介绍的是抽取式问答，其核心限制在于答案必须能够从原始文章中直接提取。例如，当问题是\emph{Where was Albert Einstein born?}时，模型可以定位到文章中的\emph{Ulm}，并将其作为答案。但是，如果问题要求模型综合多处信息、概括文章内容，或者用自己的语言解释某个问题，那么，仅通过预测答案的起止位置，就无法直接生成这样的回答。
+
+通过上述三个例子，我们可以发现，虽然不同任务的预测形式存在明显差异，但都能够利用同一个预训练好的BERT作为基础。对于文本分类，我们主要利用\texttt{[CLS]}位置的隐藏状态，为整个输入序列预测一个类别；对于序列标注，我们利用各个Token位置的隐藏状态，分别预测对应的标签；对于抽取式问答，则利用Token级的上下文表示，预测答案在文章中的起始和结束位置。BERT在这三种任务中的微调方式如\cref{fig:bert_finetune_tasks}所示。
+
+\begin{figure}[H]
+    \boxedimage[width=0.95\textwidth]{figures/part_04/p4_ch03/bert_finetune_tasks.pdf}
+    \caption{BERT在不同下游任务中的微调方式。三种任务均以预训练BERT为基础，通过不同的任务头完成预测。其中，文本分类利用\texttt{[CLS]}位置的隐藏状态预测序列类别，序列标注利用各Token的隐藏状态预测对应标签，抽取式问答则根据文章中各位置的隐藏状态预测答案的起始和结束位置。}
+    \label{fig:bert_finetune_tasks}
+\end{figure}
+
+需要注意的是，虽然这些任务都能够使用相同的预训练参数，但并不意味着它们必须共享同一个已经微调完成的模型。通常，我们可以将预训练得到的BERT参数分别复制到不同的模型中，再根据各自的任务添加相应的预测层，并使用不同的标注数据进行微调。例如，情感分类模型和命名实体识别模型可以从相同的预训练参数开始训练，但由于它们使用的数据和预测目标不同，微调完成后的参数也会有所区别。也就是说，预训练为不同任务提供了共同的参数起点，而微调则使模型进一步适应具体任务的需求。此外，微调阶段通常不再需要保留预训练时使用的MLM和NSP预测头，而是根据当前任务重新添加相应的输出层。例如，进行情感分类时，我们只需要保留预训练好的BERT主体，并在其输出端添加情感分类层；进行抽取式问答时，则可以添加答案起止位置的预测层。在训练过程中，模型使用的是当前任务的标注数据，优化目标也由MLM和NSP损失变成相应任务的损失函数。这样，BERT就能够将预训练过程中学到的通用语言知识迁移到不同的实际任务中，而不需要为每个任务重新训练一个完整的语言模型。
+
+至此，BERT的整个过程就比较清楚了。首先，利用多层Transformer Encoder构建能够进行双向上下文建模的网络；随后，通过MLM和NSP从大规模无标注文本中构造训练目标，使模型学习词语与上下文以及文本片段之间的关系；最后，在预训练参数的基础上添加不同的任务头，并利用相应的标注数据进行微调，使模型能够完成文本分类、命名实体识别和抽取式问答等不同任务。
+
+BERT的提出对自然语言处理领域产生了重要影响。在原始论文中，研究者通过实验验证了BERT在多种自然语言处理任务中的有效性，并在11项任务上取得了当时最先进的结果。这些成绩不仅展示了双向上下文建模的强大能力，也进一步证明了大规模预训练与下游任务微调相结合的有效性。更重要的是，BERT展示了如何利用统一的预训练模型适应不同的自然语言处理任务，为后续预训练语言模型的发展提供了重要基础。
+
+\begin{quote}
+BERT展示了Transformer Encoder在语言理解任务中的强大能力。然而，如果我们希望模型不仅能够理解文本，还能够根据输入逐步生成新的Token，形成完整的句子甚至长篇文章，又应该采用怎样的网络结构与训练方式呢？接下来，我们将从自回归语言模型出发，探索如何利用Transformer从零开始构建大语言模型。
+\end{quote}

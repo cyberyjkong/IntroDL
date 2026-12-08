@@ -1,0 +1,422 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc, decorations.pathreplacing}
+
+% ========== 配色规范（全书严格统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（可见注意力区域）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（Query 矩阵 Q 与 Softmax）
+\definecolor{orFillLight}{RGB}{253,240,224}  % 浅奶油杏（Key 转置矩阵 K^T）
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（Value 矩阵 V）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红（注意力权重 A 与输出矩阵 Z）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{neuFill}{RGB}{232,232,232}      % 浅银灰色（因果屏蔽与稀疏屏蔽区域）
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=neuLine},
+    arrOr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=orLine},
+    arrHid/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=hidLine},
+    arrOut/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=outLine},
+    opnode/.style={circle, draw=neuLine!85, fill=white, line width=0.85pt, minimum size=0.46cm, font=\footnotesize\bfseries, text=black!85}
+  ]
+
+  % =========================================================================
+  % 【第一行】Full Self-Attention (Bidirectional)   基准线 y = 9.20
+  % =========================================================================
+  \begin{scope}[shift={(0, 9.20)}]
+    \node[font=\footnotesize\bfseries, text=black!90] at (5.75, 2.86)
+      {Full Self-Attention \ (Bidirectional)};
+
+    % 1. Q (T x d_k)
+    \fill[orFillDark!70] (0.00, -0.66) rectangle (0.88, 0.66);
+    \foreach \yline in {-0.44, -0.22, 0.00, 0.22, 0.44} {
+      \draw[line width=0.38pt, draw=orLine!42] (0.00, \yline) -- (0.88, \yline);
+    }
+    \foreach \xline in {0.22, 0.44, 0.66} {
+      \draw[line width=0.38pt, draw=orLine!42] (\xline, -0.66) -- (\xline, 0.66);
+    }
+    \draw[draw=orLine, line width=0.85pt] (0.00, -0.66) rectangle (0.88, 0.66);
+    \node[font=\scriptsize\bfseries, text=orLine]              at (0.44,  0.81) {$d_k$};
+    \node[font=\scriptsize\bfseries, text=orLine, anchor=east] at (-0.11, 0.00) {$T$};
+    \node[font=\scriptsize\bfseries, text=orLine]              at (0.44, -1.16) {$Q$};
+
+    % 2. mul1 & K^T (d_k x T)
+    \draw[arr] (0.88, 0.00) -- (1.82, 0.00);
+    \node[opnode] (mul1_1) at (2.05, 0.00) {$\times$};
+
+    \fill[orFillLight!85] (1.39, 1.05) rectangle (2.71, 1.93);
+    \foreach \yline in {1.27, 1.49, 1.71} {
+      \draw[line width=0.38pt, draw=orLine!42] (1.39, \yline) -- (2.71, \yline);
+    }
+    \foreach \xline in {1.61, 1.83, 2.05, 2.27, 2.49} {
+      \draw[line width=0.38pt, draw=orLine!42] (\xline, 1.05) -- (\xline, 1.93);
+    }
+    \draw[draw=orLine, line width=0.85pt] (1.39, 1.05) rectangle (2.71, 1.93);
+    \draw[arrOr] (2.05, 1.05) -- (mul1_1.north);
+    \node[font=\scriptsize\bfseries, text=orLine]              at (2.05, 2.08) {$T$};
+    \node[font=\scriptsize\bfseries, text=orLine, anchor=east] at (1.28, 1.49) {$d_k$};
+    \node[font=\scriptsize\bfseries, text=orLine, anchor=west] at (2.82, 1.49) {$K^\top$};
+    \node[font=\scriptsize\bfseries, text=neuLine, anchor=west] at (2.18, 0.64) {$\frac{1}{\sqrt{d_k}}$};
+
+    % 3. 完整可见得分矩阵 S (T x T)
+    \draw[arr] (mul1_1.east) -- (3.48, 0.00);
+
+    \fill[inFill!85] (3.48, -0.66) rectangle (4.80, 0.66);
+    \foreach \yline in {-0.44, -0.22, 0.00, 0.22, 0.44} {
+      \draw[line width=0.38pt, draw=neuLine!55] (3.48, \yline) -- (4.80, \yline);
+    }
+    \foreach \xline in {3.70, 3.92, 4.14, 4.36, 4.58} {
+      \draw[line width=0.38pt, draw=neuLine!55] (\xline, -0.66) -- (\xline, 0.66);
+    }
+    \draw[draw=inLine, line width=0.85pt] (3.48, -0.66) rectangle (4.80, 0.66);
+    \node[font=\scriptsize\bfseries, text=inLine] at (4.14,  0.81) {$T$};
+    \node[font=\scriptsize\bfseries, text=inLine] at (4.14, -1.16) {$S$};
+
+    % 4. Softmax
+    \draw[arr] (4.80, 0.00) -- (5.48, 0.00);
+    \node[rounded corners=2.5pt, draw=orLine, fill=orFillDark!75, line width=0.85pt,
+          minimum width=1.16cm, minimum height=0.56cm,
+          font=\scriptsize\bfseries, text=orLine!95!black]
+      (sm_1) at (6.06, 0.00) {Softmax};
+    \draw[arr] (sm_1.east) -- (7.32, 0.00);
+
+    % 5. 稠密注意力权重矩阵 A (T x T)
+    \foreach \r in {0,...,5} {
+      \foreach \c in {0,...,5} {
+        \pgfmathsetmacro{\xleft}{7.32 + \c*0.22}
+        \pgfmathsetmacro{\ybot}{0.44 - \r*0.22}
+        \pgfmathtruncatemacro{\adiff}{abs(\r - \c)}
+        \ifnum\adiff=0
+          \fill[outFill!95] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+        \else
+          \ifnum\adiff=1
+            \fill[outFill!68] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+          \else
+            \ifnum\adiff=2
+              \fill[outFill!46] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+            \else
+              \fill[outFill!28] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+            \fi
+          \fi
+        \fi
+        \draw[line width=0.38pt, draw=neuLine!55] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+      }
+    }
+    \draw[draw=outLine, line width=0.85pt] (7.32, -0.66) rectangle (8.64, 0.66);
+    \node[font=\scriptsize\bfseries, text=outLine] at (7.98,  0.81) {$T$};
+    \node[font=\scriptsize\bfseries, text=outLine] at (7.98, -1.16) {$A$};
+
+    % 6. mul2 & V (T x d_k)
+    \draw[arr] (8.64, 0.00) -- (9.42, 0.00);
+    \node[opnode] (mul2_1) at (9.65, 0.00) {$\times$};
+
+    \fill[hidFill!75] (9.21, 1.05) rectangle (10.09, 2.37);
+    \foreach \yline in {1.27, 1.49, 1.71, 1.93, 2.15} {
+      \draw[line width=0.38pt, draw=hidLine!42] (9.21, \yline) -- (10.09, \yline);
+    }
+    \foreach \xline in {9.43, 9.65, 9.87} {
+      \draw[line width=0.38pt, draw=hidLine!42] (\xline, 1.05) -- (\xline, 2.37);
+    }
+    \draw[draw=hidLine, line width=0.85pt] (9.21, 1.05) rectangle (10.09, 2.37);
+    \draw[arrHid] (9.65, 1.05) -- (mul2_1.north);
+    \node[font=\scriptsize\bfseries, text=hidLine]              at (9.65, 2.52) {$d_k$};
+    \node[font=\scriptsize\bfseries, text=hidLine, anchor=east] at (9.10, 1.71) {$T$};
+    \node[font=\scriptsize\bfseries, text=hidLine, anchor=west] at (10.20, 1.71) {$V$};
+
+    % 7. 输出 Z (T x d_k)
+    \draw[arrOut] (mul2_1.east) -- (10.72, 0.00);
+    \fill[outFill!75] (10.72, -0.66) rectangle (11.60, 0.66);
+    \foreach \yline in {-0.44, -0.22, 0.00, 0.22, 0.44} {
+      \draw[line width=0.38pt, draw=outLine!42] (10.72, \yline) -- (11.60, \yline);
+    }
+    \foreach \xline in {10.94, 11.16, 11.38} {
+      \draw[line width=0.38pt, draw=outLine!42] (\xline, -0.66) -- (\xline, 0.66);
+    }
+    \draw[draw=outLine, line width=0.85pt] (10.72, -0.66) rectangle (11.60, 0.66);
+    \node[font=\scriptsize\bfseries, text=outLine]              at (11.16,  0.81) {$d_k$};
+    \node[font=\scriptsize\bfseries, text=outLine, anchor=west] at (11.71,  0.00) {$T$};
+    \node[font=\scriptsize\bfseries, text=outLine]              at (11.16, -1.16) {$Z$};
+  \end{scope}
+
+  % =========================================================================
+  % 【第二行】Causal Self-Attention (Masked)   基准线 y = 4.60
+  % =========================================================================
+  \begin{scope}[shift={(0, 4.60)}]
+    \node[font=\footnotesize\bfseries, text=black!90] at (5.75, 2.86)
+      {Causal Self-Attention \ (Masked)};
+
+    % 1. Q (T x d_k)
+    \fill[orFillDark!70] (0.00, -0.66) rectangle (0.88, 0.66);
+    \foreach \yline in {-0.44, -0.22, 0.00, 0.22, 0.44} {
+      \draw[line width=0.38pt, draw=orLine!42] (0.00, \yline) -- (0.88, \yline);
+    }
+    \foreach \xline in {0.22, 0.44, 0.66} {
+      \draw[line width=0.38pt, draw=orLine!42] (\xline, -0.66) -- (\xline, 0.66);
+    }
+    \draw[draw=orLine, line width=0.85pt] (0.00, -0.66) rectangle (0.88, 0.66);
+    \node[font=\scriptsize\bfseries, text=orLine]              at (0.44,  0.81) {$d_k$};
+    \node[font=\scriptsize\bfseries, text=orLine, anchor=east] at (-0.11, 0.00) {$T$};
+    \node[font=\scriptsize\bfseries, text=orLine]              at (0.44, -1.16) {$Q$};
+
+    % 2. mul1 & K^T (d_k x T)
+    \draw[arr] (0.88, 0.00) -- (1.82, 0.00);
+    \node[opnode] (mul1_2) at (2.05, 0.00) {$\times$};
+
+    \fill[orFillLight!85] (1.39, 1.05) rectangle (2.71, 1.93);
+    \foreach \yline in {1.27, 1.49, 1.71} {
+      \draw[line width=0.38pt, draw=orLine!42] (1.39, \yline) -- (2.71, \yline);
+    }
+    \foreach \xline in {1.61, 1.83, 2.05, 2.27, 2.49} {
+      \draw[line width=0.38pt, draw=orLine!42] (\xline, 1.05) -- (\xline, 1.93);
+    }
+    \draw[draw=orLine, line width=0.85pt] (1.39, 1.05) rectangle (2.71, 1.93);
+    \draw[arrOr] (2.05, 1.05) -- (mul1_2.north);
+    \node[font=\scriptsize\bfseries, text=orLine]              at (2.05, 2.08) {$T$};
+    \node[font=\scriptsize\bfseries, text=orLine, anchor=east] at (1.28, 1.49) {$d_k$};
+    \node[font=\scriptsize\bfseries, text=orLine, anchor=west] at (2.82, 1.49) {$K^\top$};
+    \node[font=\scriptsize\bfseries, text=neuLine, anchor=west] at (2.18, 0.64) {$\frac{1}{\sqrt{d_k}}$};
+
+    % 3. 下三角因果掩码得分矩阵 S (T x T)
+    \draw[arr] (mul1_2.east) -- (3.48, 0.00)
+      node[midway, above=4pt, font=\scriptsize\bfseries, text=inLine] {$+ M_{\mathrm{causal}}$};
+
+    \foreach \r in {0,...,5} {
+      \foreach \c in {0,...,5} {
+        \pgfmathsetmacro{\xleft}{3.48 + \c*0.22}
+        \pgfmathsetmacro{\ybot}{0.44 - \r*0.22}
+        \ifnum\c>\r
+          \fill[neuFill!90] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+        \else
+          \fill[inFill!85] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+        \fi
+        \draw[line width=0.38pt, draw=neuLine!55] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+      }
+    }
+    \draw[draw=inLine, line width=0.85pt] (3.48, -0.66) rectangle (4.80, 0.66);
+    \node[font=\scriptsize\bfseries, text=inLine] at (4.14,  0.81) {$T$};
+    \node[font=\scriptsize\bfseries, text=inLine] at (4.14, -1.16) {$S$};
+
+    % 4. Softmax
+    \draw[arr] (4.80, 0.00) -- (5.48, 0.00);
+    \node[rounded corners=2.5pt, draw=orLine, fill=orFillDark!75, line width=0.85pt,
+          minimum width=1.16cm, minimum height=0.56cm,
+          font=\scriptsize\bfseries, text=orLine!95!black]
+      (sm_2) at (6.06, 0.00) {Softmax};
+    \draw[arr] (sm_2.east) -- (7.32, 0.00);
+
+    % 5. 下三角因果注意力权重矩阵 A (T x T)
+    \foreach \r in {0,...,5} {
+      \foreach \c in {0,...,5} {
+        \pgfmathsetmacro{\xleft}{7.32 + \c*0.22}
+        \pgfmathsetmacro{\ybot}{0.44 - \r*0.22}
+        \pgfmathtruncatemacro{\diff}{\r - \c}
+        \ifnum\c>\r
+          \fill[neuFill!90] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+        \else
+          \ifnum\diff=0
+            \fill[outFill!95] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+          \else
+            \ifnum\diff=1
+              \fill[outFill!68] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+            \else
+              \ifnum\diff=2
+                \fill[outFill!48] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+              \else
+                \fill[outFill!30] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+              \fi
+            \fi
+          \fi
+        \fi
+        \draw[line width=0.38pt, draw=neuLine!55] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+      }
+    }
+    \draw[draw=outLine, line width=0.85pt] (7.32, -0.66) rectangle (8.64, 0.66);
+    \node[font=\scriptsize\bfseries, text=outLine] at (7.98,  0.81) {$T$};
+    \node[font=\scriptsize\bfseries, text=outLine] at (7.98, -1.16) {$A$};
+
+    % 6. mul2 & V (T x d_k)
+    \draw[arr] (8.64, 0.00) -- (9.42, 0.00);
+    \node[opnode] (mul2_2) at (9.65, 0.00) {$\times$};
+
+    \fill[hidFill!75] (9.21, 1.05) rectangle (10.09, 2.37);
+    \foreach \yline in {1.27, 1.49, 1.71, 1.93, 2.15} {
+      \draw[line width=0.38pt, draw=hidLine!42] (9.21, \yline) -- (10.09, \yline);
+    }
+    \foreach \xline in {9.43, 9.65, 9.87} {
+      \draw[line width=0.38pt, draw=hidLine!42] (\xline, 1.05) -- (\xline, 2.37);
+    }
+    \draw[draw=hidLine, line width=0.85pt] (9.21, 1.05) rectangle (10.09, 2.37);
+    \draw[arrHid] (9.65, 1.05) -- (mul2_2.north);
+    \node[font=\scriptsize\bfseries, text=hidLine]              at (9.65, 2.52) {$d_k$};
+    \node[font=\scriptsize\bfseries, text=hidLine, anchor=east] at (9.10, 1.71) {$T$};
+    \node[font=\scriptsize\bfseries, text=hidLine, anchor=west] at (10.20, 1.71) {$V$};
+
+    % 7. 输出 Z (T x d_k)
+    \draw[arrOut] (mul2_2.east) -- (10.72, 0.00);
+    \fill[outFill!75] (10.72, -0.66) rectangle (11.60, 0.66);
+    \foreach \yline in {-0.44, -0.22, 0.00, 0.22, 0.44} {
+      \draw[line width=0.38pt, draw=outLine!42] (10.72, \yline) -- (11.60, \yline);
+    }
+    \foreach \xline in {10.94, 11.16, 11.38} {
+      \draw[line width=0.38pt, draw=outLine!42] (\xline, -0.66) -- (\xline, 0.66);
+    }
+    \draw[draw=outLine, line width=0.85pt] (10.72, -0.66) rectangle (11.60, 0.66);
+    \node[font=\scriptsize\bfseries, text=outLine]              at (11.16,  0.81) {$d_k$};
+    \node[font=\scriptsize\bfseries, text=outLine, anchor=west] at (11.71,  0.00) {$T$};
+    \node[font=\scriptsize\bfseries, text=outLine]              at (11.16, -1.16) {$Z$};
+  \end{scope}
+
+  % =========================================================================
+  % 【第三行】Locally Banded Sparse Attention (Window Size k)   基准线 y = 0.00
+  % =========================================================================
+  \begin{scope}[shift={(0, 0.00)}]
+    \node[font=\footnotesize\bfseries, text=black!90] at (5.75, 2.86)
+      {Locally Banded Sparse Attention \ (Window Size $k$)};
+
+    % 1. Q (T x d_k)
+    \fill[orFillDark!70] (0.00, -0.66) rectangle (0.88, 0.66);
+    \foreach \yline in {-0.44, -0.22, 0.00, 0.22, 0.44} {
+      \draw[line width=0.38pt, draw=orLine!42] (0.00, \yline) -- (0.88, \yline);
+    }
+    \foreach \xline in {0.22, 0.44, 0.66} {
+      \draw[line width=0.38pt, draw=orLine!42] (\xline, -0.66) -- (\xline, 0.66);
+    }
+    \draw[draw=orLine, line width=0.85pt] (0.00, -0.66) rectangle (0.88, 0.66);
+    \node[font=\scriptsize\bfseries, text=orLine]              at (0.44,  0.81) {$d_k$};
+    \node[font=\scriptsize\bfseries, text=orLine, anchor=east] at (-0.11, 0.00) {$T$};
+    \node[font=\scriptsize\bfseries, text=orLine]              at (0.44, -1.16) {$Q$};
+
+    % 2. mul1 & K^T (d_k x T)
+    \draw[arr] (0.88, 0.00) -- (1.82, 0.00);
+    \node[opnode] (mul1_3) at (2.05, 0.00) {$\times$};
+
+    \fill[orFillLight!85] (1.39, 1.05) rectangle (2.71, 1.93);
+    \foreach \yline in {1.27, 1.49, 1.71} {
+      \draw[line width=0.38pt, draw=orLine!42] (1.39, \yline) -- (2.71, \yline);
+    }
+    \foreach \xline in {1.61, 1.83, 2.05, 2.27, 2.49} {
+      \draw[line width=0.38pt, draw=orLine!42] (\xline, 1.05) -- (\xline, 1.93);
+    }
+    \draw[draw=orLine, line width=0.85pt] (1.39, 1.05) rectangle (2.71, 1.93);
+    \draw[arrOr] (2.05, 1.05) -- (mul1_3.north);
+    \node[font=\scriptsize\bfseries, text=orLine]              at (2.05, 2.08) {$T$};
+    \node[font=\scriptsize\bfseries, text=orLine, anchor=east] at (1.28, 1.49) {$d_k$};
+    \node[font=\scriptsize\bfseries, text=orLine, anchor=west] at (2.82, 1.49) {$K^\top$};
+    \node[font=\scriptsize\bfseries, text=neuLine, anchor=west] at (2.18, 0.64) {$\frac{1}{\sqrt{d_k}}$};
+
+    % 3. 局部带状稀疏得分矩阵 S (T x T, 带宽 k = 3)
+    \draw[arr] (mul1_3.east) -- (3.48, 0.00)
+      node[midway, above=4pt, font=\scriptsize\bfseries, text=inLine] {$+ M_{\mathrm{band}}$};
+
+    \foreach \r in {0,...,5} {
+      \foreach \c in {0,...,5} {
+        \pgfmathsetmacro{\xleft}{3.48 + \c*0.22}
+        \pgfmathsetmacro{\ybot}{0.44 - \r*0.22}
+        \pgfmathtruncatemacro{\diff}{\r - \c}
+        \ifnum\c>\r
+          % 未来位置因果屏蔽 (j > i)
+          \fill[neuFill!90] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+        \else
+          \ifnum\diff>2
+            % 远距离历史稀疏屏蔽 (j <= i - k)
+            \fill[neuFill!35] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+            \draw[line width=0.35pt, draw=neuLine!40] (\xleft, \ybot) -- ++(0.22, 0.22);
+          \else
+            % 局部带状可见窗口 (i - k < j <= i)
+            \fill[inFill!85] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+          \fi
+        \fi
+        \draw[line width=0.38pt, draw=neuLine!55] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+      }
+    }
+    \draw[draw=inLine, line width=0.85pt] (3.48, -0.66) rectangle (4.80, 0.66);
+    \node[font=\scriptsize\bfseries, text=inLine] at (4.14, 0.81) {$T$};
+    \draw[decorate, decoration={brace, amplitude=2.5pt, mirror}, draw=inLine, line width=0.7pt]
+      (4.14, -0.71) -- (4.80, -0.71)
+      node[midway, below=2.5pt, font=\scriptsize\bfseries, text=inLine] {$k$};
+    \node[font=\scriptsize\bfseries, text=inLine] at (4.14, -1.16) {$S$};
+
+    % 4. Softmax
+    \draw[arr] (4.80, 0.00) -- (5.48, 0.00);
+    \node[rounded corners=2.5pt, draw=orLine, fill=orFillDark!75, line width=0.85pt,
+          minimum width=1.16cm, minimum height=0.56cm,
+          font=\scriptsize\bfseries, text=orLine!95!black]
+      (sm_3) at (6.06, 0.00) {Softmax};
+    \draw[arr] (sm_3.east) -- (7.32, 0.00);
+
+    % 5. 局部带状稀疏注意力权重矩阵 A (T x T)
+    \foreach \r in {0,...,5} {
+      \foreach \c in {0,...,5} {
+        \pgfmathsetmacro{\xleft}{7.32 + \c*0.22}
+        \pgfmathsetmacro{\ybot}{0.44 - \r*0.22}
+        \pgfmathtruncatemacro{\diff}{\r - \c}
+        \ifnum\c>\r
+          \fill[neuFill!90] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+        \else
+          \ifnum\diff>2
+            \fill[neuFill!35] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+            \draw[line width=0.35pt, draw=neuLine!40] (\xleft, \ybot) -- ++(0.22, 0.22);
+          \else
+            \ifnum\diff=0
+              \fill[outFill!95] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+            \else
+              \ifnum\diff=1
+                \fill[outFill!65] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+              \else
+                \fill[outFill!42] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+              \fi
+            \fi
+          \fi
+        \fi
+        \draw[line width=0.38pt, draw=neuLine!55] (\xleft, \ybot) rectangle ++(0.22, 0.22);
+      }
+    }
+    \draw[draw=outLine, line width=0.85pt] (7.32, -0.66) rectangle (8.64, 0.66);
+    \node[font=\scriptsize\bfseries, text=outLine] at (7.98, 0.81) {$T$};
+    \draw[decorate, decoration={brace, amplitude=2.5pt, mirror}, draw=outLine, line width=0.7pt]
+      (7.98, -0.71) -- (8.64, -0.71)
+      node[midway, below=2.5pt, font=\scriptsize\bfseries, text=outLine] {$k$};
+    \node[font=\scriptsize\bfseries, text=outLine] at (7.98, -1.16) {$A$};
+
+    % 6. mul2 & V (T x d_k)
+    \draw[arr] (8.64, 0.00) -- (9.42, 0.00);
+    \node[opnode] (mul2_3) at (9.65, 0.00) {$\times$};
+
+    \fill[hidFill!75] (9.21, 1.05) rectangle (10.09, 2.37);
+    \foreach \yline in {1.27, 1.49, 1.71, 1.93, 2.15} {
+      \draw[line width=0.38pt, draw=hidLine!42] (9.21, \yline) -- (10.09, \yline);
+    }
+    \foreach \xline in {9.43, 9.65, 9.87} {
+      \draw[line width=0.38pt, draw=hidLine!42] (\xline, 1.05) -- (\xline, 2.37);
+    }
+    \draw[draw=hidLine, line width=0.85pt] (9.21, 1.05) rectangle (10.09, 2.37);
+    \draw[arrHid] (9.65, 1.05) -- (mul2_3.north);
+    \node[font=\scriptsize\bfseries, text=hidLine]              at (9.65, 2.52) {$d_k$};
+    \node[font=\scriptsize\bfseries, text=hidLine, anchor=east] at (9.10, 1.71) {$T$};
+    \node[font=\scriptsize\bfseries, text=hidLine, anchor=west] at (10.20, 1.71) {$V$};
+
+    % 7. 输出 Z (T x d_k)
+    \draw[arrOut] (mul2_3.east) -- (10.72, 0.00);
+    \fill[outFill!75] (10.72, -0.66) rectangle (11.60, 0.66);
+    \foreach \yline in {-0.44, -0.22, 0.00, 0.22, 0.44} {
+      \draw[line width=0.38pt, draw=outLine!42] (10.72, \yline) -- (11.60, \yline);
+    }
+    \foreach \xline in {10.94, 11.16, 11.38} {
+      \draw[line width=0.38pt, draw=outLine!42] (\xline, -0.66) -- (\xline, 0.66);
+    }
+    \draw[draw=outLine, line width=0.85pt] (10.72, -0.66) rectangle (11.60, 0.66);
+    \node[font=\scriptsize\bfseries, text=outLine]              at (11.16,  0.81) {$d_k$};
+    \node[font=\scriptsize\bfseries, text=outLine, anchor=west] at (11.71,  0.00) {$T$};
+    \node[font=\scriptsize\bfseries, text=outLine]              at (11.16, -1.16) {$Z$};
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

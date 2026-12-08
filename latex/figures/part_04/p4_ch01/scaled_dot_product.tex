@@ -1,0 +1,82 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿色（Softmax 概率分布）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿色边框
+
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙
+\definecolor{orFillLight}{RGB}{253,240,224}  % 浅奶油杏（辅助算子 Scale）
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕边框
+
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（核心算子 MatMul）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝色边框
+
+\definecolor{neuFill}{RGB}{230,230,230}      % 浅银灰色（可选层 Mask）
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色边框
+
+\begin{document}
+\begin{tikzpicture}[
+    line join=round,
+    line cap=round,
+    % 统一经典箭头规范
+    arr/.style={-{Stealth[length=2mm, width=1.6mm]}, line width=0.7pt, draw=black},
+    % 标准算子卡片样式（原生 LaTeX 字体）
+    box/.style={
+      rounded corners=2.5pt,
+      line width=0.75pt,
+      align=center,
+      inner sep=0pt,
+      font=\small
+    }
+  ]
+
+  % #################### 1. 底部输入节点（Q, K, V 间距严格为 1.2cm） ####################
+  \node at (-1.2, 0.3) {$Q$};
+  \node at ( 0.0, 0.3) {$K$};
+  \node at ( 1.2, 0.3) {$V$};
+
+  % #################### 2. 左侧主流水线 (中心居于 x = -0.6) ####################
+  % 底层 MatMul（紫色）：跨越 Q(-1.2) 与 K(0.0)
+  \node[box, fill=hidFill, draw=hidLine, minimum width=2.2cm, minimum height=0.65cm] 
+    (matmul1) at (-0.6, 1.25) {MatMul};
+  
+  % Scale
+  \node[box, fill=orFillLight, draw=orLine, minimum width=2.2cm, minimum height=0.65cm] 
+    (scale) at (-0.6, 2.30) {Scale};
+  
+  % Mask (opt.)
+  \node[box, fill=neuFill, draw=neuLine, dashed, minimum width=2.2cm, minimum height=0.65cm] 
+    (mask) at (-0.6, 3.35) {Mask (opt.)};
+  
+  % Softmax
+  \node[box, fill=inFill, draw=inLine, minimum width=2.2cm, minimum height=0.65cm] 
+    (softmax) at (-0.6, 4.40) {Softmax};
+
+  % #################### 3. 顶层 MatMul（紫色，中心居于 x = 0.3） ####################
+  % 对称跨越 Softmax(-0.6) 与 V(+1.2)，两侧留空各 0.5cm
+  \node[box, fill=hidFill, draw=hidLine, minimum width=2.8cm, minimum height=0.65cm] 
+    (matmul2) at (0.3, 5.75) {MatMul};
+
+  % #################### 4. 数据流连线（全垂直直线，无任何转弯） ####################
+  % Q, K 笔直向上进入底层 MatMul
+  \draw[arr] (-1.2, 0.55) -- (-1.2, 0.925);
+  \draw[arr] ( 0.0, 0.55) -- ( 0.0, 0.925);
+
+  % 左侧中间算子串联（x = -0.6 竖直直上）
+  \draw[arr] (matmul1.north) -- (scale.south);
+  \draw[arr] (scale.north)   -- (mask.south);
+  \draw[arr] (mask.north)    -- (softmax.south);
+
+  % Softmax 输出笔直向上射入顶层 MatMul (x = -0.6 竖直直上，无转弯)
+  \draw[arr] (-0.6, 4.725) -- (-0.6, 5.425);
+
+  % V 直通向上射入顶层 MatMul (x = 1.2 竖直直上，无转弯)
+  \draw[arr] ( 1.2, 0.55) -- ( 1.2, 5.425);
+
+  % 顶层 MatMul 最终输出
+  \draw[arr] (matmul2.north) -- (0.3, 6.55);
+
+\end{tikzpicture}
+\end{document}

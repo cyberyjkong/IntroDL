@@ -1,0 +1,226 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta,calc}
+
+% ========== Colors ==========
+\definecolor{inFill}{RGB}{183,224,177}   % Soft green (inputs)
+\definecolor{inLine}{RGB}{32,102,32}     % Dark green (input borders/text)
+\definecolor{orFill}{RGB}{250,224,180}   % Soft cream orange (attention)
+\definecolor{orLine}{RGB}{190,110,20}    % Gold-brown (attention borders/text)
+\definecolor{hidFill}{RGB}{199,203,243}  % Lavender purple (feed-forward / hidden states)
+\definecolor{hidLine}{RGB}{52,58,143}    % Indigo blue (hidden states / lines)
+\definecolor{outFill}{RGB}{243,199,199}  % Soft pink (outputs / embeddings)
+\definecolor{outLine}{RGB}{143,52,52}    % Brick red (output borders/text)
+\definecolor{neuFill}{RGB}{232,232,232}  % Light silver grey (Add & Norm / neutral)
+\definecolor{neuLine}{RGB}{90,90,90}     % Medium grey (borders / lines / default arrows)
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.2mm, width=1.8mm]}, line width=.75pt, draw=neuLine},
+    arrHid/.style={-{Stealth[length=2.2mm, width=1.8mm]}, line width=.85pt, draw=hidLine},
+    ln/.style={line width=.75pt, draw=neuLine},
+    box/.style={rounded corners=3pt, line width=.75pt},
+    unit/.style={rounded corners=6pt, line width=.85pt, draw=hidLine, fill=hidFill, fill opacity=.12},
+    dashbox/.style={rounded corners=8pt, dashed, line width=.8pt, draw=neuLine},
+    arc/.style={-{Stealth[length=2mm, width=1.6mm]}, line width=.8pt, draw=orLine, dashed}
+]
+
+  % ########## TOP: Encoder (Inverted: Inputs on top, Outputs on bottom) ####
+  \begin{scope}[yshift=12.2cm]
+    \foreach \bx/\lb in {1.6/1, 5.6/2, 10.0/t, 14.4/T}{%
+      % 1. Top input token x_i (Green circle)
+      \draw[line width=.8pt, draw=inLine, fill=inFill] ({\bx+1.4}, 8.85) circle (0.45);
+      \node[font=\footnotesize\bfseries, text=inLine] at ({\bx+1.4}, 8.85) {$x_{\lb}$};
+      \draw[arr] ({\bx+1.4}, 8.40) -- ({\bx+1.4}, 7.95);
+
+      % 2. Embedding layer
+      \draw[box, draw=outLine, fill=outFill] ({\bx+0.35}, 7.35) rectangle ({\bx+2.45}, 7.95);
+      \node[font=\scriptsize\bfseries, text=outLine] at ({\bx+1.4}, 7.65) {Embedding};
+      \draw[arr] ({\bx+1.4}, 7.35) -- ({\bx+1.4}, 6.95);
+
+      % 3. PE and (+)
+      \draw[line width=.7pt, draw=orLine, fill=white] ({\bx+1.4}, 6.70) circle (0.25);
+      \node[font=\footnotesize\bfseries, text=orLine] at ({\bx+1.4}, 6.70) {$+$};
+
+      \draw[line width=.6pt, draw=neuLine, fill=white] ({\bx+0.55}, 6.70) circle (0.24);
+      \draw[line width=.6pt, draw=neuLine] 
+        ({\bx+0.36}, 6.70) sin ({\bx+0.45}, 6.79) cos ({\bx+0.55}, 6.70) sin ({\bx+0.64}, 6.61) cos ({\bx+0.74}, 6.70);
+      \draw[arr] ({\bx+0.79}, 6.70) -- ({\bx+1.15}, 6.70);
+      \node[font=\tiny, text=neuLine, anchor=east] at ({\bx+0.25}, 6.70) {PE};
+
+      \draw[arr] ({\bx+1.4}, 6.45) -- ({\bx+1.4}, 5.80);
+
+      % 4. Encoder Unit (h = 3.65)
+      \draw[unit] (\bx-0.08, 2.35) rectangle ++(2.8, 3.8);
+
+      % 4.1 Self Multi-Head Attention (Self MHA)
+      \draw[box, draw=orLine, fill=orFill] ({\bx+0.35}, 5.15) rectangle ({\bx+2.45}, 5.80);
+      \node[font=\scriptsize\bfseries, text=orLine] at ({\bx+1.4}, 5.475) {Self MHA};
+      \draw[arr] ({\bx+1.4}, 5.15) -- ({\bx+1.4}, 4.80);
+
+      % 4.2 Add & Norm (1)
+      \draw[box, draw=neuLine, fill=neuFill] ({\bx+0.50}, 4.40) rectangle ({\bx+2.30}, 4.80);
+      \node[font=\tiny\bfseries, text=neuLine] at ({\bx+1.4}, 4.60) {Add \& Norm};
+      \draw[arr] ({\bx+1.4}, 4.40) -- ({\bx+1.4}, 4.05);
+
+      % 4.3 Feed Forward
+      \draw[box, draw=hidLine, fill=hidFill] ({\bx+0.35}, 3.40) rectangle ({\bx+2.45}, 4.05);
+      \node[font=\scriptsize\bfseries, text=hidLine] at ({\bx+1.4}, 3.725) {Feed Forward};
+      \draw[arr] ({\bx+1.4}, 3.40) -- ({\bx+1.4}, 3.05);
+
+      % 4.4 Add & Norm (2)
+      \draw[box, draw=neuLine, fill=neuFill] ({\bx+0.50}, 2.65) rectangle ({\bx+2.30}, 3.05);
+      \node[font=\tiny\bfseries, text=neuLine] at ({\bx+1.4}, 2.85) {Add \& Norm};
+
+      % 4.5 Residual connections in Encoder
+      \draw[arr, rounded corners=3.5pt] ({\bx+1.4}, 5.95) -- ({\bx+0.18}, 5.95) -- ({\bx+0.18}, 4.60) -- ({\bx+0.50}, 4.60);
+      \draw[arr, rounded corners=3.5pt] ({\bx+1.4}, 4.20) -- ({\bx+0.18}, 4.20) -- ({\bx+0.18}, 2.85) -- ({\bx+0.50}, 2.85);
+
+      % 5. Arrow down to hidden state circle h_i
+      \draw[arrHid] ({\bx+1.4}, 2.65) -- ({\bx+1.4}, 1.70);
+
+      % 6. Hidden state h_i (Circle)
+      \draw[line width=.85pt, draw=hidLine, fill=hidFill] ({\bx+1.4}, 1.25) circle (0.45);
+      \node[font=\footnotesize\bfseries, text=hidLine] at ({\bx+1.4}, 1.25) {$\mathbf{h}_{\lb}$};
+
+      % 7. Downward arrow from each h_i pointing to collector bus
+      \draw[arrHid] ({\bx+1.4}, 0.80) -- ({\bx+1.4}, -0.25);
+    }
+
+    % Ellipsis in Encoder
+    \node[font=\normalsize] at (9.2, 8.85) {$\cdots$};
+    \node[font=\normalsize] at (13.6, 8.85) {$\cdots$};
+    \node[font=\normalsize] at (5.0, 5.475) {$\cdots$};
+    \node[font=\normalsize] at (9.2, 5.475) {$\cdots$};
+    \node[font=\normalsize] at (13.6, 5.475) {$\cdots$};
+    \node[font=\normalsize] at (9.2, 1.25) {$\cdots$};
+    \node[font=\normalsize] at (13.6, 1.25) {$\cdots$};
+
+    % Dashed box around h_1...h_T (Encoder Outputs / Memory)
+    \draw[dashbox, draw=hidLine, fill=hidFill, fill opacity=.06] (1.3, 0.55) rectangle (17.5, 1.95);
+
+    % Overall Encoder box
+    \draw[dashbox] (1.0, 0.25) rectangle (17.8, 9.60);
+    \node[font=\small\bfseries, text=neuLine] at (9.4, 9.95) {Encoder};
+  \end{scope}
+
+  % ########## Connecting Bus (Encoder Outputs -> Decoder Cross Attn) ########
+  \draw[ln, draw=hidLine, line width=1.0pt, rounded corners=6pt] (3.0, 11.95) -- (15.8, 11.95);
+
+  % Global signal flow around left into Decoder Cross Attention
+  \draw[arrHid, line width=1.0pt, rounded corners=8pt]
+    (3.0, 11.95) -- (0.2, 11.95) -- (0.2, 5.375) -- (1.95, 5.375);
+
+  \node[font=\footnotesize\bfseries, text=hidLine, fill=white, inner sep=2pt, rounded corners=2pt] 
+    at (0.2, 8.65) {$\mathbf{K}, \mathbf{V}$};
+
+  % ########## BOTTOM: Decoder ##############################################
+  \begin{scope}[yshift=0.0cm]
+    \foreach \bx/\inlb/\outlb in {
+      1.6/{\langle\mathrm{SOS}\rangle}/{y_1},
+      5.6/{y_1}/{y_2},
+      10.0/{y_{t-1}}/{y_t},
+      14.4/{y_{T'-1}}/{y_T'}
+    }{%
+      % 1. Bottom input token (green circle)
+      \draw[line width=.8pt, draw=inLine, fill=inFill] ({\bx+1.4}, 0.50) circle (0.45);
+      \node[font=\footnotesize\bfseries, text=inLine] at ({\bx+1.4}, 0.50) {$\inlb$};
+      \draw[arr] ({\bx+1.4}, 0.95) -- ({\bx+1.4}, 1.35);
+
+      % 2. Embedding layer
+      \draw[box, draw=outLine, fill=outFill] ({\bx+0.35}, 1.35) rectangle ({\bx+2.45}, 1.95);
+      \node[font=\scriptsize\bfseries, text=outLine] at ({\bx+1.4}, 1.65) {Embedding};
+      \draw[arr] ({\bx+1.4}, 1.95) -- ({\bx+1.4}, 2.35);
+
+      % 3. PE and (+)
+      \draw[line width=.7pt, draw=orLine, fill=white] ({\bx+1.4}, 2.60) circle (0.25);
+      \node[font=\footnotesize\bfseries, text=orLine] at ({\bx+1.4}, 2.60) {$+$};
+
+      \draw[line width=.6pt, draw=neuLine, fill=white] ({\bx+0.55}, 2.60) circle (0.24);
+      \draw[line width=.6pt, draw=neuLine] 
+        ({\bx+0.36}, 2.60) sin ({\bx+0.45}, 2.69) cos ({\bx+0.55}, 2.60) sin ({\bx+0.64}, 2.51) cos ({\bx+0.74}, 2.60);
+      \draw[arr] ({\bx+0.79}, 2.60) -- ({\bx+1.15}, 2.60);
+      \node[font=\tiny, text=neuLine, anchor=east] at ({\bx+0.25}, 2.60) {PE};
+
+      \draw[arr] ({\bx+1.4}, 2.85) -- ({\bx+1.4}, 3.35);
+
+      % 4. Decoder unit frame
+      \draw[unit] (\bx-0.08, 3.0) rectangle ++(2.8, 5.4);
+
+      % 4.1 Masked MHA
+      \draw[box, draw=orLine, fill=orFill] ({\bx+0.35}, 3.35) rectangle ({\bx+2.45}, 4.00);
+      \node[font=\scriptsize\bfseries, text=orLine] at ({\bx+1.4}, 3.675) {Masked MHA};
+      \draw[arr] ({\bx+1.4}, 4.00) -- ({\bx+1.4}, 4.35);
+
+      % 4.2 Add & Norm (1)
+      \draw[box, draw=neuLine, fill=neuFill] ({\bx+0.50}, 4.35) rectangle ({\bx+2.30}, 4.75);
+      \node[font=\tiny\bfseries, text=neuLine] at ({\bx+1.4}, 4.55) {Add \& Norm};
+      \draw[arr] ({\bx+1.4}, 4.75) -- ({\bx+1.4}, 5.05);
+
+      % 4.3 Cross MHA
+      \draw[box, draw=orLine, fill=orFill] ({\bx+0.35}, 5.05) rectangle ({\bx+2.45}, 5.70);
+      \node[font=\scriptsize\bfseries, text=orLine] at ({\bx+1.4}, 5.375) {Cross MHA};
+      \draw[arr] ({\bx+1.4}, 5.70) -- ({\bx+1.4}, 6.05);
+
+      % 4.4 Add & Norm (2)
+      \draw[box, draw=neuLine, fill=neuFill] ({\bx+0.50}, 6.05) rectangle ({\bx+2.30}, 6.45);
+      \node[font=\tiny\bfseries, text=neuLine] at ({\bx+1.4}, 6.25) {Add \& Norm};
+      \draw[arr] ({\bx+1.4}, 6.45) -- ({\bx+1.4}, 6.80);
+
+      % 4.5 Feed Forward
+      \draw[box, draw=hidLine, fill=hidFill] ({\bx+0.35}, 6.80) rectangle ({\bx+2.45}, 7.45);
+      \node[font=\scriptsize\bfseries, text=hidLine] at ({\bx+1.4}, 7.125) {Feed Forward};
+      \draw[arr] ({\bx+1.4}, 7.45) -- ({\bx+1.4}, 7.75);
+
+      % 4.6 Add & Norm (3)
+      \draw[box, draw=neuLine, fill=neuFill] ({\bx+0.50}, 7.75) rectangle ({\bx+2.30}, 8.15);
+      \node[font=\tiny\bfseries, text=neuLine] at ({\bx+1.4}, 7.95) {Add \& Norm};
+
+      % 4.7 Decoder Residual Connections
+      \draw[arr, rounded corners=3.5pt] ({\bx+1.4}, 3.25) -- ({\bx+0.18}, 3.25) -- ({\bx+0.18}, 4.55) -- ({\bx+0.50}, 4.55);
+      \draw[arr, rounded corners=3.5pt] ({\bx+1.4}, 4.90) -- ({\bx+0.18}, 4.90) -- ({\bx+0.18}, 6.25) -- ({\bx+0.50}, 6.25);
+      \draw[arr, rounded corners=3.5pt] ({\bx+1.4}, 6.62) -- ({\bx+0.18}, 6.62) -- ({\bx+0.18}, 7.95) -- ({\bx+0.50}, 7.95);
+
+      % 5. Linear + Softmax ellipse
+      \draw[arr] ({\bx+1.4}, 8.15) -- ({\bx+1.4}, 8.80);
+      \draw[line width=.8pt, draw=neuLine, fill=neuFill] ({\bx+1.4}, 9.35) ellipse (1.05 and 0.55);
+      \node[font=\footnotesize, text=neuLine] at ({\bx+1.4}, 9.35) {Linear\\$+$ Softmax};
+
+      \draw[arr] ({\bx+1.4}, 9.90) -- ({\bx+1.4}, 10.35);
+
+      % 6. Output token circle (Red)
+      \draw[line width=.8pt, draw=outLine, fill=outFill] ({\bx+1.4}, 10.80) circle (0.45);
+      \node[font=\footnotesize\bfseries, text=outLine] at ({\bx+1.4}, 10.80) {$\outlb$};
+    }
+
+    % Cross-attention horizontal lines between decoder steps
+    \draw[arrHid] (4.33, 5.375) -- (5.95, 5.375);
+    \node[font=\footnotesize, text=hidLine] at (5.0, 5.70) {$\cdots$};
+    \draw[arrHid] (8.33, 5.375) -- (10.35, 5.375);
+    \node[font=\footnotesize, text=hidLine] at (9.2, 5.70) {$\cdots$};
+    \draw[arrHid] (12.73, 5.375) -- (14.75, 5.375);
+    \node[font=\footnotesize, text=hidLine] at (13.6, 5.70) {$\cdots$};
+
+    % Autoregressive feedback arcs
+    \draw[arc] (3.45, 10.80) .. controls (4.6, 12.0) and (5.0, 0.5) .. (6.5, 0.5);
+    \draw[arc] (7.45, 10.80) .. controls (8.4, 12.0) and (8.8, 5.0) .. (8.9, 3.5);
+    \draw[arc] (9.3, 2.0) .. controls (9.4, 0.9) and (9.7, 0.5) .. (10.9, 0.5);
+    \draw[arc] (11.85, 10.80) .. controls (12.8, 12.0) and (13.2, 5.0) .. (13.3, 3.5);
+    \draw[arc] (13.7, 2.0) .. controls (13.8, 0.9) and (14.1, 0.5) .. (15.3, 0.5);
+
+    % Ellipsis in Decoder
+    \node[font=\normalsize] at (9.2, 0.50) {$\cdots$};
+    \node[font=\normalsize] at (13.6, 0.50) {$\cdots$};
+    \node[font=\normalsize] at (9.2, 10.80) {$\cdots$};
+    \node[font=\normalsize] at (13.6, 10.80) {$\cdots$};
+
+    % Decoder frame and title
+    \draw[dashbox] (1.0, -0.2) rectangle (17.8, 11.45);
+    \node[font=\small\bfseries, text=neuLine] at (9.4, 11.75) {Decoder};
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

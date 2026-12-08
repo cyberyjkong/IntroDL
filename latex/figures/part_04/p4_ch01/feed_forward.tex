@@ -1,0 +1,142 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,amssymb}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色规范（全书统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{lineC}{RGB}{38,44,110}
+\definecolor{neuFill}{RGB}{230,230,230}
+\definecolor{neuLine}{RGB}{90,90,90}
+
+\begin{document}
+\begin{tikzpicture}[
+    >={Stealth[length=3.5pt]}, line width=0.8pt, font=\large,
+    inp/.style  ={circle, draw=inLine,  fill=inFill,  minimum size=1.05cm, inner sep=0pt, font=\scriptsize},
+    hid/.style  ={circle, draw=hidLine, fill=hidFill, minimum size=1.0cm,  inner sep=0pt, font=\normalsize},
+    outp/.style ={circle, draw=outLine, fill=outFill, minimum size=1.05cm, inner sep=0pt, font=\scriptsize},
+    dots/.style ={circle, minimum size=#1, inner sep=0pt},
+    arr/.style  ={lineC, ->, line width=0.4pt},
+  ]
+
+  % ================================================================
+  % 1. 左侧：输入矩阵 Y (放大 1.5 倍: 4 行 6 列，格宽 0.525cm，总尺寸 3.15 x 2.10cm)
+  % ================================================================
+  \fill[inFill!35] (-0.4, -1.05) rectangle ++(3.15, 2.10);
+  % 高亮第 t 行 Token
+  \fill[inFill!85!inLine] (-0.4, 0.0) rectangle ++(3.15, 0.525);
+  \draw[line width=.85pt, draw=inLine] (-0.4, -1.05) rectangle ++(3.15, 2.10);
+  \foreach \k in {1,...,5}{
+    \draw[line width=.35pt, draw=inLine!60] ({-0.4 + \k*0.525}, -1.05) -- ++(0, 2.10);
+  }
+  \foreach \j in {1,2,3}{
+    \draw[line width=.35pt, draw=inLine!60] (-0.4, {-1.05 + \j*0.525}) -- ++(3.15, 0);
+  }
+
+  % 左侧行向量标签
+  \node[font=\footnotesize, text=inLine, anchor=east] at (-0.52,  0.7875) {$\mathbf{y}_1$};
+  \node[font=\footnotesize\bfseries, text=inLine, anchor=east] at (-0.52,  0.2625) {$\mathbf{y}_t$};
+  \node[font=\footnotesize, text=inLine, anchor=east] at (-0.52, -0.2625) {$\vdots$};
+  \node[font=\footnotesize, text=inLine, anchor=east] at (-0.52, -0.7875) {$\mathbf{y}_T$};
+
+  % 下方与右侧维度
+  \node[font=\scriptsize, text=inLine, anchor=north] at (1.175, -1.20) {$d_{\text{model}}$};
+  \node[font=\scriptsize, text=inLine, anchor=west]  at (2.90,   0.00) {$T$};
+  % 矩阵名称
+  \node[font=\small\bfseries, text=inLine, anchor=south] at (1.175, 1.22) {$Y$};
+
+  % 输入流向前馈网络箭头
+  \draw[lineC, ->, line width=1pt] (3.4, 0.2625) -- (5.05, 0.2625)
+    node[midway, above=2pt, font=\small\bfseries] {$\mathbf{y}_t$};
+
+  % ================================================================
+  % 2. 中间：逐位置前馈神经网络 (MLP)
+  % ================================================================
+  % ---------- 输入层 (512): 表示单词元 y_t 的各特征分量 ----------
+  \node[inp]  (in1)   at (5.7, 3.3) {$y_{t,1}$};
+  \node[inp]  (in2)   at (5.7, 2.2) {$y_{t,2}$};
+  \node[inp]  (in3)   at (5.7, 1.1) {$y_{t,3}$};
+  \node[dots=1.0cm] (inV) at (5.7, 0.0) {$\vdots$};
+  \node[inp]  (in510) at (5.7,-1.1) {$y_{t,510}$};
+  \node[inp]  (in511) at (5.7,-2.2) {$y_{t,511}$};
+  \node[inp]  (in512) at (5.7,-3.3) {$y_{t,512}$};
+
+  % ---------- 隐藏层 (2048) ----------
+  \node[hid]  (h1)    at (10.0, 4.4) {$h_1$};
+  \node[hid]  (h2)    at (10.0, 3.3) {$h_2$};
+  \node[hid]  (h3)    at (10.0, 2.2) {$h_3$};
+  \node[hid]  (h4)    at (10.0, 1.1) {$h_4$};
+  \node[dots=1.0cm] (hV)  at (10.0, 0.0) {$\vdots$};
+  \node[hid]  (h2045) at (10.0,-1.1) {$h_{2045}$};
+  \node[hid]  (h2046) at (10.0,-2.2) {$h_{2046}$};
+  \node[hid]  (h2047) at (10.0,-3.3) {$h_{2047}$};
+  \node[hid]  (h2048) at (10.0,-4.4) {$h_{2048}$};
+
+  % ---------- 输出层 (512): 表示单词元 f_t 的各特征分量 ----------
+  \node[outp] (o1)    at (14.3, 3.3) {$f_{t,1}$};
+  \node[outp] (o2)    at (14.3, 2.2) {$f_{t,2}$};
+  \node[outp] (o3)    at (14.3, 1.1) {$f_{t,3}$};
+  \node[dots=1.0cm] (oV)  at (14.3, 0.0) {$\vdots$};
+  \node[outp] (o510)  at (14.3,-1.1) {$f_{t,510}$};
+  \node[outp] (o511)  at (14.3,-2.2) {$f_{t,511}$};
+  \node[outp] (o512)  at (14.3,-3.3) {$f_{t,512}$};
+
+  % ---------- 简明权重与激活函数 ----------
+  \node[font=\small, align=center, text=lineC] at (7.85, 4.4) {
+    $W_1, \mathbf{b}_1$ \\
+    \footnotesize$\operatorname{ReLU}$
+  };
+  \node[font=\small, align=center, text=lineC] at (12.15, 4.4) {
+    $W_2, \mathbf{b}_2$
+  };
+
+  % ---------- 全连接权重网 ----------
+  \foreach \i in {in1,in2,in3,inV,in510,in511,in512}
+    \foreach \j in {h1,h2,h3,h4,hV,h2045,h2046,h2047,h2048}
+      \draw[arr] (\i) -- (\j);
+
+  \foreach \i in {h1,h2,h3,h4,hV,h2045,h2046,h2047,h2048}
+    \foreach \j in {o1,o2,o3,oV,o510,o511,o512}
+      \draw[arr] (\i) -- (\j);
+
+  % ---------- 底部层名与维度 ----------
+  \node[align=center, font=\footnotesize] at (5.7, -4.2)  {Input Layer\\ $d_{\text{model}} = 512$};
+  \node[align=center, font=\footnotesize] at (10.0,-5.3) {Hidden Layer\\ $d_{\text{ff}} = 2048$};
+  \node[align=center, font=\footnotesize] at (14.3,-4.2) {Output Layer\\ $d_{\text{model}} = 512$};
+
+  % ================================================================
+  % 3. 右侧：输出矩阵 F (放大 1.5 倍: 4 行 6 列，格宽 0.525cm，总尺寸 3.15 x 2.10cm)
+  % ================================================================
+  % 输出流向 F 矩阵箭头
+  \draw[lineC, ->, line width=1pt] (14.95, 0.2625) -- (16.6, 0.2625)
+    node[midway, above=2pt, font=\small\bfseries] {$\mathbf{f}_t$};
+
+  \fill[outFill!35] (17.2, -1.05) rectangle ++(3.15, 2.10);
+  % 高亮第 t 行 Token
+  \fill[outFill!85!outLine] (17.2, 0.0) rectangle ++(3.15, 0.525);
+  \draw[line width=.85pt, draw=outLine] (17.2, -1.05) rectangle ++(3.15, 2.10);
+  \foreach \k in {1,...,5}{
+    \draw[line width=.35pt, draw=outLine!60] ({17.2 + \k*0.525}, -1.05) -- ++(0, 2.10);
+  }
+  \foreach \j in {1,2,3}{
+    \draw[line width=.35pt, draw=outLine!60] (17.2, {-1.05 + \j*0.525}) -- ++(3.15, 0);
+  }
+
+  % 左侧行向量标签
+  \node[font=\footnotesize, text=outLine, anchor=east] at (17.08,  0.7875) {$\mathbf{f}_1$};
+  \node[font=\footnotesize\bfseries, text=outLine, anchor=east] at (17.08,  0.2625) {$\mathbf{f}_t$};
+  \node[font=\footnotesize, text=outLine, anchor=east] at (17.08, -0.2625) {$\vdots$};
+  \node[font=\footnotesize, text=outLine, anchor=east] at (17.08, -0.7875) {$\mathbf{f}_T$};
+
+  % 下方与右侧维度
+  \node[font=\scriptsize, text=outLine, anchor=north] at (18.775, -1.20) {$d_{\text{model}}$};
+  \node[font=\scriptsize, text=outLine, anchor=west]  at (20.50,   0.00) {$T$};
+  % 矩阵名称
+  \node[font=\small\bfseries, text=outLine, anchor=south] at (18.775, 1.22) {$F$};
+
+\end{tikzpicture}
+\end{document}

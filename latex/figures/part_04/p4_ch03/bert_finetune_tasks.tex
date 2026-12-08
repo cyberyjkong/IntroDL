@@ -1,0 +1,228 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc, decorations.pathreplacing}
+
+% ========== 配色规范（全书严格统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（输入文本 / Passage）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（特殊标记 / 激活隐藏状态 / Task Heads）
+\definecolor{orFillLight}{RGB}{253,240,224}  % 浅奶油杏
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（BERT Encoder / Question）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红（最终预测结果）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{neuFill}{RGB}{232,232,232}      % 浅银灰色（非激活隐藏状态与背景框）
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=1.9mm, width=1.5mm]}, line width=0.75pt, draw=neuLine},
+    arrOr/.style={-{Stealth[length=2.0mm, width=1.5mm]}, line width=0.85pt, draw=orLine},
+    % BERT 主干框
+    bertbox/.style={rounded corners=4pt, draw=hidLine, fill=hidFill!80, line width=0.85pt},
+    % 任务头
+    headbox/.style={rounded corners=3.5pt, draw=orLine, fill=orFillDark!85, line width=0.8pt, minimum height=0.52cm, font=\scriptsize\bfseries, text=orLine!95!black},
+    % 预测输出标签
+    predbox/.style={rounded corners=2.8pt, draw=outLine, fill=outFill, line width=0.8pt, minimum height=0.48cm, font=\scriptsize\bfseries\ttfamily, text=outLine!95!black},
+    predneu/.style={rounded corners=2.8pt, draw=neuLine!75, fill=neuFill!65, line width=0.7pt, minimum height=0.48cm, font=\scriptsize\ttfamily, text=black!80}
+  ]
+
+  % =========================================================================
+  % 【上排左侧层级导航标签】严格右对齐于 x = -0.58
+  % =========================================================================
+  \node[font=\footnotesize\bfseries, text=black!85, anchor=east] at (-0.58, 11.62) {Input Tokens};
+  \node[font=\footnotesize\bfseries, text=hidLine,  anchor=east] at (-0.58, 10.54) {Pre-trained\\BERT};
+  \node[font=\footnotesize\bfseries, text=black!85, anchor=east] at (-0.58, 9.47)  {Hidden States};
+  \node[font=\footnotesize\bfseries, text=orLine,   anchor=east] at (-0.58, 8.59)  {Task Heads};
+  \node[font=\footnotesize\bfseries, text=outLine,  anchor=east] at (-0.58, 7.71)  {Predictions};
+
+  % =========================================================================
+  % 上排左：文本分类 (Text Classification)
+  % Token 跨度: [0.00, 7.02], BERT 框: [-0.24, 7.26]
+  % =========================================================================
+  \node[font=\footnotesize\bfseries, text=black!90] at (3.51, 12.82) {Text Classification};
+
+  % 句子分组括号
+  \draw[decorate, decoration={brace, amplitude=3.8pt, raise=2pt}, draw=inLine, line width=0.75pt]
+    (1.20, 11.90) -- (5.82, 11.90);
+  \node[font=\tiny\bfseries, text=inLine] at (3.51, 12.22) {Input Sentence};
+
+  % 1. 自适应宽度的输入 Token 序列
+  \node[rounded corners=2.6pt, draw=orLine, fill=orFillDark, line width=0.8pt,  minimum height=0.50cm, minimum width=1.04cm, font=\scriptsize\bfseries\ttfamily, text=orLine!95!black] (a_t0) at (0.52, 11.62) {[CLS]};
+  \node[rounded corners=2.6pt, draw=inLine, fill=inFill,     line width=0.75pt, minimum height=0.50cm, minimum width=0.88cm, font=\scriptsize\ttfamily,          text=inLine!95!black] (a_t1) at (1.64, 11.62) {The};
+  \node[rounded corners=2.6pt, draw=inLine, fill=inFill,     line width=0.75pt, minimum height=0.50cm, minimum width=1.06cm, font=\scriptsize\ttfamily,          text=inLine!95!black] (a_t2) at (2.77, 11.62) {movie};
+  \node[rounded corners=2.6pt, draw=inLine, fill=inFill,     line width=0.75pt, minimum height=0.50cm, minimum width=0.82cm, font=\scriptsize\ttfamily,          text=inLine!95!black] (a_t3) at (3.87, 11.62) {was};
+  \node[rounded corners=2.6pt, draw=inLine, fill=inFill,     line width=0.75pt, minimum height=0.50cm, minimum width=1.38cm, font=\scriptsize\ttfamily,          text=inLine!95!black] (a_t4) at (5.13, 11.62) {wonderful};
+  \node[rounded corners=2.6pt, draw=orLine, fill=orFillDark, line width=0.8pt,  minimum height=0.50cm, minimum width=1.04cm, font=\scriptsize\bfseries\ttfamily, text=orLine!95!black] (a_t5) at (6.50, 11.62) {[SEP]};
+
+  % 2. BERT 编码器 (左边界 -0.24 与下排严格垂直对齐)
+  \draw[bertbox] (-0.24, 10.09) rectangle (7.26, 10.99);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (3.51, 10.64) {BERT};
+  \node[font=\tiny, text=hidLine!85!black]         at (3.51, 10.36) {Bidirectional Encoder ($\times N$)};
+
+  \foreach \i in {0,...,5} {
+    \draw[arr] (a_t\i.south) -- (a_t\i.south |- 0, 10.99);
+  }
+
+  % 3. 隐藏状态 (与上方 Token 等宽等心)
+  \node[rounded corners=2.6pt, draw=orLine, fill=orFillDark, line width=0.8pt, minimum height=0.48cm, minimum width=1.04cm, font=\scriptsize\bfseries, text=orLine!95!black] (a_h0) at (0.52, 9.47) {$h_{0}$};
+  \draw[arrOr] (0.52, 10.09) -- (a_h0.north);
+
+  \foreach \i/\xpos/\w in {1/1.64/0.88, 2/2.77/1.06, 3/3.87/0.82, 4/5.13/1.38, 5/6.50/1.04} {
+    \node[rounded corners=2.6pt, draw=neuLine!75, fill=neuFill!65, line width=0.7pt, minimum height=0.48cm, minimum width=\w cm, font=\scriptsize, text=black!80] (a_h\i) at (\xpos, 9.47) {$h_{\i}$};
+    \draw[arr] (\xpos, 10.09) -- (a_h\i.north);
+  }
+
+  % 4. 任务头：Classifier (仅作用于 h_0)
+  \node[headbox, minimum width=1.28cm] (a_head) at (0.52, 8.59) {Classifier};
+  \draw[arrOr] (a_h0.south) -- (a_head.north);
+
+  % 5. 预测结果：Positive
+  \node[predbox, minimum width=1.24cm] (a_pred) at (0.52, 7.71) {Positive};
+  \draw[arrOr] (a_head.south) -- (a_pred.north);
+
+  % =========================================================================
+  % 上排右：序列标注 (Sequence Labeling)
+  % Token 跨度: [9.10, 15.70], BERT 框: [8.86, 15.94]
+  % =========================================================================
+  \node[font=\footnotesize\bfseries, text=black!90] at (12.40, 12.82) {Sequence Labeling};
+
+  % 句子分组括号
+  \draw[decorate, decoration={brace, amplitude=3.8pt, raise=2pt}, draw=inLine, line width=0.75pt]
+    (10.30, 11.90) -- (14.50, 11.90);
+  \node[font=\tiny\bfseries, text=inLine] at (12.40, 12.22) {Input Sentence};
+
+  % 1. 自适应宽度的输入 Token 序列
+  \node[rounded corners=2.6pt, draw=orLine, fill=orFillDark, line width=0.8pt,  minimum height=0.50cm, minimum width=1.04cm, font=\scriptsize\bfseries\ttfamily, text=orLine!95!black] (b_t0) at (9.62,  11.62) {[CLS]};
+  \node[rounded corners=2.6pt, draw=inLine, fill=inFill,     line width=0.75pt, minimum height=0.50cm, minimum width=0.98cm, font=\scriptsize\ttfamily,          text=inLine!95!black] (b_t1) at (10.79, 11.62) {Alice};
+  \node[rounded corners=2.6pt, draw=inLine, fill=inFill,     line width=0.75pt, minimum height=0.50cm, minimum width=1.02cm, font=\scriptsize\ttfamily,          text=inLine!95!black] (b_t2) at (11.95, 11.62) {works};
+  \node[rounded corners=2.6pt, draw=inLine, fill=inFill,     line width=0.75pt, minimum height=0.50cm, minimum width=0.74cm, font=\scriptsize\ttfamily,          text=inLine!95!black] (b_t3) at (12.99, 11.62) {in};
+  \node[rounded corners=2.6pt, draw=inLine, fill=inFill,     line width=0.75pt, minimum height=0.50cm, minimum width=0.98cm, font=\scriptsize\ttfamily,          text=inLine!95!black] (b_t4) at (14.01, 11.62) {Paris};
+  \node[rounded corners=2.6pt, draw=orLine, fill=orFillDark, line width=0.8pt,  minimum height=0.50cm, minimum width=1.04cm, font=\scriptsize\bfseries\ttfamily, text=orLine!95!black] (b_t5) at (15.18, 11.62) {[SEP]};
+
+  % 2. BERT 编码器 (右边界 15.94 与下排严格垂直对齐)
+  \draw[bertbox] (8.86, 10.09) rectangle (15.94, 10.99);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (12.40, 10.64) {BERT};
+  \node[font=\tiny, text=hidLine!85!black]         at (12.40, 10.36) {Bidirectional Encoder ($\times N$)};
+
+  \foreach \i in {0,...,5} {
+    \draw[arr] (b_t\i.south) -- (b_t\i.south |- 0, 10.99);
+  }
+
+  % 3. 隐藏状态 (与上方 Token 等宽等心)
+  \node[rounded corners=2.6pt, draw=neuLine!75, fill=neuFill!65, line width=0.7pt, minimum height=0.48cm, minimum width=1.04cm, font=\scriptsize, text=black!80] (b_h0) at (9.62, 9.47) {$h_{0}$};
+  \draw[arr] (9.62, 10.09) -- (b_h0.north);
+
+  \foreach \i/\xpos/\w in {1/10.79/0.98, 2/11.95/1.02, 3/12.99/0.74, 4/14.01/0.98} {
+    \node[rounded corners=2.6pt, draw=orLine, fill=orFillDark, line width=0.8pt, minimum height=0.48cm, minimum width=\w cm, font=\scriptsize\bfseries, text=orLine!95!black] (b_h\i) at (\xpos, 9.47) {$h_{\i}$};
+    \draw[arrOr] (\xpos, 10.09) -- (b_h\i.north);
+  }
+
+  \node[rounded corners=2.6pt, draw=neuLine!75, fill=neuFill!65, line width=0.7pt, minimum height=0.48cm, minimum width=1.04cm, font=\scriptsize, text=black!80] (b_h5) at (15.18, 9.47) {$h_{5}$};
+  \draw[arr] (15.18, 10.09) -- (b_h5.north);
+
+  % 4. 任务头：Token Classifier (严格对齐 Alice .. Paris 跨度 [10.30, 14.50])
+  \node[headbox, minimum width=4.20cm] (b_head) at (12.40, 8.59) {Token Classifier};
+  \foreach \i in {1,...,4} {
+    \draw[arrOr] (b_h\i.south) -- (b_h\i.south |- 0, 8.85);
+  }
+
+  % 5. 预测结果：PER, O, O, LOC (与上方 Token 等宽等心)
+  \node[predbox, minimum width=0.98cm] (b_p1) at (10.79, 7.71) {PER};
+  \node[predneu, minimum width=1.02cm] (b_p2) at (11.95, 7.71) {O};
+  \node[predneu, minimum width=0.74cm] (b_p3) at (12.99, 7.71) {O};
+  \node[predbox, minimum width=0.98cm] (b_p4) at (14.01, 7.71) {LOC};
+
+  \foreach \i in {1,...,4} {
+    \draw[arrOr] (b_p\i.north |- 0, 8.33) -- (b_p\i.north);
+  }
+
+  % =========================================================================
+  % 【下排左侧层级导航标签】严格右对齐于 x = -0.58
+  % =========================================================================
+  \node[font=\footnotesize\bfseries, text=black!85, anchor=east] at (-0.58, 5.12) {Input Tokens};
+  \node[font=\footnotesize\bfseries, text=hidLine,  anchor=east] at (-0.58, 4.04) {Pre-trained\\BERT};
+  \node[font=\footnotesize\bfseries, text=black!85, anchor=east] at (-0.58, 2.97) {Hidden States};
+  \node[font=\footnotesize\bfseries, text=orLine,   anchor=east] at (-0.58, 2.09) {Task Heads};
+  \node[font=\footnotesize\bfseries, text=outLine,  anchor=east] at (-0.58, 0.96) {Predictions};
+
+  % =========================================================================
+  % 下排：抽取式问答 (Extractive Question Answering)
+  % Token 跨度: [0.00, 15.70], BERT 框: [-0.24, 15.94] (与上排左右外缘严格齐平)
+  % =========================================================================
+  \node[font=\footnotesize\bfseries, text=black!90] at (7.85, 6.32) {Extractive Question Answering};
+
+  % 问题与文章分组括号 (Question: [1.18, 6.88], Passage: [8.20, 14.52])
+  \draw[decorate, decoration={brace, amplitude=3.8pt, raise=2pt}, draw=hidLine, line width=0.75pt]
+    (1.18, 5.40) -- (6.88, 5.40);
+  \node[font=\tiny\bfseries, text=hidLine] at (4.03, 5.72) {Question};
+
+  \draw[decorate, decoration={brace, amplitude=3.8pt, raise=2pt}, draw=inLine, line width=0.75pt]
+    (8.20, 5.40) -- (14.52, 5.40);
+  \node[font=\tiny\bfseries, text=inLine] at (11.36, 5.72) {Passage};
+
+  % 1. 按词长自适应宽度的完整问答输入序列 (14个Token)
+  \node[rounded corners=2.6pt, draw=orLine,  fill=orFillDark, line width=0.8pt,  minimum height=0.50cm, minimum width=1.04cm, font=\scriptsize\bfseries\ttfamily, text=orLine!95!black] (c_t0)  at (0.52,  5.12) {[CLS]};
+  \node[rounded corners=2.6pt, draw=hidLine, fill=hidFill,    line width=0.75pt, minimum height=0.50cm, minimum width=1.00cm, font=\scriptsize\ttfamily,          text=hidLine!95!black] (c_t1)  at (1.68,  5.12) {Where};
+  \node[rounded corners=2.6pt, draw=hidLine, fill=hidFill,    line width=0.75pt, minimum height=0.50cm, minimum width=0.78cm, font=\scriptsize\ttfamily,          text=hidLine!95!black] (c_t2)  at (2.71,  5.12) {was};
+  \node[rounded corners=2.6pt, draw=hidLine, fill=hidFill,    line width=0.75pt, minimum height=0.50cm, minimum width=1.08cm, font=\scriptsize\ttfamily,          text=hidLine!95!black] (c_t3)  at (3.78,  5.12) {Albert};
+  \node[rounded corners=2.6pt, draw=hidLine, fill=hidFill,    line width=0.75pt, minimum height=0.50cm, minimum width=1.34cm, font=\scriptsize\ttfamily,          text=hidLine!95!black] (c_t4)  at (5.13,  5.12) {Einstein};
+  \node[rounded corners=2.6pt, draw=hidLine, fill=hidFill,    line width=0.75pt, minimum height=0.50cm, minimum width=0.90cm, font=\scriptsize\ttfamily,          text=hidLine!95!black] (c_t5)  at (6.39,  5.12) {born};
+  \node[rounded corners=2.6pt, draw=orLine,  fill=orFillDark, line width=0.8pt,  minimum height=0.50cm, minimum width=1.04cm, font=\scriptsize\bfseries\ttfamily, text=orLine!95!black] (c_t6)  at (7.54,  5.12) {[SEP]};
+  \node[rounded corners=2.6pt, draw=inLine,  fill=inFill,     line width=0.75pt, minimum height=0.50cm, minimum width=1.08cm, font=\scriptsize\ttfamily,          text=inLine!95!black]  (c_t7)  at (8.74,  5.12) {Albert};
+  \node[rounded corners=2.6pt, draw=inLine,  fill=inFill,     line width=0.75pt, minimum height=0.50cm, minimum width=1.34cm, font=\scriptsize\ttfamily,          text=inLine!95!black]  (c_t8)  at (10.09, 5.12) {Einstein};
+  \node[rounded corners=2.6pt, draw=inLine,  fill=inFill,     line width=0.75pt, minimum height=0.50cm, minimum width=0.78cm, font=\scriptsize\ttfamily,          text=inLine!95!black]  (c_t9)  at (11.29, 5.12) {was};
+  \node[rounded corners=2.6pt, draw=inLine,  fill=inFill,     line width=0.75pt, minimum height=0.50cm, minimum width=0.90cm, font=\scriptsize\ttfamily,          text=inLine!95!black]  (c_t10) at (12.27, 5.12) {born};
+  \node[rounded corners=2.6pt, draw=inLine,  fill=inFill,     line width=0.75pt, minimum height=0.50cm, minimum width=0.68cm, font=\scriptsize\ttfamily,          text=inLine!95!black]  (c_t11) at (13.20, 5.12) {in};
+  \node[rounded corners=2.6pt, draw=inLine,  fill=inFill,     line width=0.95pt, minimum height=0.50cm, minimum width=0.88cm, font=\scriptsize\bfseries\ttfamily, text=inLine!95!black]  (c_t12) at (14.08, 5.12) {Ulm};
+  \node[rounded corners=2.6pt, draw=orLine,  fill=orFillDark, line width=0.8pt,  minimum height=0.50cm, minimum width=1.04cm, font=\scriptsize\bfseries\ttfamily, text=orLine!95!black] (c_t13) at (15.18, 5.12) {[SEP]};
+
+  % 2. BERT 编码器 (左右边缘 [-0.24, 15.94] 与上排严格对齐)
+  \draw[bertbox] (-0.24, 3.59) rectangle (15.94, 4.49);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (7.85, 4.14) {BERT};
+  \node[font=\tiny, text=hidLine!85!black]         at (7.85, 3.86) {Bidirectional Encoder ($\times N$)};
+
+  \foreach \i in {0,...,13} {
+    \draw[arr] (c_t\i.south) -- (c_t\i.south |- 0, 4.49);
+  }
+
+  % 3. 隐藏状态 (每列与上方对应 Token 等宽等心)
+  \foreach \i/\xpos/\w in {0/0.52/1.04, 1/1.68/1.00, 2/2.71/0.78, 3/3.78/1.08, 4/5.13/1.34, 5/6.39/0.90, 6/7.54/1.04, 13/15.18/1.04} {
+    \node[rounded corners=2.6pt, draw=neuLine!75, fill=neuFill!65, line width=0.7pt, minimum height=0.48cm, minimum width=\w cm, font=\scriptsize, text=black!80] (c_h\i) at (\xpos, 2.97) {$h_{\i}$};
+    \draw[arr] (\xpos, 3.59) -- (c_h\i.north);
+  }
+  \foreach \i/\xpos/\w in {7/8.74/1.08, 8/10.09/1.34, 9/11.29/0.78, 10/12.27/0.90, 11/13.20/0.68} {
+    \node[rounded corners=2.6pt, draw=orLine!70, fill=orFillLight, line width=0.75pt, minimum height=0.48cm, minimum width=\w cm, font=\scriptsize, text=orLine!90!black] (c_h\i) at (\xpos, 2.97) {$h_{\i}$};
+    \draw[arrOr] (\xpos, 3.59) -- (c_h\i.north);
+  }
+  \node[rounded corners=2.6pt, draw=orLine, fill=orFillDark, line width=0.85pt, minimum height=0.48cm, minimum width=0.88cm, font=\scriptsize\bfseries, text=orLine!95!black] (c_h12) at (14.08, 2.97) {$h_{12}$};
+  \draw[arrOr] (14.08, 3.59) -- (c_h12.north);
+
+  % 4. 任务头：Start / End Heads (严格覆盖 Passage 跨度 [8.20, 14.52])
+  \node[headbox, minimum width=6.32cm] (c_head) at (11.36, 2.09) {Start / End Heads};
+  \foreach \i in {7,...,12} {
+    \draw[arrOr] (c_h\i.south) -- (c_h\i.south |- 0, 2.35);
+  }
+
+  % 5. 预测结果：Start 与 End 均在 Ulm (h_12) 处取得最高概率
+  \node[font=\scriptsize\bfseries, text=outLine, anchor=east] at (7.96, 1.24) {$P_{\mathrm{start}}$:};
+  \node[font=\scriptsize\bfseries, text=outLine, anchor=east] at (7.96, 0.68) {$P_{\mathrm{end}}$:};
+
+  % 非答案候选位置的低概率背景格 (严格对齐各自对应列宽)
+  \foreach \xpos/\w in {8.74/1.08, 10.09/1.34, 11.29/0.78, 12.27/0.90, 13.20/0.68} {
+    \node[rounded corners=2pt, draw=neuLine!55, fill=neuFill!45, line width=0.6pt, minimum height=0.40cm, minimum width=\w cm, font=\tiny\ttfamily, text=neuLine!85!black] at (\xpos, 1.24) {low};
+    \node[rounded corners=2pt, draw=neuLine!55, fill=neuFill!45, line width=0.6pt, minimum height=0.40cm, minimum width=\w cm, font=\tiny\ttfamily, text=neuLine!85!black] at (\xpos, 0.68) {low};
+  }
+
+  % Ulm 位置同时命中 Start 与 End (严格对齐 c_h12 列宽 0.88cm)
+  \node[predbox, minimum height=0.42cm, minimum width=0.88cm] (c_start) at (14.08, 1.24) {Start};
+  \node[predbox, minimum height=0.42cm, minimum width=0.88cm] (c_end)   at (14.08, 0.68) {End};
+  \draw[arrOr] (14.08, 1.83) -- (c_start.north);
+
+\end{tikzpicture}
+\end{document}

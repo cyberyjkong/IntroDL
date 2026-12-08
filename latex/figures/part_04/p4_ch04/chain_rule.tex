@@ -1,0 +1,162 @@
+\documentclass[border=12pt]{standalone}
+\usepackage[UTF8]{ctex}
+\setCJKmainfont[AutoFakeBold=2.2]{SimSun}
+\setCJKfamilyfont{zhsong}[AutoFakeBold=2.2]{SimSun}
+
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc, decorations.pathreplacing}
+
+% ========== 配色规范（全书严格统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（已出现的历史 Token）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（当前待预测的目标 Token）
+\definecolor{orFillLight}{RGB}{253,240,224}  % 浅奶油杏
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（条件概率项）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红（完整序列联合概率）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{neuFill}{RGB}{232,232,232}      % 浅银灰色（顶部输入词元与背景框）
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色
+
+% 数学公式内中文加粗宋体辅助宏
+\newcommand{\zh}[1]{\text{\songti\bfseries #1}}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=neuLine},
+    arrIn/.style={-{Stealth[length=1.9mm, width=1.5mm]}, line width=0.8pt, draw=inLine},
+    arrOr/.style={-{Stealth[length=1.9mm, width=1.5mm]}, line width=0.8pt, draw=orLine},
+    % 顶部原始序列词元框（加粗宋体）
+    seqtok/.style={rounded corners=3pt, draw=neuLine!80, fill=neuFill!65, line width=0.75pt, minimum height=0.52cm, font=\footnotesize\songti\bfseries, text=black!85},
+    % 历史词元与目标词元微胶囊框（统一加粗宋体）
+    histok/.style={rounded corners=2.4pt, draw=inLine, fill=inFill, line width=0.7pt, minimum height=0.46cm, font=\scriptsize\songti\bfseries, text=inLine!95!black},
+    targtok/.style={rounded corners=2.4pt, draw=orLine, fill=orFillDark, line width=0.8pt, minimum height=0.46cm, font=\scriptsize\songti\bfseries, text=orLine!95!black},
+    % 历史前缀聚合底框
+    histgrp/.style={rounded corners=3pt, draw=inLine!60, fill=inFill!25, dashed, line width=0.6pt},
+    % 分解卡片外框
+    stepcard/.style={rounded corners=4.5pt, draw=neuLine!50, fill=neuFill!12, line width=0.7pt},
+    % 条件概率框
+    probbox/.style={rounded corners=3.5pt, draw=hidLine, fill=hidFill!65, line width=0.8pt, minimum height=0.54cm, font=\footnotesize, text=hidLine!95!black},
+    % 乘号圆圈
+    mulnode/.style={circle, draw=orLine, fill=orFillLight, line width=0.75pt, minimum size=0.36cm, font=\scriptsize\bfseries, text=orLine},
+    % 联合概率输出框
+    jointbox/.style={rounded corners=4pt, draw=outLine, fill=outFill!80, line width=0.85pt, minimum height=0.58cm, font=\footnotesize\bfseries, text=outLine!95!black},
+    % 左侧层级标签
+    rowlbl/.style={font=\footnotesize\bfseries, anchor=east}
+  ]
+
+  % =========================================================================
+  % 【左侧层级导航标签】严格右对齐于 x = -0.35
+  % =========================================================================
+  \node[rowlbl, text=black!85] at (-0.35, 4.45) {Input Tokens};
+  \node[rowlbl, text=inLine]   at (-0.35, 2.75) {Conditioning};
+  \node[rowlbl, text=hidLine]  at (-0.35, 1.35) {Chain Rule};
+  \node[rowlbl, text=outLine]  at (-0.35, 0.25) {Joint Prob.};
+
+  % =========================================================================
+  % 【第 1 层：顶部输入序列】y = 4.45（中心对齐下方四列：0.75, 3.225, 6.475, 10.625）
+  % =========================================================================
+  \node[font=\tiny\bfseries, text=neuLine!85!black] at (0.75,   4.88) {$x_1$};
+  \node[font=\tiny\bfseries, text=neuLine!85!black] at (3.225,  4.88) {$x_2$};
+  \node[font=\tiny\bfseries, text=neuLine!85!black] at (6.475,  4.88) {$x_3$};
+  \node[font=\tiny\bfseries, text=neuLine!85!black] at (10.625, 4.88) {$x_4$};
+
+  \node[seqtok, minimum width=0.82cm] (s1) at (0.75,   4.45) {请};
+  \node[seqtok, minimum width=0.82cm] (s2) at (3.225,  4.45) {先};
+  \node[seqtok, minimum width=1.08cm] (s3) at (6.475,  4.45) {登录};
+  \node[seqtok, minimum width=1.08cm] (s4) at (10.625, 4.45) {账号};
+
+  \draw[arr] (s1.east) -- (s2.west);
+  \draw[arr] (s2.east) -- (s3.west);
+  \draw[arr] (s3.east) -- (s4.west);
+
+  % =========================================================================
+  % 【第 2 层：四步自回归条件分解】y: 2.05 ~ 3.45
+  % =========================================================================
+  % 顶部输入词元下引箭头
+  \draw[arr] (s1.south) -- (0.75,   3.45);
+  \draw[arr] (s2.south) -- (3.225,  3.45);
+  \draw[arr] (s3.south) -- (6.475,  3.45);
+  \draw[arr] (s4.south) -- (10.625, 3.45);
+
+  % ---------- 位置 1：无历史，预测“请” (x: 0.00 ~ 1.50, 中心 0.75) ----------
+  \draw[stepcard] (0.00, 2.05) rectangle (1.50, 3.45);
+  \node[font=\tiny\bfseries, text=neuLine!85!black] at (0.75, 3.24) {$t=1$};
+  \node[targtok, minimum width=0.62cm] (c1_t) at (0.75, 2.58) {请};
+
+  % ---------- 位置 2：历史“请” -> 预测“先” (x: 2.15 ~ 4.30, 中心 3.225) ----------
+  \draw[stepcard] (2.15, 2.05) rectangle (4.30, 3.45);
+  \node[font=\tiny\bfseries, text=neuLine!85!black] at (3.225, 3.24) {$t=2$};
+  \draw[histgrp] (2.39, 2.28) rectangle (3.07, 2.88);
+  \node[histok,  minimum width=0.54cm] (c2_h1) at (2.73, 2.58) {请};
+  \node[targtok, minimum width=0.54cm] (c2_t)  at (3.74, 2.58) {先};
+  \draw[arrOr] (3.07, 2.58) -- (c2_t.west);
+
+  % ---------- 位置 3：历史“请, 先” -> 预测“登录” (x: 4.95 ~ 8.00, 中心 6.475) ----------
+  \draw[stepcard] (4.95, 2.05) rectangle (8.00, 3.45);
+  \node[font=\tiny\bfseries, text=neuLine!85!black] at (6.475, 3.24) {$t=3$};
+  \draw[histgrp] (5.19, 2.28) rectangle (6.53, 2.88);
+  \node[histok,  minimum width=0.52cm] (c3_h1) at (5.53, 2.58) {请};
+  \node[histok,  minimum width=0.52cm] (c3_h2) at (6.19, 2.58) {先};
+  \node[targtok, minimum width=0.78cm] (c3_t)  at (7.36, 2.58) {登录};
+  \draw[arrOr] (6.53, 2.58) -- (c3_t.west);
+
+  % ---------- 位置 4：历史“请, 先, 登录” -> 预测“账号” (x: 8.65 ~ 12.60, 中心 10.625) ----------
+  \draw[stepcard] (8.65, 2.05) rectangle (12.60, 3.45);
+  \node[font=\tiny\bfseries, text=neuLine!85!black] at (10.625, 3.24) {$t=4$};
+  \draw[histgrp] (8.89, 2.28) rectangle (11.13, 2.88);
+  \node[histok,  minimum width=0.52cm] (c4_h1) at (9.23,  2.58) {请};
+  \node[histok,  minimum width=0.52cm] (c4_h2) at (9.89,  2.58) {先};
+  \node[histok,  minimum width=0.76cm] (c4_h3) at (10.67, 2.58) {登录};
+  \node[targtok, minimum width=0.78cm] (c4_t)  at (11.96, 2.58) {账号};
+  \draw[arrOr] (11.13, 2.58) -- (c4_t.west);
+
+  % 横向历史逐步增长指示箭头（Step 1 -> Step 2 -> Step 3 -> Step 4）
+  \draw[arrIn] (1.53, 2.58) -- (2.12, 2.58);
+  \draw[arrIn] (4.33, 2.58) -- (4.92, 2.58);
+  \draw[arrIn] (8.03, 2.58) -- (8.62, 2.58);
+
+  % =========================================================================
+  % 【第 3 层：四项条件概率与乘号连接】y = 1.35（公式内中文全为加粗宋体）
+  % =========================================================================
+  \node[probbox, minimum width=1.50cm] (p1) at (0.75,   1.35) {$P(\zh{请})$};
+  \node[probbox, minimum width=2.15cm] (p2) at (3.225,  1.35) {$P(\zh{先}\mid\zh{请})$};
+  \node[probbox, minimum width=3.05cm] (p3) at (6.475,  1.35) {$P(\zh{登录}\mid\zh{请},\zh{先})$};
+  \node[probbox, minimum width=3.95cm] (p4) at (10.625, 1.35) {$P(\zh{账号}\mid\zh{请},\zh{先},\zh{登录})$};
+
+  \draw[arr] (0.75,   2.05) -- (p1.north);
+  \draw[arr] (3.225,  2.05) -- (p2.north);
+  \draw[arr] (6.475,  2.05) -- (p3.north);
+  \draw[arr] (10.625, 2.05) -- (p4.north);
+
+  % 三处乘号圆圈连接四项条件概率
+  \node[mulnode] at (1.825, 1.35) {$\times$};
+  \node[mulnode] at (4.625, 1.35) {$\times$};
+  \node[mulnode] at (8.325, 1.35) {$\times$};
+
+  % =========================================================================
+  % 【第 4 层：联合概率汇总】y = 0.25（公式内中文全为加粗宋体）
+  % =========================================================================
+  \draw[decorate, decoration={brace, amplitude=4.5pt, mirror, raise=2pt}, draw=outLine, line width=0.8pt]
+    (0.00, 1.03) -- (12.60, 1.03);
+  \draw[arr, draw=outLine] (6.30, 0.84) -- (6.30, 0.54);
+
+  \node[jointbox, minimum width=5.80cm] (joint) at (6.30, 0.25) 
+    {$P(X) = P(\zh{请},\,\zh{先},\,\zh{登录},\,\zh{账号})$};
+
+  % =========================================================================
+  % 【底栏居中图例】区分历史上下文与当前预测目标（y = -0.44，整体居中对齐）
+  % =========================================================================
+  \draw[rounded corners=1.8pt, draw=inLine, fill=inFill, line width=0.65pt] (4.65, -0.55) rectangle (4.95, -0.33);
+  \node[font=\scriptsize\bfseries, text=inLine, anchor=west] at (5.05, -0.44) {History};
+
+  \draw[rounded corners=1.8pt, draw=orLine, fill=orFillDark, line width=0.65pt] (6.55, -0.55) rectangle (6.85, -0.33);
+  \node[font=\scriptsize\bfseries, text=orLine, anchor=west] at (6.95, -0.44) {Target};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,184 @@
+\documentclass[border={22pt 12pt 22pt 12pt}]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}  % 浅豆绿色（输入层 / Softmax 填充）
+\definecolor{inLine}{RGB}{32,102,32}    % 深墨绿色（输入层边框）
+
+% --- 优化后的两个低饱和学术橙 ---
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（Multi-Head Attention 填充，温润不刺眼）
+\definecolor{orFillLight}{RGB}{253,240,224}  % 浅奶油杏（Add & Norm 填充，柔和清爽）
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕（橙色系边框与 + 号）
+
+\definecolor{hidFill}{RGB}{199,203,243} % 淡薰衣草紫（隐藏层 / Feed Forward 填充）
+\definecolor{hidLine}{RGB}{52,58,143}   % 深靛蓝色（隐藏层边框）
+\definecolor{outFill}{RGB}{243,199,199} % 淡粉红色（Embedding 填充）
+\definecolor{outLine}{RGB}{143,52,52}   % 深砖红色（输出层 / 权重共享边框）
+\definecolor{neuFill}{RGB}{230,230,230} % 浅银灰色（中性填充）
+\definecolor{neuLine}{RGB}{90,90,90}    % 中灰色（中性边框）
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2mm, width=1.6mm]}, line width=.7pt, draw=neuLine},
+    ln/.style={line width=.7pt, draw=neuLine},
+    box/.style={rounded corners=2pt, line width=.8pt},
+    blk/.style={rounded corners=8pt, dashed, line width=.8pt, draw=neuLine!55, fill=neuFill, fill opacity=.18}
+  ]
+
+  % =========================================================================
+  % 【左侧主流程】Decoder-Only 完整纵向计算链路 (中轴 x = 3.70)
+  % =========================================================================
+
+  % 1. 底部双路独立输入：Token IDs 与 Position IDs
+  \node[font=\footnotesize, text=neuLine] at (2.175, 0.05) {Token IDs ($T$)};
+  \draw[arr] (2.175, 0.28) -- (2.175, 0.96);
+
+  \node[font=\footnotesize, text=neuLine] at (5.225, 0.05) {Position IDs ($T$)};
+  \draw[arr] (5.225, 0.28) -- (5.225, 0.96);
+
+  % 2. 双路嵌入层：Token Embedding 与 Learned Position Embedding
+  \draw[box, fill=outFill] (0.85, 0.96) rectangle (3.50, 1.91);
+  \node[font=\footnotesize] at (2.175, 1.435) {Token\\ Embedding ($W_e$)};
+
+  \draw[box, fill=outFill] (3.90, 0.96) rectangle (6.55, 1.91);
+  \node[font=\footnotesize] at (5.225, 1.435) {Learned Position\\ Embedding ($W_p$)};
+
+  % 3. 逐元素相加合并为 X^(0)
+  \draw[arr, rounded corners=3pt] (2.175, 1.91) -- (2.175, 2.52) -- (3.44, 2.52);
+  \draw[arr, rounded corners=3pt] (5.225, 1.91) -- (5.225, 2.52) -- (3.96, 2.52);
+  \draw[box, draw=orLine, fill=white] (3.70, 2.52) circle (0.25);
+  \node[font=\footnotesize, text=orLine] at (3.70, 2.52) {$+$};
+
+  \draw[arr] (3.70, 2.77) -- (3.70, 3.62);
+  \node[font=\scriptsize, text=black!85, anchor=west] at (3.86, 3.08)
+    {$X^{(0)} \in \mathbb{R}^{T \times 768}$};
+
+  % 4. 12 层 Transformer Block 堆叠虚线框 (x: 1.75 ~ 5.65, y: 3.37 ~ 8.22)
+  \draw[blk] (1.75, 3.37) rectangle (5.65, 8.22);
+  \node[font=\footnotesize\bfseries, text=neuLine] at (1.35, 5.795) {$12\times$};
+
+  % Block 1 (x: 2.00 ~ 5.40, 宽度 3.40)
+  \draw[box, fill=hidFill!65] (2.00, 3.62) rectangle (5.40, 4.37);
+  \node[font=\footnotesize] at (3.70, 3.995) {Transformer Block 1};
+  \draw[arr] (3.70, 4.37) -- (3.70, 4.97);
+  \node[font=\scriptsize, text=neuLine, anchor=west] at (3.86, 4.67) {$X^{(1)}$};
+
+  % Block 2 (局部放大源模块)
+  \draw[box, fill=hidFill!65] (2.00, 4.97) rectangle (5.40, 5.72);
+  \node[font=\footnotesize] at (3.70, 5.345) {Transformer Block 2};
+  \draw[arr] (3.70, 5.72) -- (3.70, 6.19);
+
+  % 省略号表示中间层
+  \node[font=\small\bfseries, text=neuLine] at (3.70, 6.45) {$\vdots$};
+  \draw[arr] (3.70, 6.69) -- (3.70, 7.22);
+  \node[font=\scriptsize, text=neuLine, anchor=west] at (3.86, 6.95) {$X^{(11)}$};
+
+  % Block 12
+  \draw[box, fill=hidFill!65] (2.00, 7.22) rectangle (5.40, 7.97);
+  \node[font=\footnotesize] at (3.70, 7.595) {Transformer Block 12};
+
+  % 5. 顶层输出投影与 Softmax (无额外 Final LayerNorm)
+  \draw[arr] (3.70, 7.97) -- (3.70, 9.07);
+  \node[font=\scriptsize, text=black!85, anchor=west] at (3.86, 8.67)
+    {$X^{(12)} \in \mathbb{R}^{T \times 768}$};
+
+  \draw[box, fill=hidFill, fill opacity=.5] (2.00, 9.07) rectangle (5.40, 9.82);
+  \node[font=\footnotesize] at (3.70, 9.445) {Linear/LM Head ($W_e^\top$)};
+
+  \draw[arr] (3.70, 9.82) -- (3.70, 10.37);
+  \node[font=\scriptsize, text=neuLine, anchor=west] at (3.86, 10.095)
+    {Logits ($\mathbb{R}^{T \times V}$)};
+
+  \draw[box, fill=inFill] (2.00, 10.37) rectangle (5.40, 10.97);
+  \node[font=\footnotesize] at (3.70, 10.67) {Softmax};
+
+  \draw[arr] (3.70, 10.97) -- (3.70, 11.47);
+  \node[font=\footnotesize, text=neuLine] at (3.70, 11.85)
+    {Next-Token Probabilities\\[-1pt]\scriptsize($\mathbb{R}^{T \times V}$)};
+
+  % 6. 词嵌入与输出层权重共享连线 (Weight Tying)
+  \draw[dashed, line width=.75pt, draw=outLine, rounded corners=4pt, -{Stealth[length=2mm, width=1.6mm]}]
+    (0.85, 1.435) -- (0.40, 1.435) -- (0.40, 9.445) -- (2.00, 9.445);
+  \node[font=\scriptsize\bfseries, text=outLine, rotate=90] at (0.18, 5.44)
+    {Weight Tying ($W_e^\top$)};
+
+  % =========================================================================
+  % 【中部放大框】单层 Transformer Block 内部结构 (中轴 x = 8.55)
+  % =========================================================================
+  \draw[dashed, line width=.65pt, draw=hidLine!70] (5.40, 5.72) -- (6.95, 9.52);
+  \draw[dashed, line width=.65pt, draw=hidLine!70] (5.40, 4.97) -- (6.95, 2.82);
+
+  \draw[rounded corners=8pt, dashed, line width=.8pt, draw=hidLine!65, fill=hidFill, fill opacity=.08]
+    (6.95, 2.82) rectangle (10.50, 9.52);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (8.725, 9.25)
+    {Transformer Block $l$};
+
+  % 层输入 X^(l-1)
+  \node[font=\scriptsize, text=black!85] at (8.55, 3.12)
+    {$X^{(l-1)} \in \mathbb{R}^{T \times 768}$};
+  \draw[ln] (8.55, 3.31) -- (8.55, 3.87);
+
+  % 三叉 Q/K/V 箭头 (Masked)
+  \draw[arr, rounded corners=3pt] (8.55, 3.87) -- (8.05, 3.87) -- (8.05, 4.22);
+  \draw[arr] (8.55, 3.87) -- (8.55, 4.22);
+  \draw[arr, rounded corners=3pt] (8.55, 3.87) -- (9.05, 3.87) -- (9.05, 4.22);
+
+  % Masked Multi-Head Self-Attention
+  \draw[box, fill=orFillDark] (7.30, 4.22) rectangle (9.80, 5.37);
+  \node[font=\footnotesize] at (8.55, 4.795) {Masked\\ Multi-Head\\ Self-Attention};
+  \draw[ln] (8.55, 5.37) -- (8.55, 5.62);
+
+  % Add & Norm 1
+  \draw[box, fill=orFillLight] (7.30, 5.62) rectangle (9.80, 6.22);
+  \node[font=\footnotesize] at (8.55, 5.92) {Add \& Norm};
+  \draw[arr] (8.55, 6.22) -- (8.55, 6.82);
+
+  % Feed Forward (GELU)
+  \draw[box, fill=hidFill] (7.30, 6.82) rectangle (9.80, 7.77);
+  \node[font=\footnotesize] at (8.55, 7.295) {Feed Forward\\[-1pt]\scriptsize(GELU)};
+  \draw[ln] (8.55, 7.77) -- (8.55, 8.02);
+
+  % Add & Norm 2
+  \draw[box, fill=orFillLight] (7.30, 8.02) rectangle (9.80, 8.62);
+  \node[font=\footnotesize] at (8.55, 8.32) {Add \& Norm};
+
+  % 残差绕线（右）及分流圆点
+  \fill[neuLine] (8.55, 3.62) circle (1.3pt);
+  \draw[arr, rounded corners=3pt] (8.55, 3.62) -- (10.15, 3.62) -- (10.15, 5.92) -- (9.80, 5.92);
+  \fill[neuLine] (8.55, 6.52) circle (1.3pt);
+  \draw[arr, rounded corners=3pt] (8.55, 6.52) -- (10.15, 6.52) -- (10.15, 8.32) -- (9.80, 8.32);
+
+  % 层输出箭头
+  \draw[arr] (8.55, 8.62) -- (8.55, 8.95);
+
+  % =========================================================================
+  % 【右侧面板】模型网络配置参数 (x: 11.05 ~ 15.50, y: 4.55 ~ 7.75)
+  % =========================================================================
+  \draw[rounded corners=5pt, line width=.8pt, draw=neuLine!65, fill=neuFill!28]
+    (11.05, 4.55) rectangle (15.50, 7.75);
+
+  \node[font=\footnotesize\bfseries, text=black!88] at (13.275, 7.45)
+    {Model Configuration};
+  \draw[line width=.6pt, draw=neuLine!45] (11.30, 7.20) -- (15.25, 7.20);
+
+  \node[font=\footnotesize, text=neuLine!95!black, anchor=west] at (11.32, 6.82) {Layers ($L$)};
+  \node[font=\footnotesize\bfseries, text=black!88, anchor=east]    at (15.23, 6.82) {$12$};
+
+  \node[font=\footnotesize, text=neuLine!95!black, anchor=west] at (11.32, 6.32) {Hidden Size ($d$)};
+  \node[font=\footnotesize\bfseries, text=black!88, anchor=east]    at (15.23, 6.32) {$768$};
+
+  \node[font=\footnotesize, text=neuLine!95!black, anchor=west] at (11.32, 5.82) {Attention Heads};
+  \node[font=\footnotesize\bfseries, text=black!88, anchor=east]    at (15.23, 5.82) {$12 \ (d_k = 64)$};
+
+  \node[font=\footnotesize, text=neuLine!95!black, anchor=west] at (11.32, 5.32) {FFN Inner Dim};
+  \node[font=\footnotesize\bfseries, text=black!88, anchor=east]    at (15.23, 5.32) {$3072$};
+
+  \node[font=\footnotesize, text=neuLine!95!black, anchor=west] at (11.32, 4.82) {Context Length};
+  \node[font=\footnotesize\bfseries, text=black!88, anchor=east]    at (15.23, 4.82) {$512\text{ tokens}$};
+
+\end{tikzpicture}
+\end{document}

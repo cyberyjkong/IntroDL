@@ -1,0 +1,86 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== Academic Color Palette ==========
+\definecolor{inFill}{RGB}{183,224,177}       % Soft green (allowed cells)
+\definecolor{inLine}{RGB}{32,102,32}         % Dark green
+\definecolor{orFillDark}{RGB}{246,211,164}   % Warm orange (active row "eat")
+\definecolor{orLine}{RGB}{185,115,35}        % Gold-brown
+\definecolor{hidLine}{RGB}{52,58,143}        % Deep indigo (Key labels)
+\definecolor{neuFill}{RGB}{242,244,247}      % Light grey (masked upper triangle)
+\definecolor{neuLine}{RGB}{100,105,115}      % Medium grey
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center}
+  ]
+
+  % Matrix parameters: 9x9, cell size = 0.65cm
+  \def\cw{0.65}
+  \def\ox{1.6}    % Left origin
+  \def\oy{0.0}    % Top origin y
+
+  % 1. Fill Matrix Cells (Backgrounds + Symbols)
+  \foreach \row in {0,...,8} {
+    \foreach \col in {0,...,8} {
+      \ifnum\col>\row
+        % Upper triangle: Masked (light grey fill with muted cross)
+        \fill[neuFill!80] ({\ox + \col*\cw}, {\oy - (\row+1)*\cw}) rectangle ++(\cw, \cw);
+        \node[scale=0.75, font=\bfseries, text=neuLine!70] 
+          at ({\ox + \col*\cw + \cw/2}, {\oy - \row*\cw - \cw/2}) {$\times$};
+      \else
+        % Lower triangle: Allowed
+        \ifnum\row=4
+          % Row 4 ("eat"): Highlighted in warm orange
+          \fill[orFillDark!45] ({\ox + \col*\cw}, {\oy - (\row+1)*\cw}) rectangle ++(\cw, \cw);
+        \else
+          \fill[inFill!25] ({\ox + \col*\cw}, {\oy - (\row+1)*\cw}) rectangle ++(\cw, \cw);
+        \fi
+        \node[scale=0.85, font=\bfseries, text=inLine] 
+          at ({\ox + \col*\cw + \cw/2}, {\oy - \row*\cw - \cw/2}) {$\checkmark$};
+      \fi
+    }
+  }
+
+  % 2. Grid lines & Outer Border
+  \draw[line width=0.85pt, draw=neuLine] (\ox, \oy) rectangle ++({9*\cw}, {-9*\cw});
+  \foreach \k in {1,...,8} {
+    \draw[line width=0.3pt, draw=neuLine!45] ({\ox + \k*\cw}, \oy) -- ++(0, {-9*\cw});
+    \draw[line width=0.3pt, draw=neuLine!45] (\ox, {\oy - \k*\cw}) -- ++({9*\cw}, 0);
+  }
+
+  % 3. Highlighted active row for 'eat' (Row index = 4)
+  \draw[line width=1.3pt, draw=orLine] 
+    (\ox, {\oy - 5*\cw}) rectangle ++({9*\cw}, \cw);
+
+  % 4. Axis Labels & Tokens
+  % Top: Key axis (Columns, j)
+  \node[font=\footnotesize\bfseries, text=hidLine] at ({\ox + 4.5*\cw}, {\oy + 0.95}) {Key Position ($j$)};
+  \foreach \col/\lbl in {0/{SOS}, 1/{I}, 2/{like}, 3/{to}, 4/{eat}, 5/{big}, 6/{and}, 7/{red}, 8/{apples}} {
+    \ifnum\col=4
+      \node[font=\scriptsize\bfseries, text=orLine, rotate=45, anchor=south west] 
+        at ({\ox + \col*\cw + \cw/2 - 0.05}, {\oy + 0.08}) {\lbl};
+    \else
+      \node[font=\scriptsize\bfseries, text=hidLine, rotate=45, anchor=south west] 
+        at ({\ox + \col*\cw + \cw/2 - 0.05}, {\oy + 0.08}) {\lbl};
+    \fi
+  }
+
+  % Left: Query axis (Rows, i)
+  \node[font=\footnotesize\bfseries, text=orLine, rotate=90] at ({\ox - 1.35}, {\oy - 4.5*\cw}) {Query Position ($i$)};
+  \foreach \row/\lbl in {0/{SOS}, 1/{I}, 2/{like}, 3/{to}, 4/{eat}, 5/{big}, 6/{and}, 7/{red}, 8/{apples}} {
+    \ifnum\row=4
+      \node[font=\scriptsize\bfseries, text=orLine, anchor=east] 
+        at ({\ox - 0.12}, {\oy - \row*\cw - \cw/2}) {\lbl};
+    \else
+      \node[font=\scriptsize\bfseries, text=neuLine!90!black, anchor=east] 
+        at ({\ox - 0.12}, {\oy - \row*\cw - \cw/2}) {\lbl};
+    \fi
+  }
+
+\end{tikzpicture}
+\end{document}

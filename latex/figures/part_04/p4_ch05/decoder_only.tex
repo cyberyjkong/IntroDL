@@ -1,0 +1,238 @@
+\documentclass[border={22pt 10pt 22pt 10pt}]{standalone}
+\usepackage{tikz,amsmath,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内统一）==========
+\definecolor{inFill}{RGB}{183,224,177}  % 浅豆绿色（Softmax / 输入层填充）
+\definecolor{inLine}{RGB}{32,102,32}    % 深墨绿色
+
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（Multi-Head Attention 填充）
+\definecolor{orFillLight}{RGB}{253,240,224}  % 浅奶油杏（Add & Norm 填充）
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕（橙色系边框与 + 号）
+
+\definecolor{hidFill}{RGB}{199,203,243} % 淡薰衣草紫（Feed Forward / Linear 填充）
+\definecolor{hidLine}{RGB}{52,58,143}   % 深靛蓝色
+\definecolor{outFill}{RGB}{243,199,199} % 淡粉红色（Embedding 填充）
+\definecolor{outLine}{RGB}{143,52,52}   % 深砖红色
+\definecolor{neuFill}{RGB}{230,230,230} % 浅银灰色（移除模块与虚线容器）
+\definecolor{neuLine}{RGB}{90,90,90}    % 中灰色
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2mm, width=1.6mm]}, line width=.7pt, draw=neuLine},
+    arrGray/.style={-{Stealth[length=2mm, width=1.6mm]}, line width=.7pt, draw=neuLine!60},
+    ln/.style={line width=.7pt, draw=neuLine},
+    box/.style={rounded corners=2pt, line width=.8pt},
+    rmbox/.style={rounded corners=2pt, line width=.8pt, draw=neuLine!65, fill=neuFill!75},
+    blk/.style={rounded corners=8pt, dashed, line width=.8pt, draw=neuLine!55, fill=neuFill, fill opacity=.18}
+  ]
+
+  % =========================================================================
+  % 顶部架构标题
+  % =========================================================================
+  \node[font=\small\bfseries, text=black!85] at (4.70, 14.35) {Encoder-Decoder Architecture};
+  \node[font=\small\bfseries, text=black!85] at (12.60, 14.35) {Decoder-Only Architecture};
+
+  % =========================================================================
+  % 【左侧架构】Encoder-Decoder（Encoder 与 Cross-Attention 灰色标注为移除部分）
+  % =========================================================================
+
+  % ########## 左列 A：编码器 Encoder（移除部分，中轴 x = 2.6）##########
+  \node[font=\footnotesize, text=neuLine!80] at (2.6, 0.2) {Source\\ Tokens};
+  \draw[arrGray] (2.6, 0.45) -- (2.6, 0.9);
+
+  % Source Embedding（灰色）
+  \draw[rmbox] (1.35, 0.9) rectangle (3.85, 1.9);
+  \node[font=\footnotesize, text=neuLine!85] at (2.6, 1.4) {Source\\ Embedding};
+  \draw[arrGray] (2.6, 1.9) -- (2.6, 2.42);
+
+  % 位置编码 + 加号（灰色）
+  \draw[box, draw=neuLine!65, fill=white] (1.5, 2.7) circle (0.35);
+  \draw[line width=.8pt, draw=neuLine!65] (1.18, 2.7) sin (1.34, 2.84) cos (1.5, 2.7) sin (1.66, 2.56) cos (1.82, 2.7);
+  \node[font=\footnotesize, text=neuLine!80, anchor=east] at (1.0, 2.7) {Positional\\ Encoding};
+  \draw[arrGray] (1.85, 2.7) -- (2.32, 2.7);
+  \draw[box, draw=neuLine!65, fill=white] (2.6, 2.7) circle (0.25);
+  \node[font=\footnotesize, text=neuLine!80] at (2.6, 2.7) {$+$};
+  \draw[line width=.7pt, draw=neuLine!60] (2.6, 2.95) -- (2.6, 3.6);
+
+  % N× 灰块（Encoder）
+  \draw[blk] (0.65, 3.4) rectangle (4.25, 8.65);
+  \node[font=\footnotesize, text=neuLine!80] at (0.32, 6.0) {N$\times$};
+
+  % 三叉 Q/K/V 小箭头（灰色）
+  \draw[arrGray, rounded corners=3pt] (2.6, 3.6) -- (2.1, 3.6) -- (2.1, 3.95);
+  \draw[arrGray] (2.6, 3.6) -- (2.6, 3.95);
+  \draw[arrGray, rounded corners=3pt] (2.6, 3.6) -- (3.1, 3.6) -- (3.1, 3.95);
+
+  % Multi-Head Attention（灰色）
+  \draw[rmbox] (1.35, 3.95) rectangle (3.85, 5.05);
+  \node[font=\footnotesize, text=neuLine!85] at (2.6, 4.5) {Multi-Head\\ Attention};
+  \draw[line width=.7pt, draw=neuLine!60] (2.6, 5.05) -- (2.6, 5.3);
+
+  % Add & Norm（灰色）
+  \draw[rmbox, fill=neuFill!45] (1.35, 5.3) rectangle (3.85, 5.9);
+  \node[font=\footnotesize, text=neuLine!85] at (2.6, 5.6) {Add \& Norm};
+  \draw[arrGray] (2.6, 5.9) -- (2.6, 6.5);
+
+  % Feed Forward（灰色）
+  \draw[rmbox] (1.35, 6.5) rectangle (3.85, 7.5);
+  \node[font=\footnotesize, text=neuLine!85] at (2.6, 7.0) {Feed\\ Forward};
+  \draw[line width=.7pt, draw=neuLine!60] (2.6, 7.5) -- (2.6, 7.8);
+
+  % Add & Norm（灰色）
+  \draw[rmbox, fill=neuFill!45] (1.35, 7.8) rectangle (3.85, 8.4);
+  \node[font=\footnotesize, text=neuLine!85] at (2.6, 8.1) {Add \& Norm};
+
+  % 残差绕线（左，灰色）
+  \draw[arrGray, rounded corners=3pt] (2.6, 3.6) -- (1.05, 3.6) -- (1.05, 5.6) -- (1.35, 5.6);
+  \draw[arrGray, rounded corners=3pt] (2.6, 6.2) -- (1.05, 6.2) -- (1.05, 8.1) -- (1.35, 8.1);
+
+  % ########## 左列 B：解码器 Decoder（保留部分彩色，Cross-Attention 灰色，中轴 x = 6.8）##########
+  \node[font=\footnotesize, text=neuLine] at (6.8, 0.05) {Target Tokens\\ (shifted right)};
+  \draw[arr] (6.8, 0.45) -- (6.8, 0.9);
+
+  % Target Embedding（保留：outFill）
+  \draw[box, fill=outFill] (5.55, 0.9) rectangle (8.05, 1.9);
+  \node[font=\footnotesize] at (6.8, 1.4) {Target\\ Embedding};
+  \draw[arr] (6.8, 1.9) -- (6.8, 2.42);
+
+  % 位置编码（右侧）+ 加号（保留）
+  \draw[box, draw=neuLine, fill=white] (7.9, 2.7) circle (0.35);
+  \draw[line width=.8pt, draw=neuLine] (7.58, 2.7) sin (7.74, 2.84) cos (7.9, 2.7) sin (8.06, 2.56) cos (8.22, 2.7);
+  \node[font=\footnotesize, text=neuLine, anchor=west] at (8.4, 2.7) {Positional\\ Encoding};
+  \draw[arr] (7.55, 2.7) -- (7.08, 2.7);
+  \draw[box, draw=orLine, fill=white] (6.8, 2.7) circle (0.25);
+  \node[font=\footnotesize, text=orLine] at (6.8, 2.7) {$+$};
+  \draw[line width=.7pt, draw=black] (6.8, 2.95) -- (6.8, 3.6);
+
+  % N× 灰块（Decoder）
+  \draw[blk] (5.15, 3.4) rectangle (8.75, 11.4);
+  \node[font=\footnotesize, text=neuLine] at (9.12, 7.3) {N$\times$};
+
+  % 三叉 Q/K/V（Masked）
+  \draw[arr, rounded corners=3pt] (6.8, 3.6) -- (6.3, 3.6) -- (6.3, 3.95);
+  \draw[arr] (6.8, 3.6) -- (6.8, 3.95);
+  \draw[arr, rounded corners=3pt] (6.8, 3.6) -- (7.3, 3.6) -- (7.3, 3.95);
+
+  % Masked Multi-Head Attention（保留：orFillDark）
+  \draw[box, fill=orFillDark] (5.55, 3.95) rectangle (8.05, 5.25);
+  \node[font=\footnotesize] at (6.8, 4.6) {Masked\\ Multi-Head\\ Attention};
+  \draw[line width=.7pt, draw=black] (6.8, 5.25) -- (6.8, 5.5);
+
+  % Add & Norm 1（保留：orFillLight）
+  \draw[box, fill=orFillLight] (5.55, 5.5) rectangle (8.05, 6.1);
+  \node[font=\footnotesize] at (6.8, 5.8) {Add \& Norm};
+  % Decoder 自注意力输出 -> Cross-Attention Q（右侧第三支箭头）
+  \draw[arrGray, rounded corners=3pt] (6.8, 6.1) -- (6.8, 6.4) -- (7.3, 6.4) -- (7.3, 6.7);
+
+  % Cross-Attention（移除：灰色）
+  \draw[rmbox] (5.55, 6.7) rectangle (8.05, 7.8);
+  \node[font=\footnotesize, text=neuLine!85] at (6.8, 7.25) {Cross-Attention};
+  \draw[line width=.7pt, draw=neuLine!60] (6.8, 7.8) -- (6.8, 8.05);
+
+  % Add & Norm 2（移除：灰色）
+  \draw[rmbox, fill=neuFill!45] (5.55, 8.05) rectangle (8.05, 8.65);
+  \node[font=\footnotesize, text=neuLine!85] at (6.8, 8.35) {Add \& Norm};
+  \draw[arr] (6.8, 8.65) -- (6.8, 9.25);
+
+  % Feed Forward（保留：hidFill）
+  \draw[box, fill=hidFill] (5.55, 9.25) rectangle (8.05, 10.25);
+  \node[font=\footnotesize] at (6.8, 9.75) {Feed\\ Forward};
+  \draw[line width=.7pt, draw=black] (6.8, 10.25) -- (6.8, 10.55);
+
+  % Add & Norm 3（保留：orFillLight）
+  \draw[box, fill=orFillLight] (5.55, 10.55) rectangle (8.05, 11.15);
+  \node[font=\footnotesize] at (6.8, 10.85) {Add \& Norm};
+
+  % 残差绕线（右）
+  \draw[arr, rounded corners=3pt]     (6.8, 3.6)  -- (8.40, 3.6)  -- (8.40, 5.8)   -- (8.05, 5.8);
+  \draw[arrGray, rounded corners=3pt] (6.8, 6.1)  -- (6.8, 6.4)   -- (8.40, 6.4)   -- (8.40, 8.35)  -- (8.05, 8.35);
+  \draw[arr, rounded corners=3pt]     (6.8, 8.65) -- (6.8, 8.95)  -- (8.40, 8.95)  -- (8.40, 10.85) -- (8.05, 10.85);
+
+  % 输出头（保留）
+  \draw[arr] (6.8, 11.15) -- (6.8, 11.7);
+  \draw[box, fill=hidFill, fill opacity=.5] (5.55, 11.7) rectangle (8.05, 12.2);
+  \node[font=\footnotesize] at (6.8, 11.95) {Linear};
+  \draw[arr] (6.8, 12.2) -- (6.8, 12.5);
+  \draw[box, fill=inFill] (5.55, 12.5) rectangle (8.05, 13.0);
+  \node[font=\footnotesize] at (6.8, 12.75) {Softmax};
+  \draw[arr] (6.8, 13.0) -- (6.8, 13.3);
+  \node[font=\footnotesize, text=neuLine] at (6.8, 13.65) {Output\\ Probabilities};
+
+  % ########## 编码器输出 -> Cross-Attention K / V（沿中间通道分叉进入底部）##########
+  \draw[arrGray, rounded corners=4pt] (2.6, 8.4) -- (2.6, 9.0) -- (4.70, 9.0) -- (4.70, 6.4) -- (6.3, 6.4) -- (6.3, 6.7);
+  \draw[arrGray, rounded corners=4pt] (5.8, 6.4) -- (6.8, 6.4) -- (6.8, 6.7);
+
+  % =========================================================================
+  % 【中央结构简化指示箭头】
+  % =========================================================================
+  \draw[-{Stealth[length=2.4mm, width=1.8mm]}, line width=1.0pt, draw=hidLine] (9.65, 6.2) -- (10.65, 6.2);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (10.15, 6.55) {Simplify};
+
+  % =========================================================================
+  % 【右侧架构】Decoder-Only 语言模型（单输入路径，中轴 x = 12.6）
+  % =========================================================================
+  \node[font=\footnotesize, text=neuLine] at (12.6, 0.2) {History Tokens};
+  \draw[arr] (12.6, 0.45) -- (12.6, 0.9);
+
+  % Token Embedding（outFill）
+  \draw[box, fill=outFill] (11.35, 0.9) rectangle (13.85, 1.9);
+  \node[font=\footnotesize] at (12.6, 1.4) {Token\\ Embedding};
+  \draw[arr] (12.6, 1.9) -- (12.6, 2.42);
+
+  % 位置编码（右侧）+ 加号
+  \draw[box, draw=neuLine, fill=white] (13.7, 2.7) circle (0.35);
+  \draw[line width=.8pt, draw=neuLine] (13.38, 2.7) sin (13.54, 2.84) cos (13.7, 2.7) sin (13.86, 2.56) cos (14.02, 2.7);
+  \node[font=\footnotesize, text=neuLine, anchor=west] at (14.2, 2.7) {Positional\\ Encoding};
+  \draw[arr] (13.35, 2.7) -- (12.88, 2.7);
+  \draw[box, draw=orLine, fill=white] (12.6, 2.7) circle (0.25);
+  \node[font=\footnotesize, text=orLine] at (12.6, 2.7) {$+$};
+  \draw[line width=.7pt, draw=black] (12.6, 2.95) -- (12.6, 3.6);
+
+  % N× 灰块（可重复堆叠）
+  \draw[blk] (10.95, 3.4) rectangle (14.55, 8.85);
+  \node[font=\footnotesize, text=neuLine] at (14.92, 6.1) {N$\times$};
+
+  % 三叉 Q/K/V（Masked）
+  \draw[arr, rounded corners=3pt] (12.6, 3.6) -- (12.1, 3.6) -- (12.1, 3.95);
+  \draw[arr] (12.6, 3.6) -- (12.6, 3.95);
+  \draw[arr, rounded corners=3pt] (12.6, 3.6) -- (13.1, 3.6) -- (13.1, 3.95);
+
+  % Masked Multi-Head Attention（orFillDark）
+  \draw[box, fill=orFillDark] (11.35, 3.95) rectangle (13.85, 5.25);
+  \node[font=\footnotesize] at (12.6, 4.6) {Masked\\ Multi-Head\\ Attention};
+  \draw[line width=.7pt, draw=black] (12.6, 5.25) -- (12.6, 5.5);
+
+  % Add & Norm 1（orFillLight）
+  \draw[box, fill=orFillLight] (11.35, 5.5) rectangle (13.85, 6.1);
+  \node[font=\footnotesize] at (12.6, 5.8) {Add \& Norm};
+  \draw[arr] (12.6, 6.1) -- (12.6, 6.7);
+
+  % Feed Forward（hidFill）
+  \draw[box, fill=hidFill] (11.35, 6.7) rectangle (13.85, 7.7);
+  \node[font=\footnotesize] at (12.6, 7.2) {Feed\\ Forward};
+  \draw[line width=.7pt, draw=black] (12.6, 7.7) -- (12.6, 8.0);
+
+  % Add & Norm 2（orFillLight）
+  \draw[box, fill=orFillLight] (11.35, 8.0) rectangle (13.85, 8.6);
+  \node[font=\footnotesize] at (12.6, 8.3) {Add \& Norm};
+
+  % 残差绕线（右）
+  \draw[arr, rounded corners=3pt] (12.6, 3.6) -- (14.20, 3.6) -- (14.20, 5.8) -- (13.85, 5.8);
+  \draw[arr, rounded corners=3pt] (12.6, 6.4) -- (14.20, 6.4) -- (14.20, 8.3) -- (13.85, 8.3);
+
+  % 输出头
+  \draw[arr] (12.6, 8.6) -- (12.6, 9.2);
+  \draw[box, fill=hidFill, fill opacity=.5] (11.35, 9.2) rectangle (13.85, 9.7);
+  \node[font=\footnotesize] at (12.6, 9.45) {Linear};
+  \draw[arr] (12.6, 9.7) -- (12.6, 10.0);
+  \draw[box, fill=inFill] (11.35, 10.0) rectangle (13.85, 10.5);
+  \node[font=\footnotesize] at (12.6, 10.25) {Softmax};
+  \draw[arr] (12.6, 10.5) -- (12.6, 10.85);
+  \node[font=\footnotesize, text=neuLine] at (12.6, 11.25) {Next-Token\\ Probabilities};
+
+\end{tikzpicture}
+\end{document}

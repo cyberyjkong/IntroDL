@@ -1,0 +1,102 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta, positioning}
+
+% ========== 配色（与原图严格统一）==========
+\definecolor{inFill}{RGB}{183,224,177}
+\definecolor{inLine}{RGB}{32,102,32}
+\definecolor{hidFill}{RGB}{199,203,243}
+\definecolor{hidLine}{RGB}{52,58,143}
+\definecolor{outFill}{RGB}{243,199,199}
+\definecolor{outLine}{RGB}{143,52,52}
+\definecolor{lineC}{RGB}{38,44,110}
+
+\begin{document}
+\begin{tikzpicture}[
+    >={Stealth[length=4.5pt, width=3.5pt]},
+    line width=0.75pt,
+    font=\normalsize,
+    inp/.style={circle, draw=inLine, fill=inFill, line width=0.85pt, minimum size=1.55cm, inner sep=0pt},
+    hid/.style={circle, draw=hidLine, fill=hidFill, line width=0.85pt, minimum size=2.15cm, inner sep=1pt},
+    outp/.style={circle, draw=outLine, fill=outFill, line width=0.85pt, minimum size=2.15cm, inner sep=1pt},
+    arr/.style={lineC, ->},
+    barr/.style={lineC!85, ->, line width=0.7pt},
+    wlbl/.style={font=\small, text=lineC},
+    blbl/.style={font=\small, text=lineC!90, right=1.5pt},
+    layerlbl/.style={font=\small\bfseries, text=black!80, align=center}
+  ]
+
+  % =========================================================================
+  % 1. 第 1 层：输入层 (Input Layer, x = 0)
+  % =========================================================================
+  \node[inp] (x1) at (0,  3.1) {$x_1$};
+  \node[inp] (x2) at (0,  0.0) {$x_2$};
+  \node[inp] (x3) at (0, -3.1) {$x_3$};
+
+  % =========================================================================
+  % 2. 第 2 层：第一隐藏层 (Hidden Layer 1, x = 5.0)
+  % =========================================================================
+  \node[hid] (h11) at (5.0,  4.65) {$z_1^{(1)} \overset{\sigma(\cdot)}{\rightarrow} h_1^{(1)}$};
+  \node[hid] (h12) at (5.0,  1.55) {$z_2^{(1)} \overset{\sigma(\cdot)}{\rightarrow} h_2^{(1)}$};
+  \node[hid] (h13) at (5.0, -1.55) {$z_3^{(1)} \overset{\sigma(\cdot)}{\rightarrow} h_3^{(1)}$};
+  \node[hid] (h14) at (5.0, -4.65) {$z_4^{(1)} \overset{\sigma(\cdot)}{\rightarrow} h_4^{(1)}$};
+
+  % =========================================================================
+  % 3. 第 3 层：第二隐藏层 (Hidden Layer 2, x = 10.2)
+  % =========================================================================
+  \node[hid] (h21) at (10.2,  3.1) {$z_1^{(2)} \overset{\sigma(\cdot)}{\rightarrow} h_1^{(2)}$};
+  \node[hid] (h22) at (10.2,  0.0) {$z_2^{(2)} \overset{\sigma(\cdot)}{\rightarrow} h_2^{(2)}$};
+  \node[hid] (h23) at (10.2, -3.1) {$z_3^{(2)} \overset{\sigma(\cdot)}{\rightarrow} h_3^{(2)}$};
+
+  % =========================================================================
+  % 4. 第 4 层：单神经元输出层 (Output Layer, x = 15.2)
+  % =========================================================================
+  \node[outp] (y) at (15.2, 0.0) {$z_1^{(3)} \overset{\sigma(\cdot)}{\rightarrow} y$};
+
+  % =========================================================================
+  % 5. 层间全连接箭头与边界权重示意
+  % =========================================================================
+  % Input -> Hidden 1
+  \foreach \i in {1,2,3} {
+    \foreach \j in {1,2,3,4} {
+      \draw[arr] (x\i) -- (h1\j);
+    }
+  }
+  \path (x1) -- (h11) node[midway, above, sloped, wlbl] {$w_{11}^{(1)}$};
+  \path (x3) -- (h14) node[midway, below, sloped, wlbl] {$w_{43}^{(1)}$};
+
+  % Hidden 1 -> Hidden 2
+  \foreach \i in {1,2,3,4} {
+    \foreach \j in {1,2,3} {
+      \draw[arr] (h1\i) -- (h2\j);
+    }
+  }
+  \path (h11) -- (h21) node[midway, above, sloped, wlbl] {$w_{11}^{(2)}$};
+  \path (h14) -- (h23) node[midway, below, sloped, wlbl] {$w_{34}^{(2)}$};
+
+  % Hidden 2 -> Output
+  \foreach \i in {1,2,3} {
+    \draw[arr] (h2\i) -- (y);
+  }
+  \path (h21) -- (y) node[midway, above, sloped, wlbl] {$w_{11}^{(3)}$};
+  \path (h23) -- (y) node[midway, below, sloped, wlbl] {$w_{13}^{(3)}$};
+
+  % =========================================================================
+  % 6. 各计算层垂直偏置箭头 (沿层中轴进入节点顶部，避免与斜向连线交叉)
+  % =========================================================================
+  % Hidden 1 偏置
+  \foreach \j/\ypos in {1/4.65, 2/1.55, 3/-1.55, 4/-4.65} {
+    \draw[barr] (5.0, {\ypos + 1.62}) -- (h1\j.north) node[midway, blbl] {$b_{\j}^{(1)}$};
+  }
+
+  % Hidden 2 偏置
+  \foreach \j/\ypos in {1/3.1, 2/0.0, 3/-3.1} {
+    \draw[barr] (10.2, {\ypos + 1.62}) -- (h2\j.north) node[midway, blbl] {$b_{\j}^{(2)}$};
+  }
+
+  % Output 偏置
+  \draw[barr] (15.2, 1.62) -- (y.north) node[midway, blbl] {$b_1^{(3)}$};
+
+\end{tikzpicture}
+\end{document}

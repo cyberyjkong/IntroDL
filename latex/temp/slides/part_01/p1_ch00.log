@@ -1,10 +1,10 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.7.11)  26 NOV 2026 21:44
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.7.11)  29 NOV 2026 18:28
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
  %&-line parsing enabled.
-**d:/A_IntroDL/latex/slides/part_01/p1_ch00.tex
-(d:/A_IntroDL/latex/slides/part_01/p1_ch00.tex
+**d:/A_IntroXX/B_IntroDL/latex/slides/part_01/p1_ch00.tex
+(d:/A_IntroXX/B_IntroDL/latex/slides/part_01/p1_ch00.tex
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
 (../slides.cls
@@ -891,7 +891,8 @@ File: tikzlibrarytopaths.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 ))) (c:/texlive/2026/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarycalc.code.tex
 File: tikzlibrarycalc.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 )
-\slides@coverheadingbox=\box87
+\slides@ph@width=\dimen348
+\slides@ph@height=\dimen349
 )
 
 Package fontspec Info: 
@@ -919,7 +920,7 @@ Package fontspec Info:
 (fontspec)             - 'bold italic' (b/it) with NFSS spec.: <->"Microsoft
 (fontspec)             YaHei/BI/OT:script=hani;language=dflt;"
 
- (d:/A_IntroDL/latex/temp/slides/part_01/p1_ch00.aux)
+ (d:/A_IntroXX/B_IntroDL/latex/temp/slides/part_01/p1_ch00.aux)
 \openout1 = `p1_ch00.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 8.
@@ -978,7 +979,7 @@ LaTeX Font Info:    ... okay on input line 8.
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
 Package hyperref Info: Link coloring OFF on input line 8.
-(d:/A_IntroDL/latex/temp/slides/part_01/p1_ch00.out) (d:/A_IntroDL/latex/temp/slides/part_01/p1_ch00.out)
+(d:/A_IntroXX/B_IntroDL/latex/temp/slides/part_01/p1_ch00.out) (d:/A_IntroXX/B_IntroDL/latex/temp/slides/part_01/p1_ch00.out)
 \@outlinefile=\write5
 \openout5 = `p1_ch00.out'.
 
@@ -1097,24 +1098,23 @@ LaTeX Font Info:    Overwriting math alphabet `\mathsf' in version `bold'
 (Font)                  TU/lmss/b/n --> TU/lmss/b/n on input line 8.
 LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `bold'
 (Font)                  TU/lmtt/b/n --> TU/lmtt/b/n on input line 8.
- (d:/A_IntroDL/latex/temp/slides/part_01/p1_ch00.nav)
-LaTeX Font Info:    Trying to load font information for U+msa on input line 11.
+ (d:/A_IntroXX/B_IntroDL/latex/temp/slides/part_01/p1_ch00.nav) [1
+
+]
+LaTeX Font Info:    Trying to load font information for U+msa on input line 38.
  (c:/texlive/2026/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 11.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 38.
  (c:/texlive/2026/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
 LaTeX Font Info:    Font shape `TU/lmss/m/it' in size <10.95> not available
-(Font)              Font shape `TU/lmss/m/sl' tried instead on input line 11.
+(Font)              Font shape `TU/lmss/m/sl' tried instead on input line 38.
 LaTeX Font Info:    Font shape `TU/lmss/m/it' in size <8> not available
-(Font)              Font shape `TU/lmss/m/sl' tried instead on input line 11.
+(Font)              Font shape `TU/lmss/m/sl' tried instead on input line 38.
 LaTeX Font Info:    Font shape `TU/lmss/m/it' in size <6> not available
-(Font)              Font shape `TU/lmss/m/sl' tried instead on input line 11.
- [1
-
-]
+(Font)              Font shape `TU/lmss/m/sl' tried instead on input line 38.
 LaTeX Font Info:    Font shape `TU/lmss/m/it' in size <10> not available
 (Font)              Font shape `TU/lmss/m/sl' tried instead on input line 38.
 LaTeX Font Info:    Font shape `TU/lmss/m/it' in size <7> not available
@@ -1159,44 +1159,83 @@ LaTeX Font Info:    Font shape `TU/lmss/bx/it' in size <6> not available
 (Font)              Font shape `TU/lmss/bx/sl' tried instead on input line 38.
  [2
 
-]
-File: ../../figures/part_01/p1_ch01/neuron.pdf Graphic file (type pdf)
-<use ../../figures/part_01/p1_ch01/neuron.pdf>
-
-Overfull \vbox (14.94974pt too high) detected at line 51
- []
-
-[3
+] [3
 
 ]
-File: ../../figures/part_01/p1_ch01/perceptron_boundary.pdf Graphic file (type pdf)
-<use ../../figures/part_01/p1_ch01/perceptron_boundary.pdf>
+
+Package fontspec Info: 
+(fontspec)             Could not resolve font "FangSong/BI" (it probably
+(fontspec)             doesn't exist).
+
+
+Package fontspec Info: 
+(fontspec)             Could not resolve font "FangSong/B" (it probably
+(fontspec)             doesn't exist).
+
+
+Package fontspec Info: 
+(fontspec)             Could not resolve font "FangSong/I" (it probably
+(fontspec)             doesn't exist).
+
+
+Package fontspec Info: 
+(fontspec)             Font family 'FangSong(0)' created for font 'FangSong'
+(fontspec)             with options [Script={CJK}].
+(fontspec)              
+(fontspec)              This font family consists of the following NFSS
+(fontspec)             series/shapes:
+(fontspec)              
+(fontspec)             - 'normal' (m/n) with NFSS spec.:
+(fontspec)             <->"FangSong/OT:script=hani;language=dflt;"
+
+
+Package fontspec Info: 
+(fontspec)             Could not resolve font "KaiTi/BI" (it probably doesn't
+(fontspec)             exist).
+
+
+Package fontspec Info: 
+(fontspec)             Could not resolve font "KaiTi/B" (it probably doesn't
+(fontspec)             exist).
+
+
+Package fontspec Info: 
+(fontspec)             Could not resolve font "KaiTi/I" (it probably doesn't
+(fontspec)             exist).
+
+
+Package fontspec Info: 
+(fontspec)             Font family 'KaiTi(0)' created for font 'KaiTi' with
+(fontspec)             options [Script={CJK}].
+(fontspec)              
+(fontspec)              This font family consists of the following NFSS
+(fontspec)             series/shapes:
+(fontspec)              
+(fontspec)             - 'normal' (m/n) with NFSS spec.:
+(fontspec)             <->"KaiTi/OT:script=hani;language=dflt;"
+
  [4
 
-]
-File: ../../figures/part_01/p1_ch01/xor_problem.pdf Graphic file (type pdf)
-<use ../../figures/part_01/p1_ch01/xor_problem.pdf>
- [5
+] [5
 
-]
-File: ../../figures/part_01/p1_ch01/mlp_without_activation.pdf Graphic file (type pdf)
-<use ../../figures/part_01/p1_ch01/mlp_without_activation.pdf>
+] [6
 
-Overfull \vbox (12.02122pt too high) detected at line 94
- []
-
-[6
-
-]
-File: ../../figures/part_01/p1_ch01/mlp_with_activation.pdf Graphic file (type pdf)
-<use ../../figures/part_01/p1_ch01/mlp_with_activation.pdf>
-
-Overfull \vbox (17.83237pt too high) detected at line 102
- []
-
-[7
+] [7
 
 ] [8
+
+] [9
+
+] [10
+
+]
+LaTeX Font Info:    Font shape `TU/lmss/m/it' in size <14.4> not available
+(Font)              Font shape `TU/lmss/m/sl' tried instead on input line 135.
+ [11
+
+] [12
+
+] [13
 
 ]
 \tf@nav=\write6
@@ -1208,7 +1247,7 @@ Overfull \vbox (17.83237pt too high) detected at line 102
 \tf@snm=\write8
 \openout8 = `p1_ch00.snm'.
 
- (d:/A_IntroDL/latex/temp/slides/part_01/p1_ch00.aux)
+ (d:/A_IntroXX/B_IntroDL/latex/temp/slides/part_01/p1_ch00.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2022/07/14>
@@ -1217,12 +1256,12 @@ Package rerunfilecheck Info: File `p1_ch00.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 30526 strings out of 468168
- 686521 string characters out of 5436524
- 1143161 words of memory out of 5000000
- 58596 multiletter control sequences out of 15000+600000
- 642128 words of font info for 154 fonts, out of 8000000 for 9000
+ 30957 strings out of 468168
+ 699921 string characters out of 5436524
+ 1158835 words of memory out of 5000000
+ 59009 multiletter control sequences out of 15000+600000
+ 643769 words of font info for 172 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 142i,14n,137p,455b,900s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 142i,14n,137p,465b,1545s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on d:/A_IntroDL/latex/temp/slides/part_01/p1_ch00.xdv (8 pages, 156224 bytes).
+Output written on d:/A_IntroXX/B_IntroDL/latex/temp/slides/part_01/p1_ch00.xdv (13 pages, 228764 bytes).

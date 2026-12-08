@@ -1,0 +1,113 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== 配色规范（全书严格统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（输入历史 Token）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（特殊起止标记 <SOS>/<EOS> 与因果传递）
+\definecolor{orFillLight}{RGB}{253,240,224}  % 浅奶油杏（交叉熵损失节点）
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（自回归语言模型与预测分布）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红（目标序列 Token）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{neuFill}{RGB}{232,232,232}      % 浅银灰色
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arrIn/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=inLine},
+    arrOr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.85pt, draw=orLine},
+    arrHid/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=hidLine},
+    arrOut/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=outLine},
+    % Token 微胶囊样式
+    specbox/.style={rounded corners=2.6pt, draw=orLine, fill=orFillDark, line width=0.8pt, minimum height=0.52cm, minimum width=1.18cm, font=\scriptsize\bfseries, text=orLine!95!black},
+    inbox/.style={rounded corners=2.6pt, draw=inLine, fill=inFill, line width=0.75pt, minimum height=0.52cm, minimum width=1.18cm, font=\footnotesize\bfseries, text=inLine!95!black},
+    targbox/.style={rounded corners=2.6pt, draw=outLine, fill=outFill, line width=0.75pt, minimum height=0.52cm, minimum width=1.18cm, font=\footnotesize\bfseries, text=outLine!95!black},
+    % 预测分布框（自适应内容宽度，统一左右内边距）与损失节点样式
+    predbox/.style={rounded corners=2.8pt, draw=hidLine, fill=hidFill!45, line width=0.75pt, minimum height=0.52cm, inner xsep=6.5pt, font=\scriptsize, text=hidLine!95!black},
+    lossbox/.style={rounded corners=3pt, draw=orLine, fill=orFillLight, line width=0.8pt, minimum height=0.44cm, minimum width=0.92cm, font=\footnotesize\bfseries, text=orLine!95!black},
+    % 左侧层级导航标签
+    rowlbl/.style={font=\footnotesize\bfseries, anchor=east}
+  ]
+
+  % =========================================================================
+  % 【左侧层级导航标签】严格右对齐于 x = 0.25
+  % =========================================================================
+  \node[rowlbl, text=outLine]  at (0.25, 4.72) {Target Tokens};
+  \node[rowlbl, text=orLine]   at (0.25, 3.82) {Training Loss};
+  \node[rowlbl, text=hidLine]  at (0.25, 2.92) {Predictions};
+  \node[rowlbl, text=hidLine]  at (0.25, 1.76) {Language\\Model};
+  \node[rowlbl, text=inLine]   at (0.25, 0.60) {Input Tokens};
+
+  % =========================================================================
+  % 【第 3 层（基准定位层）：预测条件概率分布 Predictions】y = 2.92
+  % 四个框宽度随内容自适应，框间水平净间距严格统一为 0.42cm
+  % =========================================================================
+  \node[predbox, anchor=west] (p1) at (0.55, 2.92) {$P(\cdot \mid \langle\mathrm{SOS}\rangle)$};
+  \node[predbox, right=0.42cm of p1] (p2) {$P(\cdot \mid \langle\mathrm{SOS}\rangle, x_1)$};
+  \node[predbox, right=0.42cm of p2] (p3) {$P(\cdot \mid \langle\mathrm{SOS}\rangle, x_1, x_2)$};
+  \node[predbox, right=0.42cm of p3] (p4) {$P(\cdot \mid \langle\mathrm{SOS}\rangle, \ldots, x_3)$};
+
+  % 顶部错位说明标注（严格居中于整体内容区）
+  \node[font=\scriptsize\bfseries, text=neuLine!90!black] at ($(p1.west |- 0, 5.26)!0.5!(p4.east |- 0, 5.26)$) 
+    {1-Token Shift \ (Teacher Forcing)};
+
+  % =========================================================================
+  % 【第 1 层（底部）：输入序列 Input Tokens】y = 0.60（与各列预测框中心垂直对齐）
+  % =========================================================================
+  \node[specbox] (in1) at (p1 |- 0, 0.60) {$\langle\mathrm{SOS}\rangle$};
+  \node[inbox]   (in2) at (p2 |- 0, 0.60) {$x_1$};
+  \node[inbox]   (in3) at (p3 |- 0, 0.60) {$x_2$};
+  \node[inbox]   (in4) at (p4 |- 0, 0.60) {$x_3$};
+
+  \foreach \i in {1,...,4} {
+    \node[font=\scriptsize\bfseries, text=neuLine!85!black] at (p\i |- 0, 0.12) {$t=\i$};
+  }
+
+  % =========================================================================
+  % 【第 2 层：自回归语言模型 Autoregressive LM】y: 1.28 ~ 2.24（左右边缘与 p1/p4 齐平）
+  % =========================================================================
+  \draw[rounded corners=4pt, draw=hidLine, fill=hidFill!35, line width=0.85pt] 
+    (p1.west |- 0, 1.28) rectangle (p4.east |- 0, 2.24);
+  \node[font=\footnotesize\bfseries, text=hidLine] at ($(p1.west |- 0, 2.02)!0.5!(p4.east |- 0, 2.02)$) 
+    {Autoregressive Language Model};
+
+  % 内部因果隐藏状态节点 (h_1 -> h_2 -> h_3 -> h_4)
+  \foreach \i in {1,...,4} {
+    \draw[arrIn] (in\i.north) -- (p\i |- 0, 1.28);
+    \node[rounded corners=2.4pt, draw=hidLine, fill=hidFill!85, line width=0.75pt, minimum width=0.88cm, minimum height=0.40cm, font=\scriptsize\bfseries, text=hidLine] 
+      (h\i) at (p\i |- 0, 1.56) {$\mathbf{h}_{\i}$};
+    \draw[arrHid] (p\i |- 0, 2.24) -- (p\i.south);
+  }
+  \draw[arrOr] (h1.east) -- (h2.west);
+  \draw[arrOr] (h2.east) -- (h3.west);
+  \draw[arrOr] (h3.east) -- (h4.west);
+
+  % =========================================================================
+  % 【第 4 层：逐位置交叉熵训练损失 Training Loss】y = 3.82（箭头长 0.42cm）
+  % =========================================================================
+  \foreach \i in {1,...,4} {
+    \node[lossbox] (l\i) at (p\i |- 0, 3.82) {$\mathcal{L}_{\i}$};
+    \draw[arrOr] (p\i.north) -- (l\i.south);
+  }
+
+  % =========================================================================
+  % 【第 5 层（顶部）：错位真实目标序列 Target Tokens】y = 4.72（箭头长 0.42cm）
+  % =========================================================================
+  \node[targbox] (tg1) at (p1 |- 0, 4.72) {$x_1$};
+  \node[targbox] (tg2) at (p2 |- 0, 4.72) {$x_2$};
+  \node[targbox] (tg3) at (p3 |- 0, 4.72) {$x_3$};
+  \node[specbox] (tg4) at (p4 |- 0, 4.72) {$\langle\mathrm{EOS}\rangle$};
+
+  \foreach \i in {1,...,4} {
+    \draw[arrOut] (tg\i.south) -- (l\i.north);
+  }
+
+\end{tikzpicture}
+\end{document}

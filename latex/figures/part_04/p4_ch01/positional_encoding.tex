@@ -1,0 +1,106 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, calc}
+
+% ========== 配色规范（全书统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（起点向量端点）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿（起点向量）
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（目标向量端点）
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕（目标向量）
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（旋转扇区）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝（旋转角与箭头）
+\definecolor{neuLine}{RGB}{125,130,140}      % 中灰坐标线与单位圆
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    axis/.style={-{Stealth[length=2.2mm, width=1.5mm]}, line width=0.7pt, draw=neuLine},
+    vecIn/.style={-{Stealth[length=2.6mm, width=1.7mm]}, line width=1.2pt, draw=inLine},
+    vecOut/.style={-{Stealth[length=2.6mm, width=1.7mm]}, line width=1.2pt, draw=orLine},
+    rotArc/.style={-{Stealth[length=2.0mm, width=1.5mm]}, line width=1.0pt, draw=hidLine}
+  ]
+
+  % 统一参数设定
+  \def\R{2.4}           % 单位圆半径
+  \def\rArc{1.35}       % 旋转弧线半径
+  \coordinate (O1) at (0, 0);       % 左图中心
+  \coordinate (O2) at (8.6, 0);     % 右图中心（加大间距至 8.6cm）
+
+  % ================================================================
+  % 【左图】Initial Position: pos -> pos + k
+  % ================================================================
+  \def\angA{68}
+  \def\angB{22}
+
+  % 1. 坐标轴与单位圆
+  \draw[axis] ($(O1)+(-2.8, 0)$) -- ($(O1)+(3.1, 0)$) node[right=2pt, font=\footnotesize] {$\text{Dim } 2i \; [\sin]$};
+  \draw[axis] ($(O1)+(0, -2.7)$) -- ($(O1)+(0, 2.7)$) node[above=2pt, font=\footnotesize] {$\text{Dim } 2i{+}1 \; [\cos]$};
+  \draw[line width=0.7pt, draw=neuLine!50, dashed] (O1) circle (\R);
+  
+  \node[font=\footnotesize, text=neuLine, anchor=north east] at ($(O1)+(-0.06, -0.06)$) {$O$};
+  \node[font=\scriptsize, text=neuLine!70, anchor=south east] at ($(O1)+(-1.65, 1.65)$) {$r=1$};
+
+  % 2. 旋转扇区填充 (顺时针: 68° -> 22°)
+  \fill[hidFill, opacity=0.4] (O1) -- ($(O1)+(\angA:\R)$) arc (\angA:\angB:\R) -- cycle;
+
+  % 3. 旋转方向弧线与角度标记
+  \draw[rotArc] ($(O1)+(\angA:\rArc)$) arc (\angA:\angB:\rArc);
+  \node[font=\footnotesize\bfseries, text=hidLine, anchor=south west] 
+    at ($(O1)+(45:1.45)$) {$\Delta\theta = \omega_i k$};
+
+  % 4. 起始向量 u_i(pos)
+  \draw[vecIn] (O1) -- ($(O1)+(\angA:\R)$);
+  \filldraw[fill=inFill, draw=inLine, line width=1pt] ($(O1)+(\angA:\R)$) circle (2.2pt);
+  \node[font=\small\bfseries, text=inLine, anchor=south west] 
+    at ($(O1)+(\angA:\R)$) {$\mathbf{u}_i(pos)$};
+
+  % 5. 目标向量 u_i(pos + k)
+  \draw[vecOut] (O1) -- ($(O1)+(\angB:\R)$);
+  \filldraw[fill=orFillDark, draw=orLine, line width=1pt] ($(O1)+(\angB:\R)$) circle (2.2pt);
+  \node[font=\small\bfseries, text=orLine, anchor=west] 
+    at ($(O1)+(\angB:\R)+(0.08, 0.02)$) {$\mathbf{u}_i(pos+k)$};
+
+  % 6. 子图标题（放于图片正下方）
+  \node[font=\normalsize\bfseries] at ($(O1)+(0, -3.35)$) {Initial Position};
+
+  % ================================================================
+  % 【右图】Shifted Position: pos' -> pos' + k
+  % ================================================================
+  \def\angC{145}
+  \def\angD{99}
+
+  % 1. 坐标轴与单位圆
+  \draw[axis] ($(O2)+(-2.8, 0)$) -- ($(O2)+(3.1, 0)$) node[right=2pt, font=\footnotesize] {$\text{Dim } 2i \; [\sin]$};
+  \draw[axis] ($(O2)+(0, -2.7)$) -- ($(O2)+(0, 2.7)$) node[above=2pt, font=\footnotesize] {$\text{Dim } 2i{+}1 \; [\cos]$};
+  \draw[line width=0.7pt, draw=neuLine!50, dashed] (O2) circle (\R);
+  
+  \node[font=\footnotesize, text=neuLine, anchor=north east] at ($(O2)+(-0.06, -0.06)$) {$O$};
+  \node[font=\scriptsize, text=neuLine!70, anchor=south west] at ($(O2)+(1.65, 1.65)$) {$r=1$};
+
+  % 2. 旋转扇区填充 (顺时针: 145° -> 99°, 跨度严格为 46°)
+  \fill[hidFill, opacity=0.4] (O2) -- ($(O2)+(\angC:\R)$) arc (\angC:\angD:\R) -- cycle;
+
+  % 3. 旋转方向弧线与角度标记
+  \draw[rotArc] ($(O2)+(\angC:\rArc)$) arc (\angC:\angD:\rArc);
+  \node[font=\footnotesize\bfseries, text=hidLine, anchor=south east] 
+    at ($(O2)+(112:1.45)$) {$\Delta\theta = \omega_i k$};
+
+  % 4. 起始向量 u_i(pos')
+  \draw[vecIn] (O2) -- ($(O2)+(\angC:\R)$);
+  \filldraw[fill=inFill, draw=inLine, line width=1pt] ($(O2)+(\angC:\R)$) circle (2.2pt);
+  \node[font=\small\bfseries, text=inLine, anchor=south east] 
+    at ($(O2)+(\angC:\R)+(-0.05, 0.02)$) {$\mathbf{u}_i(pos')$};
+
+  % 5. 目标向量 u_i(pos' + k)
+  \draw[vecOut] (O2) -- ($(O2)+(\angD:\R)$);
+  \filldraw[fill=orFillDark, draw=orLine, line width=1pt] ($(O2)+(\angD:\R)$) circle (2.2pt);
+  \node[font=\small\bfseries, text=orLine, anchor=south east] 
+    at ($(O2)+(\angD:\R)+(-0.05, 0.08)$) {$\mathbf{u}_i(pos'+k)$};
+
+  % 6. 子图标题（放于图片正下方）
+  \node[font=\normalsize\bfseries] at ($(O2)+(0, -3.35)$) {Shifted Position};
+
+\end{tikzpicture}
+\end{document}

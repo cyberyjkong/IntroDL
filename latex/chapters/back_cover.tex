@@ -3,16 +3,55 @@
 \makeatletter
 
 % ============================================================
-% 1. 倒数第二页：延伸阅读
+% 1. 后记
 % ============================================================
-\clearpage
+
 \cleardoublepage
+\unnumberedchapter{后记}
+
+至此，本书的全部内容已经介绍完毕。
+
+从最初的感知机模型出发，我们逐步学习了人工神经网络的基本原理、反向传播算法以及模型的优化与泛化方法，并进一步探索了神经网络在计算机视觉和自然语言处理领域中的应用，最终认识了Transformer、BERT和GPT等经典模型。
+
+当然，作为一本深度学习入门教程，本书所介绍的内容只是深度学习知识体系的一部分。在掌握基本原理之后，建议读者进一步开展代码实践，尝试独立实现书中介绍的经典模型，并结合实际实验加深对相关理论的理解。此外，如果希望继续深入学习，也可以参考以下书籍与公开课程：
+
+\begin{itemize}
+    \item \href{https://www.deeplearningbook.org/}{\textbf{《深度学习》（\textit{Deep Learning}）}}：由Ian Goodfellow、Yoshua Bengio和Aaron Courville合著，系统介绍深度学习的数学基础、核心理论与经典算法。
+    \item \href{https://zh.d2l.ai/}{\textbf{《动手学深度学习》（\textit{Dive into Deep Learning}）}}：将数学原理、模型架构与代码实现相结合，适合进一步开展深度学习的编程实践。
+    \item \href{https://cs231n.stanford.edu/}{\textbf{Stanford CS231n}}：\textit{Deep Learning for Computer Vision}，深入学习计算机视觉领域的理论、模型与方法。
+    \item \href{https://web.stanford.edu/class/cs224n/}{\textbf{Stanford CS224N}}：\textit{Natural Language Processing with Deep Learning}，深入学习自然语言处理领域的理论与模型。
+    \item \href{https://cs336.stanford.edu/}{\textbf{Stanford CS336}}：\textit{Language Modeling from Scratch}，系统学习大语言模型的数据处理、架构设计、模型训练与评估。
+\end{itemize}
+
+除了上述书籍与课程，本书中引用的原始论文也是值得进一步阅读的学习资料。希望读者在具备一定的理论基础之后，能够尝试阅读原始论文，了解研究者是如何发现问题、提出方法并验证其有效性的。
+
+本书的结束并不意味着深度学习之旅的结束，而是进一步学习与探索的开始。希望本书能够为读者打下扎实的理论基础，也希望我们在今后的学习与研究中，始终保持对知识的好奇与独立思考的习惯。
+
+\textbf{共勉。}
+
+\vspace{1cm}
+\begin{flushright}
+    \textbf{偷书的孔乙己} \\
+    \textit{\the\year 年于天津}
+\end{flushright}
+
+% ============================================================
+% 2. 支持与赞赏
+% ============================================================
+
+% 确保支持与赞赏页位于奇数页
+\cleardoublepage
+\ifodd\value{page}\else
+    \thispagestyle{empty}
+    \hbox{}
+    \newpage
+\fi
+
 \thispagestyle{empty}
 \pagestyle{empty}
 
 \begin{center}
     \vspace*{2.5cm}
-
     \begin{tcolorbox}[
         enhanced,
         width=0.88\textwidth,
@@ -21,51 +60,67 @@
         boxrule=1pt,
         arc=8pt,
         left=25pt, right=25pt, top=30pt, bottom=30pt,
-        title={\Large\bfseries\color{white}延伸阅读},
+        title={\Large\bfseries\color{white} 支持与赞赏},
         colbacktitle=purple!85!black,
         attach boxed title to top center={yshift=-4mm},
         boxed title style={sharp corners=south, arc=3pt, boxrule=0.5pt}
     ]
+        \centering
         \vspace{0.2cm}
 
         \begin{minipage}{\linewidth}
             \small\color{black!80}
             \setlength{\parindent}{2em}
-            \setlength{\parskip}{0.8em}
+            \setlength{\parskip}{0.85em}
 
-            本书作为一本深度学习入门教程，主要介绍深度学习的基本原理与经典模型。如果您希望在此基础上继续深入学习，推荐参考以下书籍与公开课程：
+            本书是作者在学习深度学习的过程中独立整理与撰写的一份学习资料。从资料查阅、内容编写、公式推导，到图形绘制、排版与校对，作者在这一过程中投入了大量的时间与精力，希望能够将自己的理解与思考分享给更多的读者。
 
-            \begin{itemize}
-                \setlength{\itemsep}{0.8em}
-                \setlength{\parsep}{0pt}
-                \setlength{\topsep}{0.3em}
+            如果本书对您的学习有所帮助，并且您愿意支持作者后续的内容更新与开源工作，欢迎通过下方的二维码给予作者赞赏。您的每一份支持，都是对作者的鼓励，也是持续创作与分享的动力。
 
-                \item \href{https://www.deeplearningbook.org/}{\textbf{《深度学习》（Deep Learning）}}：由Ian Goodfellow、Yoshua Bengio和Aaron Courville合著，系统介绍深度学习的数学基础、核心理论与经典算法。
-
-                \item \href{https://zh.d2l.ai/}{\textbf{《动手学深度学习》（Dive into Deep Learning）}}：将数学原理、模型架构与代码实现相结合，适合进一步开展深度学习的编程实践。
-
-                \item \href{https://cs231n.stanford.edu/}{\textbf{Stanford CS231n}}：\textit{Deep Learning for Computer Vision}，深入学习计算机视觉领域的理论、模型与方法。
-
-                \item \href{https://web.stanford.edu/class/cs224n/}{\textbf{Stanford CS224N}}：\textit{Natural Language Processing with Deep Learning}，深入学习自然语言处理的经典模型与前沿技术。
-
-                \item \href{https://cs336.stanford.edu/}{\textbf{Stanford CS336}}：\textit{Language Modeling from Scratch}，系统学习大语言模型的数据处理、架构设计、模型训练与评估。
-            \end{itemize}
-
-            深度学习入门并不是学习的终点，而是探索更多理论、模型与算法的起点。希望本书能够为您的后续学习打下坚实的基础。
-
+            赞赏完全出于自愿。本书将继续免费开放，您的阅读、分享以及提出的意见与建议，同样是对作者的支持。
         \end{minipage}
+
+        \vspace{1.2cm}
+
+        % 左侧：微信收款码
+        \begin{minipage}[t]{0.45\linewidth}
+            \centering
+            \parbox[c][5cm][c]{\linewidth}{
+                \centering
+                \includegraphics[width=0.95\linewidth, height=5cm, keepaspectratio]{./figures/back_cover/wechat_pay.png}
+            }
+            \vspace{0.4cm}
+            {\normalsize\bfseries\color{black!80} 微信支付\par}
+            \vspace{0.1cm}
+            {\small\color{gray}\textit{WeChat Pay}\par}
+        \end{minipage}
+        \hfill
+        % 右侧：支付宝收款码
+        \begin{minipage}[t]{0.45\linewidth}
+            \centering
+            \parbox[c][5cm][c]{\linewidth}{
+                \centering
+                \includegraphics[width=0.95\linewidth, height=5cm, keepaspectratio]{./figures/back_cover/ali_pay.png}
+            }
+            \vspace{0.4cm}
+            {\normalsize\bfseries\color{black!80} 支付宝\par}
+            \vspace{0.1cm}
+            {\small\color{gray}\textit{Alipay}\par}
+        \end{minipage}
+
+        \vspace{1cm}
+        {\color{purple!60}\rule{0.35\linewidth}{0.5pt}\par}
+        \vspace{0.4cm}
+        {\small\bfseries\color{black!80} 感谢您的阅读与支持！\par}
+        \vspace{0.2cm}
+        {\footnotesize\color{gray}\textit{Thank You for Your Support.}\par}
     \end{tcolorbox}
 \end{center}
 
-\vfill
-\begin{center}
-    {\color{gray!60}\rule{0.4\textwidth}{0.4pt}}\\
-    {\small\color{gray!80} 感谢您的阅读，祝您学习愉快！}
-\end{center}
+% ============================================================
+% 3. 封底
+% ============================================================
 
-% ============================================================
-% 2. 最后一页：封底
-% ============================================================
 \clearpage
 \thispagestyle{empty}
 \ifodd\value{page}\hbox{}\newpage\thispagestyle{empty}\fi
