@@ -1,0 +1,279 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz, amsmath, amssymb, xcolor}
+\usetikzlibrary{arrows.meta, calc, decorations.pathreplacing}
+
+% ========== 全书统一配色规范 ==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙
+\definecolor{orLine}{RGB}{210,115,20}        % 亮琥珀橙（感受野棱柱高亮）
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（卷积核）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红（输出特征图与嵌入矩阵）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色
+
+% ========== 真实 RGB 三通道分量配色 ==========
+\definecolor{rSkyTop}{RGB}{118, 0, 0}
+\definecolor{rSkyBot}{RGB}{214, 0, 0}
+\definecolor{rSunFill}{RGB}{255, 0, 0}
+\definecolor{rSunGlow}{RGB}{255, 0, 0}
+\definecolor{rCloud}{RGB}{255, 0, 0}
+\definecolor{rMtnFar}{RGB}{116, 0, 0}
+\definecolor{rMtnNear}{RGB}{86, 0, 0}
+\definecolor{rSnowCap}{RGB}{246, 0, 0}
+\definecolor{rLakeTop}{RGB}{110, 0, 0}
+\definecolor{rLakeBot}{RGB}{74, 0, 0}
+\definecolor{rHillBack}{RGB}{134, 0, 0}
+\definecolor{rHillFront}{RGB}{98, 0, 0}
+\definecolor{rTreeDark}{RGB}{52, 0, 0}
+\definecolor{rTreeMid}{RGB}{68, 0, 0}
+\definecolor{rTrunkCol}{RGB}{112, 0, 0}
+\definecolor{rWave}{RGB}{255, 0, 0}
+
+\definecolor{gSkyTop}{RGB}{0, 178, 0}
+\definecolor{gSkyBot}{RGB}{0, 238, 0}
+\definecolor{gSunFill}{RGB}{0, 224, 0}
+\definecolor{gSunGlow}{RGB}{0, 241, 0}
+\definecolor{gCloud}{RGB}{0, 255, 0}
+\definecolor{gMtnFar}{RGB}{0, 144, 0}
+\definecolor{gMtnNear}{RGB}{0, 116, 0}
+\definecolor{gSnowCap}{RGB}{0, 250, 0}
+\definecolor{gLakeTop}{RGB}{0, 174, 0}
+\definecolor{gLakeBot}{RGB}{0, 142, 0}
+\definecolor{gHillBack}{RGB}{0, 194, 0}
+\definecolor{gHillFront}{RGB}{0, 168, 0}
+\definecolor{gTreeDark}{RGB}{0, 114, 0}
+\definecolor{gTreeMid}{RGB}{0, 136, 0}
+\definecolor{gTrunkCol}{RGB}{0, 82, 0}
+\definecolor{gWave}{RGB}{0, 255, 0}
+
+\definecolor{bSkyTop}{RGB}{0, 0, 232}
+\definecolor{bSkyBot}{RGB}{0, 0, 252}
+\definecolor{bSunFill}{RGB}{0, 0, 118}
+\definecolor{bSunGlow}{RGB}{0, 0, 184}
+\definecolor{bCloud}{RGB}{0, 0, 255}
+\definecolor{bMtnFar}{RGB}{0, 0, 178}
+\definecolor{bMtnNear}{RGB}{0, 0, 154}
+\definecolor{bSnowCap}{RGB}{0, 0, 255}
+\definecolor{bLakeTop}{RGB}{0, 0, 214}
+\definecolor{bLakeBot}{RGB}{0, 0, 188}
+\definecolor{bHillBack}{RGB}{0, 0, 118}
+\definecolor{bHillFront}{RGB}{0, 0, 92}
+\definecolor{bTreeDark}{RGB}{0, 0, 64}
+\definecolor{bTreeMid}{RGB}{0, 0, 78}
+\definecolor{bTrunkCol}{RGB}{0, 0, 58}
+\definecolor{bWave}{RGB}{0, 0, 255}
+
+\definecolor{rBorder}{RGB}{155, 32, 32}
+\definecolor{gBorder}{RGB}{32, 118, 32}
+\definecolor{bBorder}{RGB}{32, 58, 155}
+
+% ========== 单通道松树与风景绘制宏 ==========
+\newcommand{\pineTreeCh}[4]{%
+  \begin{scope}[shift={(#2, #3)}, scale=#4]
+    \fill[#1TrunkCol] (-0.06, 0) rectangle (0.06, 0.28);
+    \fill[#1TreeDark] (-0.34, 0.24) -- (0, 0.74) -- (0.34, 0.24) -- cycle;
+    \fill[#1TreeMid]  (-0.27, 0.52) -- (0, 0.98) -- (0.27, 0.52) -- cycle;
+    \fill[#1TreeDark] (-0.20, 0.78) -- (0, 1.20) -- (0.20, 0.78) -- cycle;
+  \end{scope}
+}
+
+\newcommand{\drawLandscapeCh}[1]{%
+  \shade[top color=#1SkyTop, bottom color=#1SkyBot] (0, 2.30) rectangle (6, 6);
+  \fill[#1SunGlow, opacity=0.55] (4.65, 4.85) circle (0.62);
+  \fill[#1SunFill] (4.65, 4.85) circle (0.40);
+  \begin{scope}[fill=#1Cloud, opacity=0.88]
+    \fill (1.05, 4.85) circle (0.22);
+    \fill (1.32, 4.92) circle (0.28);
+    \fill (1.62, 4.86) circle (0.21);
+    \fill (1.05, 4.64) rectangle (1.62, 4.86);
+    \fill (2.75, 5.25) circle (0.17);
+    \fill (2.98, 5.30) circle (0.22);
+    \fill (3.20, 5.24) circle (0.16);
+    \fill (2.75, 5.08) rectangle (3.20, 5.24);
+  \end{scope}
+  \fill[#1MtnFar] (2.90, 2.35) -- (4.65, 3.85) -- (6.30, 2.35) -- cycle;
+  \fill[#1SnowCap] (4.65, 3.85) -- (4.07, 3.35) -- (4.35, 3.22) -- (4.65, 3.36) -- (4.95, 3.23) -- (5.20, 3.35) -- cycle;
+  \fill[#1MtnNear] (0.60, 2.35) -- (2.60, 4.30) -- (4.50, 2.35) -- cycle;
+  \fill[#1SnowCap] (2.60, 4.30) -- (1.98, 3.70) -- (2.25, 3.55) -- (2.55, 3.72) -- (2.88, 3.56) -- (3.18, 3.70) -- cycle;
+  \shade[top color=#1LakeTop, bottom color=#1LakeBot] (0, 1.05) rectangle (6, 2.35);
+  \fill[#1SunFill, opacity=0.32] (4.65, 1.85) ellipse (0.55 and 0.14);
+  \fill[#1SunFill, opacity=0.22] (4.65, 1.55) ellipse (0.38 and 0.09);
+  \draw[#1Wave, opacity=0.45, line width=0.65pt] (0.75, 2.02) -- (1.85, 2.02);
+  \draw[#1Wave, opacity=0.40, line width=0.65pt] (2.40, 1.78) -- (3.65, 1.78);
+  \draw[#1Wave, opacity=0.35, line width=0.65pt] (1.30, 1.48) -- (2.55, 1.48);
+  \fill[#1HillBack] (0, 0) -- (0, 1.25) .. controls (1.8, 1.55) and (3.6, 1.15) .. (6, 1.42) -- (6, 0) -- cycle;
+  \fill[#1HillFront] (0, 0) -- (0, 0.92) .. controls (2.2, 0.72) and (4.1, 1.22) .. (6, 0.98) -- (6, 0) -- cycle;
+  \pineTreeCh{#1}{0.68}{0.78}{0.95}
+  \pineTreeCh{#1}{1.28}{0.72}{0.75}
+  \pineTreeCh{#1}{5.22}{0.86}{0.88}
+}
+
+% ========== 通用带网格平板宏 ==========
+\newcommand{\gridplate}[5]{% #1=x, #2=y, #3=格子数, #4=格长, #5=颜色前缀
+  \fill[#5Fill] (#1,#2) rectangle (#1+#3*#4, #2+#3*#4);
+  \draw[step=#4, #5Line!45, line width=.35pt, shift={(#1,#2)}] (0,0) grid (#3*#4, #3*#4);
+  \draw[#5Line, line width=.6pt] (#1,#2) rectangle (#1+#3*#4, #2+#3*#4);
+}
+
+% ========== 单个 3D 卷积核绘制宏 (#1=正面左下角x, #2=正面左下角y) ==========
+\newcommand{\convkernel}[2]{%
+  \foreach \i in {2,1,0} {
+    \fill[hidFill] ({#1 + \i*0.12}, {#2 + \i*0.12}) rectangle ({#1 + \i*0.12 + 0.52}, {#2 + \i*0.12 + 0.52});
+    \draw[hidLine!70, line width=.45pt] ({#1 + \i*0.12}, {#2 + \i*0.12}) rectangle ({#1 + \i*0.12 + 0.52}, {#2 + \i*0.12 + 0.52});
+  }
+  \draw[hidLine, line width=.8pt] (#1, {#2 + 0.52}) -- ({#1 + 0.24}, {#2 + 0.76}) -- ({#1 + 0.76}, {#2 + 0.76}) -- ({#1 + 0.52}, {#2 + 0.52}) -- cycle;
+  \draw[hidLine, line width=.8pt] ({#1 + 0.52}, {#2 + 0.52}) -- ({#1 + 0.76}, {#2 + 0.76}) -- ({#1 + 0.76}, {#2 + 0.24}) -- ({#1 + 0.52}, #2) -- cycle;
+  \draw[hidLine, line width=1.0pt] (#1, #2) rectangle ({#1 + 0.52}, {#2 + 0.52});
+}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small, line join=round, line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center}
+  ]
+
+  % 1. 输入特征图：RGB 三通道图像 H x W x C (4 x 4 网格，每格 P x P)
+  \pgfmathsetmacro{\imgSize}{2.80}
+  \pgfmathsetmacro{\imgScale}{\imgSize / 6.0}
+  \pgfmathsetmacro{\dx}{0.18}
+  \pgfmathsetmacro{\dy}{0.18}
+  \pgfmathsetmacro{\pCell}{\imgSize / 4.0} % 0.70cm
+
+  \foreach \idx/\ch in {2/b, 1/g, 0/r} {
+    \pgfmathsetmacro{\ox}{\idx * \dx}
+    \pgfmathsetmacro{\oy}{\idx * \dy}
+    \begin{scope}
+      \clip (\ox, \oy) rectangle ++(\imgSize, \imgSize);
+      \begin{scope}[shift={(\ox, \oy)}, scale=\imgScale]
+        \drawLandscapeCh{\ch}
+      \end{scope}
+      % 4 x 4 分块网格线
+      \foreach \i in {1, 2, 3} {
+        \pgfmathsetmacro{\pos}{\i * \pCell}
+        \draw[white, opacity=0.82, line width=0.65pt] ({\ox + \pos}, \oy) -- ({\ox + \pos}, {\oy + \imgSize});
+        \draw[white, opacity=0.82, line width=0.65pt] (\ox, {\oy + \pos}) -- ({\ox + \imgSize}, {\oy + \pos});
+      }
+    \end{scope}
+    \draw[line width=0.6pt, draw=\ch Border] (\ox, \oy) rectangle ++(\imgSize, \imgSize);
+  }
+
+  % 左上角第一个 P x P x C 图像块透空感受野棱柱
+  \draw[white, dashed, line width=1.4pt]
+    (0.70, 2.10) -- (1.06, 2.46)
+    (1.06, 2.46) -- (1.06, 3.16)
+    (0.36, 2.46) -- (1.06, 2.46)
+    (0.00, 2.10) -- (0.36, 2.46) -- (0.36, 3.16);
+  \draw[orLine, dashed, line width=0.85pt]
+    (0.70, 2.10) -- (1.06, 2.46)
+    (1.06, 2.46) -- (1.06, 3.16)
+    (0.36, 2.46) -- (1.06, 2.46)
+    (0.00, 2.10) -- (0.36, 2.46) -- (0.36, 3.16);
+
+  \draw[white, line width=1.6pt]
+    (0.00, 2.80) -- (0.36, 3.16) -- (1.06, 3.16)
+    (0.70, 2.80) -- (1.06, 3.16)
+    (0.00, 2.10) rectangle (0.70, 2.80);
+  \draw[orLine, line width=1.0pt]
+    (0.00, 2.80) -- (0.36, 3.16) -- (1.06, 3.16)
+    (0.70, 2.80) -- (1.06, 3.16);
+  \draw[orLine, line width=1.0pt] (0.00, 2.10) rectangle (0.70, 2.80);
+
+  % 图像块边长 P 标注
+  \draw[decorate, decoration={brace, amplitude=2.2pt}, draw=orLine, line width=0.7pt]
+    (-0.06, 2.10) -- (-0.06, 2.80) node[midway, left=3pt, font=\scriptsize\bfseries, text=orLine] {$P$};
+  \draw[decorate, decoration={brace, amplitude=2.2pt}, draw=orLine, line width=0.7pt]
+    (0.36, 3.22) -- (1.06, 3.22) node[midway, above=3pt, font=\scriptsize\bfseries, text=orLine] {$P$};
+
+  % 2. 卷积运算符 (*)   拉宽左右间距，垂直居中于 y = 1.58
+  \node[font=\Huge] at (4.02, 1.58) {$\ast$};
+
+  % 3. 卷积核纵列（整体对称于 y = 1.58，水平中心 x = 5.26）
+  \node[font=\scriptsize\bfseries, text=hidLine] at (5.26, 3.66) {$\text{stride} = P$};
+  \convkernel{4.88}{2.52}
+  \convkernel{4.88}{1.38}
+  \node[font=\small\bfseries, text=hidLine] at (5.20, 1.10) {$\vdots$};
+  \convkernel{4.88}{-0.12}
+  \node[font=\small\bfseries, text=hidLine] at (5.26, -0.40) {$\times D$};
+
+  % 4. 等号 (=)   拉宽左右间距，垂直居中于 y = 1.58
+  \node[font=\Huge] at (6.62, 1.58) {$=$};
+
+  % 5. 卷积输出特征图：(H/P) x (W/P) x D
+  \pgfmathsetmacro{\fmX}{8.08}
+  \pgfmathsetmacro{\fmY}{0.27}
+  \pgfmathsetmacro{\fmStep}{0.48}
+
+  \foreach \i in {5,4,...,0} {
+    \gridplate{\fmX + \i*0.14}{\fmY + \i*0.14}{4}{\fmStep}{out}
+  }
+
+  % 高亮左上角 1 x 1 x D 跨通道特征柱
+  \draw[outLine, dashed, line width=.8pt]
+    ({\fmX + \fmStep}, {\fmY + 3*\fmStep}) -- ({\fmX + \fmStep + 0.70}, {\fmY + 3*\fmStep + 0.70})
+    ({\fmX + \fmStep + 0.70}, {\fmY + 3*\fmStep + 0.70}) -- ({\fmX + \fmStep + 0.70}, {\fmY + 4*\fmStep + 0.70})
+    ({\fmX + 0.70}, {\fmY + 3*\fmStep + 0.70}) -- ({\fmX + \fmStep + 0.70}, {\fmY + 3*\fmStep + 0.70})
+    ({\fmX}, {\fmY + 3*\fmStep}) -- ({\fmX + 0.70}, {\fmY + 3*\fmStep + 0.70}) -- ({\fmX + 0.70}, {\fmY + 4*\fmStep + 0.70});
+
+  \draw[outLine, line width=.95pt]
+    ({\fmX}, {\fmY + 4*\fmStep}) -- ({\fmX + 0.70}, {\fmY + 4*\fmStep + 0.70}) -- ({\fmX + \fmStep + 0.70}, {\fmY + 4*\fmStep + 0.70})
+    ({\fmX + \fmStep}, {\fmY + 4*\fmStep}) -- ({\fmX + \fmStep + 0.70}, {\fmY + 4*\fmStep + 0.70});
+
+  \fill[outFill!95] (\fmX, {\fmY + 3*\fmStep}) rectangle ({\fmX + \fmStep}, {\fmY + 4*\fmStep});
+  \draw[outLine, line width=1.0pt] (\fmX, {\fmY + 3*\fmStep}) rectangle ({\fmX + \fmStep}, {\fmY + 4*\fmStep});
+
+  % 特征图维度标注
+  \node[font=\footnotesize, text=outLine, anchor=east] at ({\fmX - 0.12}, {\fmY + 2*\fmStep}) {$\dfrac{H}{P}$};
+  \node[font=\footnotesize, text=outLine, anchor=north] at ({\fmX + 2*\fmStep}, {\fmY - 0.10}) {$\dfrac{W}{P}$};
+  \node[font=\footnotesize\bfseries, text=outLine, anchor=south east] at ({\fmX + 0.30}, {\fmY + 4*\fmStep + 0.38}) {$D$};
+
+  % 6. 空间维度展平箭头 (Flatten Spatial)
+  \draw[-{Stealth[length=2.3mm, width=1.8mm]}, line width=1.0pt, draw=outLine]
+    (11.04, 1.58) -- (12.60, 1.58)
+    node[midway, above=4.5pt, font=\scriptsize\bfseries, text=outLine] {Flatten}
+    node[midway, below=4.5pt, font=\scriptsize, text=neuLine] {Spatial};
+
+  % 7. 最终输出：旋转 90 度后的嵌入矩阵 (D 行 x N 列，N = H/P x W/P)
+  \pgfmathsetmacro{\matX}{12.94}
+  \pgfmathsetmacro{\matY}{0.62}
+  \pgfmathsetmacro{\cellW}{0.32}
+  \pgfmathsetmacro{\cellH}{0.32}
+
+  % 6行 (D) x 7列 (N = H/P x W/P)
+  \foreach \c in {0,...,6} {
+    \pgfmathsetmacro{\cx}{\matX + \c*\cellW}
+    \ifnum\c=0
+      % 最左侧第1列对应左上角图块嵌入向量 e_1
+      \fill[outFill!95] (\cx, \matY) rectangle ({\cx + \cellW}, {\matY + 6*\cellH});
+    \else
+      \ifnum\c=4
+        % 省略列
+        \fill[outFill!20] (\cx, \matY) rectangle ({\cx + \cellW}, {\matY + 6*\cellH});
+      \else
+        \fill[outFill!45] (\cx, \matY) rectangle ({\cx + \cellW}, {\matY + 6*\cellH});
+      \fi
+    \fi
+
+    \ifnum\c=4
+      \node[font=\scriptsize\bfseries, text=outLine] at ({\cx + 0.5*\cellW}, {\matY + 3*\cellH}) {$\cdots$};
+    \else
+      \foreach \r in {1,...,5} {
+        \draw[outLine!45, line width=.35pt] (\cx, {\matY + \r*\cellH}) -- ({\cx + \cellW}, {\matY + \r*\cellH});
+      }
+    \fi
+    \draw[outLine!55, line width=.4pt] (\cx, \matY) -- (\cx, {\matY + 6*\cellH});
+  }
+  \draw[outLine, line width=.85pt] (\matX, \matY) rectangle ({\matX + 7*\cellW}, {\matY + 6*\cellH});
+
+  % 框出最左侧第一列（线宽 1.0pt，与左侧卷积框一致）
+  \draw[outLine, line width=1.0pt] (\matX, \matY) rectangle ({\matX + \cellW}, {\matY + 6*\cellH});
+
+  % 矩阵维度标注
+  \node[font=\footnotesize, text=outLine, anchor=south] at ({\matX + 3.5*\cellW}, {\matY + 6*\cellH + 0.18})
+    {$N = \dfrac{H}{P} \times \dfrac{W}{P}$};
+  \node[font=\footnotesize\bfseries, text=outLine, anchor=west] at ({\matX + 7*\cellW + 0.12}, {\matY + 3*\cellH})
+    {$D$};
+
+\end{tikzpicture}
+\end{document}

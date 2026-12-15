@@ -1,0 +1,180 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== Unified Color Palette (Consistent Across All Figures) ==========
+\definecolor{winBlueFill}{RGB}{176,204,232}  % Soft sky blue (top-left group)
+\definecolor{inFill}{RGB}{183,224,177}       % Soft sage green (top-right group)
+\definecolor{orFillDark}{RGB}{246,211,164}   % Warm apricot (bottom-left group)
+\definecolor{hidFill}{RGB}{199,203,243}      % Lavender purple (bottom-right group)
+\definecolor{lnBox}{RGB}{210,224,242}        % LN block fill
+\definecolor{linBox}{RGB}{246,216,174}       % Linear block fill
+\definecolor{darkOrange}{RGB}{185,115,35}    % Linear border
+\definecolor{darkBlue}{RGB}{52,108,165}      % LN border
+
+% ========== Macro: Single 2x2-Grouped Sheet (#1=w, #2=isFront 1/0) ==========
+\newcommand{\drawTwoByTwoSheet}[2]{%
+  \pgfmathsetmacro{\halfW}{#1 / 2.0}%
+  \fill[winBlueFill] (0, \halfW) rectangle (\halfW, #1);
+  \fill[inFill]      (\halfW, \halfW) rectangle (#1, #1);
+  \fill[orFillDark]  (0, 0) rectangle (\halfW, \halfW);
+  \fill[hidFill]     (\halfW, 0) rectangle (#1, \halfW);
+  \ifnum#2=1
+    \draw[black!92, line width=1.35pt] (0, 0) rectangle (#1, #1);
+    \draw[black!92, line width=1.35pt] (\halfW, 0) -- (\halfW, #1);
+    \draw[black!92, line width=1.35pt] (0, \halfW) -- (#1, \halfW);
+  \else
+    \draw[black!78, line width=0.8pt] (0, 0) rectangle (#1, #1);
+    \draw[black!65, line width=0.6pt] (\halfW, 0) -- (\halfW, #1);
+    \draw[black!65, line width=0.6pt] (0, \halfW) -- (#1, \halfW);
+  \fi
+}
+
+% ========== Macro: Stacked 2x2 Feature Map with Front Labels ==========
+% #1=w, #2=numLayers, #3=TL, #4=TR, #5=BL, #6=BR
+\newcommand{\drawLabeledStack}[6]{%
+  \pgfmathsetmacro{\halfW}{#1 / 2.0}%
+  \pgfmathtruncatemacro{\maxIdx}{#2 - 1}%
+  \foreach \k in {\maxIdx,...,0} {%
+    \begin{scope}[shift={({\k * \dx}, {\k * \dy})}]
+      \ifnum\k=0
+        \drawTwoByTwoSheet{#1}{1}
+        \node[font=\footnotesize, text=black!90] at ({0.5 * \halfW}, {1.5 * \halfW}) {#3};
+        \node[font=\footnotesize, text=black!90] at ({1.5 * \halfW}, {1.5 * \halfW}) {#4};
+        \node[font=\footnotesize, text=black!90] at ({0.5 * \halfW}, {0.5 * \halfW}) {#5};
+        \node[font=\footnotesize, text=black!90] at ({1.5 * \halfW}, {0.5 * \halfW}) {#6};
+      \else
+        \drawTwoByTwoSheet{#1}{0}
+      \fi
+    \end{scope}
+  }%
+}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    stagearr/.style={-{Stealth[length=2.3mm, width=1.8mm]}, line width=1.25pt, draw=black!85},
+    lnbox/.style={rounded corners=3.5pt, draw=darkBlue!85, fill=lnBox, line width=0.9pt, minimum width=0.90cm, minimum height=0.68cm, font=\small\bfseries, text=darkBlue!85!black},
+    linbox/.style={rounded corners=3.5pt, draw=darkOrange!85, fill=linBox, line width=0.9pt, minimum width=1.30cm, minimum height=0.68cm, font=\small\bfseries, text=darkOrange!85!black}
+  ]
+
+  % Geometry parameters (front faces vertically centered at y = 0)
+  \pgfmathsetmacro{\sIn}{0.60}               % Input 4x4 token cell size
+  \pgfmathsetmacro{\wIn}{4 * \sIn}           % 2.40 cm
+  \pgfmathsetmacro{\halfIn}{\wIn / 2.0}      % 1.20 cm
+
+  \pgfmathsetmacro{\wOut}{1.88}              % Downsampled 2x2 front face size (1.88 cm < 2.40 cm)
+  \pgfmathsetmacro{\halfOut}{\wOut / 2.0}    % 0.94 cm
+  \pgfmathsetmacro{\dx}{0.42}                % Enlarged horizontal stack offset per channel slice
+  \pgfmathsetmacro{\dy}{0.34}                % Enlarged vertical stack offset per channel slice
+
+  % Horizontal stage origins
+  \pgfmathsetmacro{\xOne}{0.00}
+  \pgfmathsetmacro{\xTwo}{4.40}
+  \pgfmathsetmacro{\xLN}{8.92}
+  \pgfmathsetmacro{\xLin}{10.72}
+  \pgfmathsetmacro{\xFour}{12.28}
+
+  % Unified footer baseline y-coordinates
+  \pgfmathsetmacro{\yShape}{-1.68}
+  \pgfmathsetmacro{\yCount}{-2.10}
+
+  % =========================================================================
+  % [Stage 1] Input Feature Map: 4 x 4 x D (16 Tokens)
+  % =========================================================================
+  \begin{scope}[shift={(\xOne, -\halfIn)}]
+    % 1. Four 2x2 group background fills
+    \fill[winBlueFill] (0, {2 * \sIn}) rectangle ({2 * \sIn}, \wIn);
+    \fill[inFill]      ({2 * \sIn}, {2 * \sIn}) rectangle (\wIn, \wIn);
+    \fill[orFillDark]  (0, 0) rectangle ({2 * \sIn}, {2 * \sIn});
+    \fill[hidFill]     ({2 * \sIn}, 0) rectangle (\wIn, {2 * \sIn});
+
+    % 2. Fine 4x4 grid lines & thick 2x2 group borders
+    \draw[step=\sIn, black!35, line width=0.45pt] (0, 0) grid (\wIn, \wIn);
+    \draw[black!92, line width=1.4pt] (0, 0) rectangle (\wIn, \wIn);
+    \draw[black!92, line width=1.4pt] ({2 * \sIn}, 0) -- ({2 * \sIn}, \wIn);
+    \draw[black!92, line width=1.4pt] (0, {2 * \sIn}) -- (\wIn, {2 * \sIn});
+
+    % 3. Token labels x_1 to x_16 (left-to-right, top-to-bottom)
+    \foreach \row/\a/\b/\c/\d in {
+      0/1/2/3/4,
+      1/5/6/7/8,
+      2/9/10/11/12,
+      3/13/14/15/16
+    } {
+      \pgfmathsetmacro{\cy}{(3.5 - \row) * \sIn}
+      \node[font=\footnotesize, text=black!90] at ({0.5 * \sIn}, \cy) {$\mathbf{x}_{\a}$};
+      \node[font=\footnotesize, text=black!90] at ({1.5 * \sIn}, \cy) {$\mathbf{x}_{\b}$};
+      \node[font=\footnotesize, text=black!90] at ({2.5 * \sIn}, \cy) {$\mathbf{x}_{\c}$};
+      \node[font=\footnotesize, text=black!90] at ({3.5 * \sIn}, \cy) {$\mathbf{x}_{\d}$};
+    }
+  \end{scope}
+
+  % Stage 1 bottom labels
+  \node[font=\small\bfseries, text=black!90] at ({\xOne + \halfIn}, \yShape) {$4 \times 4 \times D$};
+  \node[font=\footnotesize, text=black!82]     at ({\xOne + \halfIn}, \yCount) {16 Tokens};
+
+  % =========================================================================
+  % [Arrow 1] Concat
+  % =========================================================================
+  \draw[stagearr] ({\xOne + \wIn + 0.25}, 0) -- ({\xTwo - 0.25}, 0)
+    node[midway, above=5pt, font=\small\bfseries, text=black!88] {Concat};
+
+  % =========================================================================
+  % [Stage 2] Concatenated Feature Map: 2 x 2 x 4D (4 Tokens, 4 stacked slices)
+  % =========================================================================
+  \begin{scope}[shift={(\xTwo, -\halfOut)}]
+    % Draw 4 stacked slices with front labels (x_1, x_3, x_9, x_11)
+    \drawLabeledStack{\wOut}{4}{$\mathbf{x}_1$}{$\mathbf{x}_3$}{$\mathbf{x}_9$}{$\mathbf{x}_{11}$}
+
+    % Front-to-back slice labels along exposed margins (slices k = 1, 2, 3)
+    \foreach \k/\tl/\tr/\br in {
+      1/\mathbf{x}_5/\mathbf{x}_7/\mathbf{x}_{15},
+      2/\mathbf{x}_2/\mathbf{x}_4/\mathbf{x}_{12},
+      3/\mathbf{x}_6/\mathbf{x}_8/\mathbf{x}_{16}
+    } {
+      \begin{scope}[shift={({\k * \dx}, {\k * \dy})}]
+        % Top-left exposed top strip
+        \node[font=\scriptsize, text=black!88] at ({0.5 * \halfOut}, {\wOut - 0.5 * \dy})
+          {\scalebox{0.85}{$\tl$}};
+        % Top-right exposed top strip
+        \node[font=\scriptsize, text=black!88] at ({1.5 * \halfOut}, {\wOut - 0.5 * \dy})
+          {\scalebox{0.85}{$\tr$}};
+        % Bottom-right exposed right strip
+        \node[font=\scriptsize, text=black!88] at ({\wOut - 0.5 * \dx}, {0.5 * \halfOut})
+          {\scalebox{0.85}{$\br$}};
+      \end{scope}
+    }
+  \end{scope}
+
+  % Stage 2 bottom labels (centered beneath front face)
+  \node[font=\small\bfseries, text=black!90] at ({\xTwo + \halfOut}, \yShape) {$2 \times 2 \times 4D$};
+  \node[font=\footnotesize, text=black!82]     at ({\xTwo + \halfOut}, \yCount) {4 Tokens};
+
+  % =========================================================================
+  % [Stage 3] Shared LayerNorm & Linear Projection
+  % =========================================================================
+  \draw[stagearr] ({\xTwo + \wOut + 3 * \dx + 0.26}, 0) -- ({\xLN - 0.50}, 0);
+
+  \node[lnbox] (ln) at (\xLN, 0) {LN};
+  \draw[stagearr] (ln.east) -- ({\xLin - 0.70}, 0);
+
+  \node[linbox] (lin) at (\xLin, 0) {Linear};
+  \draw[stagearr] (lin.east) -- ({\xFour - 0.26}, 0);
+
+  % =========================================================================
+  % [Stage 4] Output Feature Map: 2 x 2 x 2D (4 Tokens, 2 stacked slices)
+  % =========================================================================
+  \begin{scope}[shift={(\xFour, -\halfOut)}]
+    \drawLabeledStack{\wOut}{2}{$\mathbf{y}_1$}{$\mathbf{y}_2$}{$\mathbf{y}_3$}{$\mathbf{y}_4$}
+  \end{scope}
+
+  % Stage 4 bottom labels (centered beneath front face)
+  \node[font=\small\bfseries, text=black!90] at ({\xFour + \halfOut}, \yShape) {$2 \times 2 \times 2D$};
+  \node[font=\footnotesize, text=black!82]     at ({\xFour + \halfOut}, \yCount) {4 Tokens};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,148 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色规范（全书严格统一）==========
+\definecolor{winBlueFill}{RGB}{176,204,232}  % 浅天蓝（窗口 1）
+\definecolor{winBlueLine}{RGB}{46,98,158}    % 深钢蓝
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（窗口 2）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（窗口 3 / MSA 模块）
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（窗口 4）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红（参数共享边框）
+\definecolor{neuFill}{RGB}{232,232,232}      % 浅银灰
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色
+
+% ========== 展平序列条绘制宏 (#1=左端x, #2=中心y, #3=填充色, #4=边框色) ==========
+\newcommand{\seqBar}[4]{%
+  \pgfmathsetmacro{\yBot}{#2 - 0.22}%
+  \pgfmathsetmacro{\yTop}{#2 + 0.22}%
+  \fill[#3!88] (#1, \yBot) rectangle ({#1 + 2.00}, \yTop);
+  \foreach \k in {1, 2, 3, 4} {
+    \draw[#4!60, line width=0.5pt] ({#1 + \k * 0.40}, \yBot) -- ({#1 + \k * 0.40}, \yTop);
+  }
+  \draw[#4!90, line width=0.8pt] (#1, \yBot) rectangle ({#1 + 2.00}, \yTop);
+  \node[font=\scriptsize\bfseries, text=#4!95!black] at ({#1 + 1.40}, #2) {$\cdots$};
+}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=0.8pt, draw=neuLine},
+    bigarr/.style={-{Stealth[length=2.4mm, width=1.9mm]}, line width=1.2pt, draw=black!85},
+    msabox/.style={rounded corners=3pt, draw=orLine, fill=orFillDark, line width=0.85pt, minimum width=1.44cm, minimum height=0.48cm, font=\footnotesize\bfseries, text=orLine!95!black}
+  ]
+
+  % 8x8 特征图几何参数（单格边长 0.40cm，总边长 3.20cm，垂直居中于 y = 0）
+  \pgfmathsetmacro{\s}{0.40}
+  \pgfmathsetmacro{\gridW}{8 * \s}        % 3.20 cm
+  \pgfmathsetmacro{\halfW}{\gridW / 2.0}   % 1.60 cm
+
+  % =========================================================================
+  % 【阶段 1】输入特征图：8 x 8 x D（划分为 4 个 4 x 4 窗口）
+  % =========================================================================
+  \begin{scope}[shift={(0, -\halfW)}]
+    \fill[winBlueFill!88] (0, {4 * \s}) rectangle ({4 * \s}, \gridW);
+    \fill[inFill!88]      ({4 * \s}, {4 * \s}) rectangle (\gridW, \gridW);
+    \fill[orFillDark!88]  (0, 0) rectangle ({4 * \s}, {4 * \s});
+    \fill[hidFill!88]     ({4 * \s}, 0) rectangle (\gridW, {4 * \s});
+
+    \draw[step=\s, black!28, line width=0.45pt] (0, 0) grid (\gridW, \gridW);
+
+    \draw[black!90, line width=1.35pt] (0, 0) rectangle (\gridW, \gridW);
+    \draw[black!90, line width=1.35pt] ({4 * \s}, 0) -- ({4 * \s}, \gridW);
+    \draw[black!90, line width=1.35pt] (0, {4 * \s}) -- (\gridW, {4 * \s});
+  \end{scope}
+
+  \node[font=\footnotesize\bfseries, text=black!88] at (1.60, -2.06) {Input Feature Map};
+  \node[font=\footnotesize, text=neuLine]           at (1.60, -2.44) {$8 \times 8 \times D$};
+
+  % =========================================================================
+  % 【过渡 1】Window Partition
+  % =========================================================================
+  \draw[bigarr] (3.46, 0) -- (4.80, 0);
+  \node[font=\scriptsize\bfseries, text=black!82, anchor=south] at (4.13, 0.16)
+    {Window\\[-1pt]Partition};
+
+  % =========================================================================
+  % 【阶段 2】各窗口展平后的 Token 序列：X_1 ~ X_4
+  % =========================================================================
+  \foreach \idx/\ypos/\fcol/\lcol in {
+    1/ 1.26/winBlueFill/winBlueLine,
+    2/ 0.42/inFill/inLine,
+    3/-0.42/orFillDark/orLine,
+    4/-1.26/hidFill/hidLine%
+  } {
+    \node[font=\footnotesize\bfseries, text=\lcol!95!black, anchor=east] at (5.44, \ypos) {$\mathbf{X}_{\idx}$};
+    \seqBar{5.56}{\ypos}{\fcol}{\lcol}
+    \draw[arr] (7.68, \ypos) -- (8.88, \ypos);
+  }
+
+  \node[font=\footnotesize\bfseries, text=black!88] at (6.45, -2.06) {Window Sequences};
+  \node[font=\footnotesize, text=neuLine]           at (6.45, -2.44) {$\mathbf{X}_i \in \mathbb{R}^{16 \times D}$};
+
+  % =========================================================================
+  % 【阶段 3】独立计算且参数共享的多头自注意力：MSA(X_i)
+  % =========================================================================
+  \draw[rounded corners=6pt, dashed, line width=0.8pt, draw=outLine!75, fill=outFill, fill opacity=0.10]
+    (8.90, -1.68) rectangle (10.66, 1.68);
+  \node[font=\scriptsize\bfseries, text=outLine, anchor=south] at (9.78, 1.78) {Shared Weights};
+
+  \foreach \idx/\ypos in {1/1.26, 2/0.42, 3/-0.42, 4/-1.26} {
+    \node[msabox] (msa\idx) at (9.78, \ypos) {MSA};
+    \draw[arr] (10.68, \ypos) -- (11.88, \ypos);
+  }
+
+  \node[font=\footnotesize\bfseries, text=orLine!95!black] at (9.78, -2.06) {Window Attention};
+  \node[font=\footnotesize, text=neuLine]                   at (9.78, -2.44) {$\mathbf{Y}_i = \mathrm{MSA}(\mathbf{X}_i)$};
+
+  % =========================================================================
+  % 【阶段 4】注意力计算后的输出序列：Y_1 ~ Y_4
+  % =========================================================================
+  \foreach \idx/\ypos/\fcol/\lcol in {
+    1/ 1.26/winBlueFill/winBlueLine,
+    2/ 0.42/inFill/inLine,
+    3/-0.42/orFillDark/orLine,
+    4/-1.26/hidFill/hidLine%
+  } {
+    \seqBar{12.00}{\ypos}{\fcol}{\lcol}
+    \node[font=\footnotesize\bfseries, text=\lcol!95!black, anchor=west] at (14.12, \ypos) {$\mathbf{Y}_{\idx}$};
+  }
+
+  \node[font=\footnotesize\bfseries, text=black!88] at (13.18, -2.06) {Output Sequences};
+  \node[font=\footnotesize, text=neuLine]           at (13.18, -2.44) {$\mathbf{Y}_i \in \mathbb{R}^{16 \times D}$};
+
+  % =========================================================================
+  % 【过渡 2】Window Merge
+  % =========================================================================
+  \draw[bigarr] (14.78, 0) -- (16.12, 0);
+  \node[font=\scriptsize\bfseries, text=black!82, anchor=south] at (15.45, 0.16)
+    {Window\\[-1pt]Merge};
+
+  % =========================================================================
+  % 【阶段 5】输出特征图：8 x 8 x D（恢复原始空间排列）
+  % =========================================================================
+  \begin{scope}[shift={(16.38, -\halfW)}]
+    \fill[winBlueFill!88] (0, {4 * \s}) rectangle ({4 * \s}, \gridW);
+    \fill[inFill!88]      ({4 * \s}, {4 * \s}) rectangle (\gridW, \gridW);
+    \fill[orFillDark!88]  (0, 0) rectangle ({4 * \s}, {4 * \s});
+    \fill[hidFill!88]     ({4 * \s}, 0) rectangle (\gridW, {4 * \s});
+
+    \draw[step=\s, black!28, line width=0.45pt] (0, 0) grid (\gridW, \gridW);
+
+    \draw[black!90, line width=1.35pt] (0, 0) rectangle (\gridW, \gridW);
+    \draw[black!90, line width=1.35pt] ({4 * \s}, 0) -- ({4 * \s}, \gridW);
+    \draw[black!90, line width=1.35pt] (0, {4 * \s}) -- (\gridW, {4 * \s});
+  \end{scope}
+
+  \node[font=\footnotesize\bfseries, text=black!88] at (17.98, -2.06) {Output Feature Map};
+  \node[font=\footnotesize, text=neuLine]           at (17.98, -2.44) {$8 \times 8 \times D$};
+
+\end{tikzpicture}
+\end{document}

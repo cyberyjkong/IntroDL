@@ -1,0 +1,135 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz, xcolor}
+\usetikzlibrary{arrows.meta, calc}
+
+% ========== 柔和自然风景配色 ==========
+\definecolor{skyTop}{RGB}{118, 178, 232}     % 晴空顶部蔚蓝
+\definecolor{skyBot}{RGB}{214, 238, 252}     % 地平线浅天蓝
+\definecolor{sunFill}{RGB}{255, 224, 118}    % 暖阳金黄
+\definecolor{sunGlow}{RGB}{255, 241, 184}    % 太阳光晕
+\definecolor{mtnFar}{RGB}{116, 144, 178}     % 远山青灰蓝
+\definecolor{mtnNear}{RGB}{86, 116, 154}     % 近山深黛蓝
+\definecolor{snowCap}{RGB}{246, 250, 255}    % 山顶积雪白
+\definecolor{lakeTop}{RGB}{110, 174, 214}    % 湖水远端浅蓝
+\definecolor{lakeBot}{RGB}{74, 142, 188}     % 湖水近端深蓝
+\definecolor{hillBack}{RGB}{134, 194, 118}   % 远端草坡浅绿
+\definecolor{hillFront}{RGB}{98, 168, 92}    % 近景草坡翠绿
+\definecolor{treeDark}{RGB}{52, 114, 64}     % 松树深绿
+\definecolor{treeMid}{RGB}{68, 136, 78}      % 松树中绿
+\definecolor{trunkCol}{RGB}{112, 82, 58}     % 树干棕褐
+\definecolor{hidLine}{RGB}{52, 58, 143}      % 箭头与标注深靛蓝
+
+% ========== 松树宏 ==========
+\newcommand{\pineTree}[3]{% #1=x, #2=y, #3=缩放比例
+  \begin{scope}[shift={(#1, #2)}, scale=#3]
+    \fill[trunkCol] (-0.06, 0) rectangle (0.06, 0.28);
+    \fill[treeDark] (-0.34, 0.24) -- (0, 0.74) -- (0.34, 0.24) -- cycle;
+    \fill[treeMid]  (-0.27, 0.52) -- (0, 0.98) -- (0.27, 0.52) -- cycle;
+    \fill[treeDark] (-0.20, 0.78) -- (0, 1.20) -- (0.20, 0.78) -- cycle;
+  \end{scope}
+}
+
+% ========== 基准 6x6 风景画绘制宏 ==========
+\newcommand{\drawLandscape}{%
+  % 1. 天空渐变背景
+  \shade[top color=skyTop, bottom color=skyBot] (0, 2.30) rectangle (6, 6);
+  % 2. 太阳与光晕
+  \fill[sunGlow, opacity=0.55] (4.65, 4.85) circle (0.62);
+  \fill[sunFill] (4.65, 4.85) circle (0.40);
+  % 3. 简洁白云
+  \begin{scope}[fill=white, opacity=0.88]
+    \fill (1.05, 4.85) circle (0.22);
+    \fill (1.32, 4.92) circle (0.28);
+    \fill (1.62, 4.86) circle (0.21);
+    \fill (1.05, 4.64) rectangle (1.62, 4.86);
+    \fill (2.75, 5.25) circle (0.17);
+    \fill (2.98, 5.30) circle (0.22);
+    \fill (3.20, 5.24) circle (0.16);
+    \fill (2.75, 5.08) rectangle (3.20, 5.24);
+  \end{scope}
+  % 4. 双峰雪山
+  \fill[mtnFar] (2.90, 2.35) -- (4.65, 3.85) -- (6.30, 2.35) -- cycle;
+  \fill[snowCap] (4.65, 3.85) -- (4.07, 3.35) -- (4.35, 3.22) -- (4.65, 3.36) -- (4.95, 3.23) -- (5.20, 3.35) -- cycle;
+  \fill[mtnNear] (0.60, 2.35) -- (2.60, 4.30) -- (4.50, 2.35) -- cycle;
+  \fill[snowCap] (2.60, 4.30) -- (1.98, 3.70) -- (2.25, 3.55) -- (2.55, 3.72) -- (2.88, 3.56) -- (3.18, 3.70) -- cycle;
+  % 5. 湖面与波纹
+  \shade[top color=lakeTop, bottom color=lakeBot] (0, 1.05) rectangle (6, 2.35);
+  \fill[sunFill, opacity=0.32] (4.65, 1.85) ellipse (0.55 and 0.14);
+  \fill[sunFill, opacity=0.22] (4.65, 1.55) ellipse (0.38 and 0.09);
+  \draw[white, opacity=0.45, line width=0.65pt] (0.75, 2.02) -- (1.85, 2.02);
+  \draw[white, opacity=0.40, line width=0.65pt] (2.40, 1.78) -- (3.65, 1.78);
+  \draw[white, opacity=0.35, line width=0.65pt] (1.30, 1.48) -- (2.55, 1.48);
+  % 6. 前后草坡
+  \fill[hillBack] (0, 0) -- (0, 1.25) .. controls (1.8, 1.55) and (3.6, 1.15) .. (6, 1.42) -- (6, 0) -- cycle;
+  \fill[hillFront] (0, 0) -- (0, 0.92) .. controls (2.2, 0.72) and (4.1, 1.22) .. (6, 0.98) -- (6, 0) -- cycle;
+  % 7. 岸边松树
+  \pineTree{0.68}{0.78}{0.95}
+  \pineTree{1.28}{0.72}{0.75}
+  \pineTree{5.22}{0.86}{0.88}
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm, line join=round, line cap=round]
+
+  % =========================================================================
+  % 1. 左侧：4 x 4 网格划分后的正方形风景图 (4.4cm x 4.4cm)
+  % =========================================================================
+  \pgfmathsetmacro{\imgSize}{4.40}
+  \pgfmathsetmacro{\imgScale}{\imgSize / 6.0}
+
+  \begin{scope}
+    \clip (0, 0) rectangle (\imgSize, \imgSize);
+    \begin{scope}[scale=\imgScale]
+      \drawLandscape
+    \end{scope}
+    % 4 x 4 内部分割网格线
+    \foreach \i in {1, 2, 3} {
+      \pgfmathsetmacro{\pos}{\i * (\imgSize / 4.0)}
+      \draw[white, line width=0.95pt] (\pos, 0) -- (\pos, \imgSize);
+      \draw[white, line width=0.95pt] (0, \pos) -- (\imgSize, \pos);
+    }
+  \end{scope}
+  % 外边框
+  \draw[line width=0.75pt, draw=black!40] (0, 0) rectangle (\imgSize, \imgSize);
+
+  % =========================================================================
+  % 2. 中部：Serialization 序列化过渡箭头
+  % =========================================================================
+  \draw[-{Stealth[length=2.4mm, width=1.9mm]}, line width=1.05pt, draw=hidLine]
+    (4.78, 2.20) -- (6.52, 2.20)
+    node[midway, above=5pt, font=\small\bfseries, text=hidLine] {Serialization};
+
+  % =========================================================================
+  % 3. 右侧：按从左往右、从上到下排列的 16 个图块序列（带均匀间隔）
+  % =========================================================================
+  \pgfmathsetmacro{\patchW}{0.78}      % 单个图块边长
+  \pgfmathsetmacro{\patchGap}{0.13}    % 图块间空白间距
+  \pgfmathsetmacro{\patchStep}{\patchW + \patchGap}
+  \pgfmathsetmacro{\seqX}{6.88}        % 序列起始 x 坐标
+  \pgfmathsetmacro{\seqY}{2.20 - \patchW/2.0} % 垂直居中于 y = 2.20
+  \pgfmathsetmacro{\patchScale}{\patchW / 1.5}
+
+  \foreach \r in {0, 1, 2, 3} {
+    \foreach \c in {0, 1, 2, 3} {
+      \pgfmathtruncatemacro{\k}{\r * 4 + \c}
+      \pgfmathtruncatemacro{\lbl}{\k + 1}
+      \pgfmathsetmacro{\xk}{\seqX + \k * \patchStep}
+      % 对应基准 6x6 画布中的裁剪左下角坐标（从上到下、从左到右）
+      \pgfmathsetmacro{\origX}{\c * 1.5}
+      \pgfmathsetmacro{\origY}{(3 - \r) * 1.5}
+
+      \begin{scope}
+        \clip (\xk, \seqY) rectangle ++(\patchW, \patchW);
+        \begin{scope}[shift={({\xk - \patchScale * \origX}, {\seqY - \patchScale * \origY})}, scale=\patchScale]
+          \drawLandscape
+        \end{scope}
+      \end{scope}
+
+      % 图块细边框与底部序号
+      \draw[line width=0.55pt, draw=black!38] (\xk, \seqY) rectangle ++(\patchW, \patchW);
+      \node[font=\scriptsize, text=black!65] at ({\xk + \patchW/2.0}, {\seqY - 0.24}) {\lbl};
+    }
+  }
+
+\end{tikzpicture}
+\end{document}

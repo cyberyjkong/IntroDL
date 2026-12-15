@@ -1,0 +1,264 @@
+\documentclass[border={18pt 12pt 18pt 12pt}]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色（书内严格统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿色（Patch Embeddings）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿色
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（Class Token / MSA / Classification Head）
+\definecolor{orFillLight}{RGB}{253,240,224}  % 浅奶油杏（LayerNorm）
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕（橙色系边框与 + 号）
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（Transformer Block / FFN）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝色
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红色（Patch Embedding 层与位置编码）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红色
+\definecolor{neuFill}{RGB}{230,230,230}      % 浅银灰色（未用于分类的输出向量与中性背景）
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色
+
+% ========== 输入风景图配色（与前文分块图保持一致）==========
+\definecolor{skyTop}{RGB}{118, 178, 232}
+\definecolor{skyBot}{RGB}{214, 238, 252}
+\definecolor{sunFill}{RGB}{255, 224, 118}
+\definecolor{sunGlow}{RGB}{255, 241, 184}
+\definecolor{mtnFar}{RGB}{116, 144, 178}
+\definecolor{mtnNear}{RGB}{86, 116, 154}
+\definecolor{snowCap}{RGB}{246, 250, 255}
+\definecolor{lakeTop}{RGB}{110, 174, 214}
+\definecolor{lakeBot}{RGB}{74, 142, 188}
+\definecolor{hillBack}{RGB}{134, 194, 118}
+\definecolor{hillFront}{RGB}{98, 168, 92}
+\definecolor{treeDark}{RGB}{52, 114, 64}
+\definecolor{treeMid}{RGB}{68, 136, 78}
+\definecolor{trunkCol}{RGB}{112, 82, 58}
+
+% ========== 松树与 6x6 风景绘制宏 ==========
+\newcommand{\pineTree}[3]{%
+  \begin{scope}[shift={(#1, #2)}, scale=#3]
+    \fill[trunkCol] (-0.06, 0) rectangle (0.06, 0.28);
+    \fill[treeDark] (-0.34, 0.24) -- (0, 0.74) -- (0.34, 0.24) -- cycle;
+    \fill[treeMid]  (-0.27, 0.52) -- (0, 0.98) -- (0.27, 0.52) -- cycle;
+    \fill[treeDark] (-0.20, 0.78) -- (0, 1.20) -- (0.20, 0.78) -- cycle;
+  \end{scope}
+}
+
+\newcommand{\drawLandscape}{%
+  \shade[top color=skyTop, bottom color=skyBot] (0, 2.30) rectangle (6, 6);
+  \fill[sunGlow, opacity=0.55] (4.65, 4.85) circle (0.62);
+  \fill[sunFill] (4.65, 4.85) circle (0.40);
+  \begin{scope}[fill=white, opacity=0.88]
+    \fill (1.05, 4.85) circle (0.22);
+    \fill (1.32, 4.92) circle (0.28);
+    \fill (1.62, 4.86) circle (0.21);
+    \fill (1.05, 4.64) rectangle (1.62, 4.86);
+    \fill (2.75, 5.25) circle (0.17);
+    \fill (2.98, 5.30) circle (0.22);
+    \fill (3.20, 5.24) circle (0.16);
+    \fill (2.75, 5.08) rectangle (3.20, 5.24);
+  \end{scope}
+  \fill[mtnFar] (2.90, 2.35) -- (4.65, 3.85) -- (6.30, 2.35) -- cycle;
+  \fill[snowCap] (4.65, 3.85) -- (4.07, 3.35) -- (4.35, 3.22) -- (4.65, 3.36) -- (4.95, 3.23) -- (5.20, 3.35) -- cycle;
+  \fill[mtnNear] (0.60, 2.35) -- (2.60, 4.30) -- (4.50, 2.35) -- cycle;
+  \fill[snowCap] (2.60, 4.30) -- (1.98, 3.70) -- (2.25, 3.55) -- (2.55, 3.72) -- (2.88, 3.56) -- (3.18, 3.70) -- cycle;
+  \shade[top color=lakeTop, bottom color=lakeBot] (0, 1.05) rectangle (6, 2.35);
+  \fill[sunFill, opacity=0.32] (4.65, 1.85) ellipse (0.55 and 0.14);
+  \fill[sunFill, opacity=0.22] (4.65, 1.55) ellipse (0.38 and 0.09);
+  \draw[white, opacity=0.45, line width=0.65pt] (0.75, 2.02) -- (1.85, 2.02);
+  \draw[white, opacity=0.40, line width=0.65pt] (2.40, 1.78) -- (3.65, 1.78);
+  \draw[white, opacity=0.35, line width=0.65pt] (1.30, 1.48) -- (2.55, 1.48);
+  \fill[hillBack] (0, 0) -- (0, 1.25) .. controls (1.8, 1.55) and (3.6, 1.15) .. (6, 1.42) -- (6, 0) -- cycle;
+  \fill[hillFront] (0, 0) -- (0, 0.92) .. controls (2.2, 0.72) and (4.1, 1.22) .. (6, 0.98) -- (6, 0) -- cycle;
+  \pineTree{0.68}{0.78}{0.95}
+  \pineTree{1.28}{0.72}{0.75}
+  \pineTree{5.22}{0.86}{0.88}
+}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=.75pt, draw=neuLine},
+    arrOr/.style={-{Stealth[length=2.1mm, width=1.65mm]}, line width=.85pt, draw=orLine},
+    ln/.style={line width=.75pt, draw=neuLine},
+    box/.style={rounded corners=2.5pt, line width=.8pt},
+    blk/.style={rounded corners=8pt, dashed, line width=.8pt, draw=neuLine!55, fill=neuFill, fill opacity=.18},
+    % 序列 Token 与向量节点（统一宽 1.12cm，高 0.54cm，水平步长 1.42cm）
+    tokCls/.style={rounded corners=3pt, draw=orLine, fill=orFillDark, line width=.85pt, minimum width=1.12cm, minimum height=0.54cm, font=\footnotesize\bfseries, text=orLine!95!black},
+    tokPatch/.style={rounded corners=3pt, draw=inLine, fill=inFill!85, line width=.75pt, minimum width=1.12cm, minimum height=0.54cm, font=\footnotesize, text=inLine!95!black},
+    embPos/.style={rounded corners=3pt, draw=outLine, fill=outFill!65, line width=.75pt, minimum width=1.12cm, minimum height=0.54cm, font=\footnotesize, text=outLine!95!black},
+    vecCls/.style={rounded corners=3pt, draw=orLine, fill=orFillDark, line width=.85pt, minimum width=1.12cm, minimum height=0.54cm, font=\footnotesize\bfseries, text=orLine!95!black},
+    vecNeu/.style={rounded corners=3pt, draw=neuLine!80, fill=neuFill!70, line width=.75pt, minimum width=1.12cm, minimum height=0.54cm, font=\footnotesize, text=black!85},
+    plusnode/.style={circle, draw=orLine, fill=white, line width=.75pt, minimum size=0.34cm, font=\scriptsize\bfseries, text=orLine}
+  ]
+
+  % =========================================================================
+  % 【左侧主流程】Vision Transformer 完整前向结构 (x: 0.00 ~ 8.50)
+  % =========================================================================
+
+  % 1. 底部输入图像：4 x 4 分块正方形风景图 (居中于 Patch Embedding 下方 x = 4.96)
+  \pgfmathsetmacro{\imgW}{2.12}
+  \pgfmathsetmacro{\imgX}{4.96 - \imgW/2.0}
+  \pgfmathsetmacro{\imgY}{0.00}
+  \pgfmathsetmacro{\imgS}{\imgW / 6.0}
+
+  \begin{scope}
+    \clip (\imgX, \imgY) rectangle ++(\imgW, \imgW);
+    \begin{scope}[shift={(\imgX, \imgY)}, scale=\imgS]
+      \drawLandscape
+    \end{scope}
+    \foreach \i in {1, 2, 3} {
+      \pgfmathsetmacro{\gpos}{\i * (\imgW / 4.0)}
+      \draw[white, line width=0.8pt] ({\imgX + \gpos}, \imgY) -- ({\imgX + \gpos}, {\imgY + \imgW});
+      \draw[white, line width=0.8pt] (\imgX, {\imgY + \gpos}) -- ({\imgX + \imgW}, {\imgY + \gpos});
+    }
+  \end{scope}
+  \draw[line width=.75pt, draw=neuLine!85] (\imgX, \imgY) rectangle ++(\imgW, \imgW);
+
+  % 图像 -> Patch Embedding 箭头
+  \draw[arr] (4.96, 2.12) -- (4.96, 2.62);
+
+  % 2. Patch Embedding 层 (跨列 1 ~ N：x = 1.56 ~ 8.36)
+  \draw[box, draw=outLine, fill=outFill!75] (1.56, 2.62) rectangle (8.36, 3.24);
+  \node[font=\small\bfseries, text=outLine!95!black] at (4.96, 2.93) {Patch Embedding};
+
+  % 3. Class Token 与 Patch Embeddings 行 (y = 4.01，列中心 x_k = 0.70 + k * 1.42)
+  \node[tokCls]   (e0) at (0.70 + 0*1.42, 4.01) {$\mathbf{e}_{\mathrm{cls}}$};
+  \node[tokPatch] (e1) at (0.70 + 1*1.42, 4.01) {$\mathbf{e}_1$};
+  \node[tokPatch] (e2) at (0.70 + 2*1.42, 4.01) {$\mathbf{e}_2$};
+  \node[tokPatch] (e3) at (0.70 + 3*1.42, 4.01) {$\mathbf{e}_3$};
+  \node[tokPatch] (e4) at (0.70 + 4*1.42, 4.01) {$\cdots$};
+  \node[tokPatch] (e5) at (0.70 + 5*1.42, 4.01) {$\mathbf{e}_N$};
+
+  \foreach \k in {1,...,5} {
+    \draw[arr] ({0.70 + \k*1.42}, 3.24) -- (e\k.south);
+  }
+
+  % 4. 逐元素相加 (+, y = 4.60) 与可学习位置编码 p_0 ~ p_N (y = 5.19)
+  \foreach \k in {0,...,5} {
+    \node[plusnode] at ({0.70 + \k*1.42}, 4.60) {$+$};
+  }
+
+  \node[embPos] (p0) at (0.70 + 0*1.42, 5.19) {$\mathbf{p}_0$};
+  \node[embPos] (p1) at (0.70 + 1*1.42, 5.19) {$\mathbf{p}_1$};
+  \node[embPos] (p2) at (0.70 + 2*1.42, 5.19) {$\mathbf{p}_2$};
+  \node[embPos] (p3) at (0.70 + 3*1.42, 5.19) {$\mathbf{p}_3$};
+  \node[embPos] (p4) at (0.70 + 4*1.42, 5.19) {$\cdots$};
+  \node[embPos] (p5) at (0.70 + 5*1.42, 5.19) {$\mathbf{p}_N$};
+
+  % 5. L 层 Transformer Block 堆叠虚线框 (x: 0.00 ~ 8.50, y: 5.90 ~ 10.52)
+  \draw[blk] (0.00, 5.90) rectangle (8.50, 10.52);
+  \node[font=\footnotesize\bfseries, text=neuLine] at (-0.42, 8.21) {$L\times$};
+
+  % 输入序列箭头发向 Transformer Block 1
+  \foreach \k in {0,...,5} {
+    \draw[arr] (p\k.north) -- ({0.70 + \k*1.42}, 6.12);
+  }
+
+  % Transformer Block 1 (x: 0.24 ~ 8.26, y: 6.12 ~ 6.82)
+  \draw[box, draw=hidLine, fill=hidFill!65] (0.24, 6.12) rectangle (8.26, 6.82);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (4.25, 6.47) {Transformer Block 1};
+
+  \draw[arr] (4.25, 6.82) -- (4.25, 7.42);
+  \node[font=\scriptsize, text=neuLine, anchor=west] at (4.42, 7.12) {$\mathbf{Z}^{(1)}$};
+
+  % Transformer Block 2 (局部放大源模块, y: 7.42 ~ 8.12)
+  \draw[box, draw=hidLine, fill=hidFill!65] (0.24, 7.42) rectangle (8.26, 8.12);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (4.25, 7.77) {Transformer Block 2};
+
+  \draw[arr] (4.25, 8.12) -- (4.25, 8.56);
+  \node[font=\small\bfseries, text=neuLine] at (4.25, 8.81) {$\vdots$};
+  \draw[arr] (4.25, 9.04) -- (4.25, 9.60);
+  \node[font=\scriptsize, text=neuLine, anchor=west] at (4.42, 9.32) {$\mathbf{Z}^{(L-1)}$};
+
+  % Transformer Block L (y: 9.60 ~ 10.30)
+  \draw[box, draw=hidLine, fill=hidFill!65] (0.24, 9.60) rectangle (8.26, 10.30);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (4.25, 9.95) {Transformer Block $L$};
+
+  % 6. 编码器输出表示 z_0 ~ z_N (y = 11.23)
+  \node[vecCls] (z0) at (0.70 + 0*1.42, 11.23) {$\mathbf{z}_0$};
+  \node[vecNeu] (z1) at (0.70 + 1*1.42, 11.23) {$\mathbf{z}_1$};
+  \node[vecNeu] (z2) at (0.70 + 2*1.42, 11.23) {$\mathbf{z}_2$};
+  \node[vecNeu] (z3) at (0.70 + 3*1.42, 11.23) {$\mathbf{z}_3$};
+  \node[vecNeu] (z4) at (0.70 + 4*1.42, 11.23) {$\cdots$};
+  \node[vecNeu] (z5) at (0.70 + 5*1.42, 11.23) {$\mathbf{z}_N$};
+
+  \draw[arrOr] (0.70, 10.30) -- (z0.south);
+  \foreach \k in {1,...,5} {
+    \draw[arr] ({0.70 + \k*1.42}, 10.30) -- (z\k.south);
+  }
+
+  % 7. 分类头 Classification Head 与预测输出
+  \draw[arrOr] (z0.north) -- (0.70, 12.02);
+
+  \node[rounded corners=3.5pt, draw=orLine, fill=orFillDark!80, line width=.85pt,
+        inner xsep=9pt, minimum height=0.58cm,
+        font=\footnotesize\bfseries, text=orLine!95!black]
+    (clf) at (0.70, 12.31) {Classification Head};
+
+  \draw[arrOr] (clf.north) -- (0.70, 13.08);
+  \node[font=\footnotesize\bfseries, text=orLine!95!black, anchor=south] at (0.70, 13.14) {Class Prediction};
+
+  % =========================================================================
+  % 【右侧放大框】单层 Transformer Encoder Block 内部结构（拉长箭头间距并垂直居中）
+  % =========================================================================
+  \draw[dashed, line width=.65pt, draw=hidLine!70] (8.26, 8.12) -- (10.30, 10.75);
+  \draw[dashed, line width=.65pt, draw=hidLine!70] (8.26, 7.42) -- (10.30, 2.65);
+
+  \draw[rounded corners=8pt, dashed, line width=.8pt, draw=hidLine!65, fill=hidFill, fill opacity=.08]
+    (10.30, 2.65) rectangle (14.30, 10.75);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (12.30, 10.46)
+    {Transformer Block $l$};
+
+  % 层输入 Z^(l-1)
+  \node[font=\scriptsize, text=neuLine] at (12.10, 3.00)
+    {$\mathbf{Z}^{(l-1)} \in \mathbb{R}^{(N+1) \times D}$};
+  \draw[ln] (12.10, 3.20) -- (12.10, 3.76);
+
+  % LayerNorm 1 (Pre-LN)
+  \draw[box, draw=orLine, fill=orFillLight] (10.85, 3.76) rectangle (13.35, 4.28);
+  \node[font=\footnotesize\bfseries, text=orLine!95!black] at (12.10, 4.02) {LayerNorm};
+  \draw[ln] (12.10, 4.28) -- (12.10, 4.58);
+
+  % 三叉 Q / K / V 箭头（双向无掩码自注意力）
+  \draw[arr, rounded corners=3pt] (12.10, 4.58) -- (11.55, 4.58) -- (11.55, 4.92);
+  \draw[arr] (12.10, 4.58) -- (12.10, 4.92);
+  \draw[arr, rounded corners=3pt] (12.10, 4.58) -- (12.65, 4.58) -- (12.65, 4.92);
+
+  % Multi-Head Self-Attention
+  \draw[box, draw=orLine, fill=orFillDark] (10.85, 4.92) rectangle (13.35, 5.90);
+  \node[font=\footnotesize\bfseries, text=orLine!95!black] at (12.10, 5.41) {Multi-Head\\ Self-Attention};
+  \draw[arr] (12.10, 5.90) -- (12.10, 6.30);
+
+  % 残差相加 1 (+)
+  \draw[box, draw=orLine, fill=white] (12.10, 6.50) circle (0.20);
+  \node[font=\footnotesize\bfseries, text=orLine] at (12.10, 6.50) {$+$};
+  \draw[ln] (12.10, 6.70) -- (12.10, 7.24);
+
+  % LayerNorm 2 (Pre-LN)
+  \draw[box, draw=orLine, fill=orFillLight] (10.85, 7.24) rectangle (13.35, 7.76);
+  \node[font=\footnotesize\bfseries, text=orLine!95!black] at (12.10, 7.50) {LayerNorm};
+  \draw[arr] (12.10, 7.76) -- (12.10, 8.18);
+
+  % Feed Forward (GELU)
+  \draw[box, draw=hidLine, fill=hidFill] (10.85, 8.18) rectangle (13.35, 8.94);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (12.10, 8.56) {Feed Forward\\[-1pt]\scriptsize\normalfont(GELU)};
+  \draw[arr] (12.10, 8.94) -- (12.10, 9.34);
+
+  % 残差相加 2 (+)
+  \draw[box, draw=orLine, fill=white] (12.10, 9.54) circle (0.20);
+  \node[font=\footnotesize\bfseries, text=orLine] at (12.10, 9.54) {$+$};
+
+  % 右侧两条残差连接绕线与分流圆点
+  \fill[neuLine] (12.10, 3.48) circle (1.3pt);
+  \draw[arr, rounded corners=3pt] (12.10, 3.48) -- (13.86, 3.48) -- (13.86, 6.50) -- (12.30, 6.50);
+
+  \fill[neuLine] (12.10, 6.97) circle (1.3pt);
+  \draw[arr, rounded corners=3pt] (12.10, 6.97) -- (13.86, 6.97) -- (13.86, 9.54) -- (12.30, 9.54);
+
+  % 层输出箭头与张量标注
+  \draw[arr] (12.10, 9.74) -- (12.10, 10.20);
+  \node[font=\scriptsize, text=neuLine, anchor=west] at (12.26, 9.97) {$\mathbf{Z}^{(l)}$};
+
+\end{tikzpicture}
+\end{document}

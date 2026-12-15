@@ -1,87 +1,105 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {chapter}{\numberline {6}自回归生成与推理}{76}{chapter.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {22}Transformer in CV}{313}{chapter.22}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {6.1}词元选择策略}{76}{section.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {22.1}Vision Transformer}{313}{section.22.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {22.1.1}图像的序列化}{313}{subsection.22.1.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {22.1}{\ignorespaces 图像的序列化。将图像划分为若干大小相同且互不重叠的图像块，并按照从左到右、从上到下的顺序排列成一个序列。}}{313}{figure.caption.199}\protected@file@percent }
+\newlabel{fig:serialization}{{22.1}{313}{图像的序列化。将图像划分为若干大小相同且互不重叠的图像块，并按照从左到右、从上到下的顺序排列成一个序列。}{figure.caption.199}{}}
+\newlabel{fig:serialization@cref}{{[figure][1][22]22.1}{[1][313][]313}{}{}{}}
 \def\@LN@column{1}
-\@writefile{lof}{\contentsline {figure}{\numberline {6.1}{\ignorespaces 同两条提示的右填充和左填充。列号是批次张量中的格号，橙色格的logits用于本轮选词元，紫色填充格不作为有效Key。}}{77}{figure.caption.56}\protected@file@percent }
-\newlabel{fig:p4_decode_last_positions}{{6.1}{77}{同两条提示的右填充和左填充。列号是批次张量中的格号，橙色格的logits用于本轮选词元，紫色填充格不作为有效Key。}{figure.caption.56}{}}
-\newlabel{fig:p4_decode_last_positions@cref}{{[figure][1][6]6.1}{[1][76][]77}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {22.1.2}Patch Embedding}{314}{subsection.22.1.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {22.2}{\ignorespaces RGB图像的序列化。将图像划分为若干图像块，每个图像块均保留原图像的RGB三个通道。}}{314}{figure.caption.200}\protected@file@percent }
+\newlabel{fig:serialization_rgb}{{22.2}{314}{RGB图像的序列化。将图像划分为若干图像块，每个图像块均保留原图像的RGB三个通道。}{figure.caption.200}{}}
+\newlabel{fig:serialization_rgb@cref}{{[figure][2][22]22.2}{[1][314][]314}{}{}{}}
 \def\@LN@column{1}
-\@writefile{lof}{\contentsline {figure}{\numberline {6.2}{\ignorespaces 同一行logits使用三种温度时的概率。较低的温度使概率集中在前几项，较高的温度使各候选更接近。各柱采用同一纵轴。}}{78}{figure.caption.57}\protected@file@percent }
-\newlabel{fig:p4_decode_temperatures}{{6.2}{78}{同一行logits使用三种温度时的概率。较低的温度使概率集中在前几项，较高的温度使各候选更接近。各柱采用同一纵轴。}{figure.caption.57}{}}
-\newlabel{fig:p4_decode_temperatures@cref}{{[figure][2][6]6.2}{[1][77][]78}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {22.3}{\ignorespaces 利用卷积操作实现Patch Embedding。通过卷积将每个图像块映射为一个$D$维向量，再展开特征图的空间维度，得到由$N$个向量组成的序列。}}{315}{figure.caption.201}\protected@file@percent }
+\newlabel{fig:patch_convolution}{{22.3}{315}{利用卷积操作实现Patch Embedding。通过卷积将每个图像块映射为一个$D$维向量，再展开特征图的空间维度，得到由$N$个向量组成的序列。}{figure.caption.201}{}}
+\newlabel{fig:patch_convolution@cref}{{[figure][3][22]22.3}{[1][315][]315}{}{}{}}
 \def\@LN@column{1}
-\@writefile{lof}{\contentsline {figure}{\numberline {6.3}{\ignorespaces 在同一原始分布上比较两种采样筛选方式。Top-$k$取2时保留前两项；Top-$p$取$0.80$时，两项累计只有$0.75$，因此还要保留第三项。两列结果都已在各自的候选集合内重新归一化。}}{79}{figure.caption.58}\protected@file@percent }
-\newlabel{fig:p4_sampling_choices}{{6.3}{79}{在同一原始分布上比较两种采样筛选方式。Top-$k$取2时保留前两项；Top-$p$取$0.80$时，两项累计只有$0.75$，因此还要保留第三项。两列结果都已在各自的候选集合内重新归一化。}{figure.caption.58}{}}
-\newlabel{fig:p4_sampling_choices@cref}{{[figure][3][6]6.3}{[1][78][]79}{}{}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {6.2}自回归生成流程}{79}{section.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {22.1.3}分类Token与位置编码}{316}{subsection.22.1.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {22.4}{\ignorespaces 分类Token的引入。在图像块对应的向量序列最前面添加一个可学习的向量，并利用其经过Transformer Encoder后的输出向量完成图像分类。}}{316}{figure.caption.202}\protected@file@percent }
+\newlabel{fig:class_token}{{22.4}{316}{分类Token的引入。在图像块对应的向量序列最前面添加一个可学习的向量，并利用其经过Transformer Encoder后的输出向量完成图像分类。}{figure.caption.202}{}}
+\newlabel{fig:class_token@cref}{{[figure][4][22]22.4}{[1][316][]316}{}{}{}}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {6.3}KV Cache}{80}{section.6.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {22.5}{\ignorespaces 位置编码的引入。将输入序列中的每个向量与其对应的可学习位置向量相加。}}{317}{figure.caption.203}\protected@file@percent }
+\newlabel{fig:position_embedding}{{22.5}{317}{位置编码的引入。将输入序列中的每个向量与其对应的可学习位置向量相加。}{figure.caption.203}{}}
+\newlabel{fig:position_embedding@cref}{{[figure][5][22]22.5}{[1][317][]317}{}{}{}}
 \def\@LN@column{1}
-\@writefile{lof}{\contentsline {figure}{\numberline {6.4}{\ignorespaces 三轮前向中需要新算投影的位置。重算方案每轮重新计算完整前缀；缓存方案首轮处理提示，之后每轮只为新增位置计算投影。}}{81}{figure.caption.59}\protected@file@percent }
-\newlabel{fig:p4_decode_recompute}{{6.4}{81}{三轮前向中需要新算投影的位置。重算方案每轮重新计算完整前缀；缓存方案首轮处理提示，之后每轮只为新增位置计算投影。}{figure.caption.59}{}}
-\newlabel{fig:p4_decode_recompute@cref}{{[figure][4][6]6.4}{[1][81][]81}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {22.1.4}Vision Transformer的整体架构}{318}{subsection.22.1.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {22.6}{\ignorespaces Vision Transformer的整体架构。左侧展示从输入图像到最终分类结果的完整过程，右侧展示单个Transformer Block的内部结构，其采用Pre-Norm结构，并使用GELU作为前馈神经网络中的激活函数。}}{318}{figure.caption.204}\protected@file@percent }
+\newlabel{fig:vision_transformer}{{22.6}{318}{Vision Transformer的整体架构。左侧展示从输入图像到最终分类结果的完整过程，右侧展示单个Transformer Block的内部结构，其采用Pre-Norm结构，并使用GELU作为前馈神经网络中的激活函数。}{figure.caption.204}{}}
+\newlabel{fig:vision_transformer@cref}{{[figure][6][22]22.6}{[1][318][]318}{}{}{}}
 \def\@LN@column{1}
-\@writefile{lof}{\contentsline {figure}{\numberline {6.5}{\ignorespaces 一次Prefill与两次Decode的模型输入、缓存和所选词元。左列是本轮实际送入的词元，中间是这一轮计算结束后的每层缓存。紫色为复用项，橙色为新写入项。橙色虚线将右侧刚选出的词元送到下一轮左列，结束标记触发停止。}}{82}{figure.caption.60}\protected@file@percent }
-\newlabel{fig:p4_kv_timeline}{{6.5}{82}{一次Prefill与两次Decode的模型输入、缓存和所选词元。左列是本轮实际送入的词元，中间是这一轮计算结束后的每层缓存。紫色为复用项，橙色为新写入项。橙色虚线将右侧刚选出的词元送到下一轮左列，结束标记触发停止。}{figure.caption.60}{}}
-\newlabel{fig:p4_kv_timeline@cref}{{[figure][5][6]6.5}{[1][81][]82}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {6.6}{\ignorespaces 单层第一次Decode中的读写。新词元产生一个位置的Q、K、V；旋转后的K与V追加到旧缓存。当前Q与四个可见Key计算分数，再读取四个Value。}}{82}{figure.caption.61}\protected@file@percent }
-\newlabel{fig:p4_decode_layer_cache}{{6.6}{82}{单层第一次Decode中的读写。新词元产生一个位置的Q、K、V；旋转后的K与V追加到旧缓存。当前Q与四个可见Key计算分数，再读取四个Value。}{figure.caption.61}{}}
-\newlabel{fig:p4_decode_layer_cache@cref}{{[figure][6][6]6.6}{[1][82][]82}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {22.2}Swin Transformer}{319}{section.22.2}\protected@file@percent }
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {22.2.1}窗口自注意力机制}{320}{subsection.22.2.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {22.7}{\ignorespaces 两种自注意力计算方式的对比。左侧为ViT中的全局自注意力机制，各图像块可在整张图像范围内进行信息交互；右侧将$8\times 8$个图像块划分为4个$4\times 4$的窗口，图像块仅在各自窗口内进行信息交互。}}{320}{figure.caption.205}\protected@file@percent }
+\newlabel{fig:global_window_attention}{{22.7}{320}{两种自注意力计算方式的对比。左侧为ViT中的全局自注意力机制，各图像块可在整张图像范围内进行信息交互；右侧将$8\times 8$个图像块划分为4个$4\times 4$的窗口，图像块仅在各自窗口内进行信息交互。}{figure.caption.205}{}}
+\newlabel{fig:global_window_attention@cref}{{[figure][7][22]22.7}{[1][320][]320}{}{}{}}
+\def\@LN@column{1}
+\@writefile{lof}{\contentsline {figure}{\numberline {22.8}{\ignorespaces 窗口多头自注意力机制的计算过程。以一个包含$8\times 8$个Token的特征图为例，将其划分为4个大小为$4\times 4$的窗口，每个窗口中的16个Token分别组成一个向量序列，并独立进行多头自注意力计算。计算完成后，将各个窗口恢复至原来的位置，得到与输入形状相同的特征图。}}{321}{figure.caption.206}\protected@file@percent }
+\newlabel{fig:window_attention}{{22.8}{321}{窗口多头自注意力机制的计算过程。以一个包含$8\times 8$个Token的特征图为例，将其划分为4个大小为$4\times 4$的窗口，每个窗口中的16个Token分别组成一个向量序列，并独立进行多头自注意力计算。计算完成后，将各个窗口恢复至原来的位置，得到与输入形状相同的特征图。}{figure.caption.206}{}}
+\newlabel{fig:window_attention@cref}{{[figure][8][22]22.8}{[1][321][]321}{}{}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {22.2.2}移位窗口自注意力机制}{322}{subsection.22.2.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {22.9}{\ignorespaces 改变窗口的划分方式。左侧将$8\times 8$个Token划分为4个$4\times 4$的窗口，并以不同颜色区分；右侧将窗口的划分边界向右、向下各移动2个Token，使橙色边框标记的窗口包含来自原4个窗口的Token。}}{322}{figure.caption.207}\protected@file@percent }
+\newlabel{fig:fixed_window_vs_shifted_window}{{22.9}{322}{改变窗口的划分方式。左侧将$8\times 8$个Token划分为4个$4\times 4$的窗口，并以不同颜色区分；右侧将窗口的划分边界向右、向下各移动2个Token，使橙色边框标记的窗口包含来自原4个窗口的Token。}{figure.caption.207}{}}
+\newlabel{fig:fixed_window_vs_shifted_window@cref}{{[figure][9][22]22.9}{[1][321][]322}{}{}{}}
+\def\@LN@column{1}
+\@writefile{lof}{\contentsline {figure}{\numberline {22.10}{\ignorespaces 交替使用W-MSA和SW-MSA时Token所能获取的信息范围。以$12\times 12$个Token和$4\times 4$的窗口为例，橙色方块表示选定的Token，橙色边框表示当前层中该Token所在的窗口，不同颜色的填充区域表示该Token经过多层计算后能够直接或间接获取信息的范围。}}{323}{figure.caption.208}\protected@file@percent }
+\newlabel{fig:window_information_interaction}{{22.10}{323}{交替使用W-MSA和SW-MSA时Token所能获取的信息范围。以$12\times 12$个Token和$4\times 4$的窗口为例，橙色方块表示选定的Token，橙色边框表示当前层中该Token所在的窗口，不同颜色的填充区域表示该Token经过多层计算后能够直接或间接获取信息的范围。}{figure.caption.208}{}}
+\newlabel{fig:window_information_interaction@cref}{{[figure][10][22]22.10}{[1][322][]323}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {22.2.3}循环移位与注意力掩码}{323}{subsection.22.2.3}\protected@file@percent }
+\def\@LN@column{1}
+\@writefile{lof}{\contentsline {figure}{\numberline {22.11}{\ignorespaces 特征图的循环移位过程。以$8\times 8$个Token和$4\times 4$的窗口为例，左侧展示移动窗口划分边界后得到的9个区域，中间展示向左循环移动2个Token后的结果，右侧展示继续向上循环移动2个Token后的结果。为了便于理解，图中将两个方向上的循环移位分开展示，实际可以一次性完成。}}{324}{figure.caption.209}\protected@file@percent }
+\newlabel{fig:cyclic_shift}{{22.11}{324}{特征图的循环移位过程。以$8\times 8$个Token和$4\times 4$的窗口为例，左侧展示移动窗口划分边界后得到的9个区域，中间展示向左循环移动2个Token后的结果，右侧展示继续向上循环移动2个Token后的结果。为了便于理解，图中将两个方向上的循环移位分开展示，实际可以一次性完成。}{figure.caption.209}{}}
+\newlabel{fig:cyclic_shift@cref}{{[figure][11][22]22.11}{[1][323][]324}{}{}{}}
+\def\@LN@column{1}
+\@writefile{lof}{\contentsline {figure}{\numberline {22.12}{\ignorespaces 注意力掩码矩阵的构造过程。将$4\times 4$窗口中的4个区域分别编号，并按顺序展开为Token序列，再根据区域编号构造$16\times 16$的注意力掩码矩阵，编号相同的Token对应的掩码值为0，否则为$-\infty $。}}{325}{figure.caption.210}\protected@file@percent }
+\newlabel{fig:shifted_window_mask}{{22.12}{325}{注意力掩码矩阵的构造过程。将$4\times 4$窗口中的4个区域分别编号，并按顺序展开为Token序列，再根据区域编号构造$16\times 16$的注意力掩码矩阵，编号相同的Token对应的掩码值为0，否则为$-\infty $。}{figure.caption.210}{}}
+\newlabel{fig:shifted_window_mask@cref}{{[figure][12][22]22.12}{[1][324][]325}{}{}{}}
+\def\@LN@column{1}
+\@writefile{lof}{\contentsline {figure}{\numberline {22.13}{\ignorespaces 移位窗口多头自注意力机制的完整计算过程。依次进行循环移位、窗口划分、掩码多头自注意力计算、窗口重组和反向循环移位。各窗口共用同一组多头自注意力参数，但采用各自的注意力掩码矩阵。}}{326}{figure.caption.211}\protected@file@percent }
+\newlabel{fig:shifted_window_attention}{{22.13}{326}{移位窗口多头自注意力机制的完整计算过程。依次进行循环移位、窗口划分、掩码多头自注意力计算、窗口重组和反向循环移位。各窗口共用同一组多头自注意力参数，但采用各自的注意力掩码矩阵。}{figure.caption.211}{}}
+\newlabel{fig:shifted_window_attention@cref}{{[figure][13][22]22.13}{[1][325][]326}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {22.2.4}相对位置偏置}{326}{subsection.22.2.4}\protected@file@percent }
 \def\@LN@column{1}
 \def\@LN@column{1}
-\@writefile{lof}{\contentsline {figure}{\numberline {6.7}{\ignorespaces 把采样结果和缓存更新时间放到同一张表。句号在第二轮被选出，第三轮才被送进模型；结束标记触发停止，不再启动一轮前向。}}{84}{figure.caption.62}\protected@file@percent }
-\newlabel{fig:p4_decode_stop_steps}{{6.7}{84}{把采样结果和缓存更新时间放到同一张表。句号在第二轮被选出，第三轮才被送进模型；结束标记触发停止，不再启动一轮前向。}{figure.caption.62}{}}
-\newlabel{fig:p4_decode_stop_steps@cref}{{[figure][7][6]6.7}{[1][83][]84}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {22.2.5}Patch Merging}{328}{subsection.22.2.5}\protected@file@percent }
 \def\@LN@column{1}
-\@writefile{lof}{\contentsline {figure}{\numberline {6.8}{\ignorespaces 位置3的单头注意力。前三列的Key和Value来自历史缓存，第四列由本轮输入产生。红色列必须参加当前行的同一次Softmax。}}{85}{figure.caption.63}\protected@file@percent }
-\newlabel{fig:p4_decode_value_audit}{{6.8}{85}{位置3的单头注意力。前三列的Key和Value来自历史缓存，第四列由本轮输入产生。红色列必须参加当前行的同一次Softmax。}{figure.caption.63}{}}
-\newlabel{fig:p4_decode_value_audit@cref}{{[figure][8][6]6.8}{[1][85][]85}{}{}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {6.4}分组查询注意力与推理开销}{85}{section.6.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {22.14}{\ignorespaces Patch Merging的计算过程。将相邻的$2\times 2$个Token对应的向量拼接为一个$4D$维向量，再通过层归一化和线性映射将其转换为$2D$维向量。最终，特征图的空间分辨率减半，通道数翻倍。}}{329}{figure.caption.212}\protected@file@percent }
+\newlabel{fig:patch_merging}{{22.14}{329}{Patch Merging的计算过程。将相邻的$2\times 2$个Token对应的向量拼接为一个$4D$维向量，再通过层归一化和线性映射将其转换为$2D$维向量。最终，特征图的空间分辨率减半，通道数翻倍。}{figure.caption.212}{}}
+\newlabel{fig:patch_merging@cref}{{[figure][14][22]22.14}{[1][329][]329}{}{}{}}
 \def\@LN@column{1}
-\@writefile{lof}{\contentsline {figure}{\numberline {6.9}{\ignorespaces 固定8个Query头时的三种连接方式。左图各Query头读取各自的K、V，中图所有Query头共享一组，右图前四个与后四个Query头各共享一组。每个下方方框代表一对需要保存的K、V头。}}{86}{figure.caption.64}\protected@file@percent }
-\newlabel{fig:p4_kv_heads}{{6.9}{86}{固定8个Query头时的三种连接方式。左图各Query头读取各自的K、V，中图所有Query头共享一组，右图前四个与后四个Query头各共享一组。每个下方方框代表一对需要保存的K、V头。}{figure.caption.64}{}}
-\newlabel{fig:p4_kv_heads@cref}{{[figure][9][6]6.9}{[1][86][]86}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {22.2.6}Swin Transformer的整体架构}{330}{subsection.22.2.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {22.15}{\ignorespaces Swin Transformer的整体架构。左侧展示从输入图像到最终分类结果的完整过程，右侧展示Swin Transformer Block的内部结构，其中W-MSA与SW-MSA交替使用。}}{330}{figure.caption.213}\protected@file@percent }
+\newlabel{fig:swin_transformer}{{22.15}{330}{Swin Transformer的整体架构。左侧展示从输入图像到最终分类结果的完整过程，右侧展示Swin Transformer Block的内部结构，其中W-MSA与SW-MSA交替使用。}{figure.caption.213}{}}
+\newlabel{fig:swin_transformer@cref}{{[figure][15][22]22.15}{[1][330][]330}{}{}{}}
 \def\@LN@column{1}
-\@writefile{lof}{\contentsline {figure}{\numberline {6.10}{\ignorespaces 三类优化在生成流程中的位置。GQA改变K、V投影的头数，KV Cache把历史投影交给下一轮，FlashAttention式的分块优化关注一次注意力的数据搬运。}}{87}{figure.caption.65}\protected@file@percent }
-\newlabel{fig:p4_decode_optimization_map}{{6.10}{87}{三类优化在生成流程中的位置。GQA改变K、V投影的头数，KV Cache把历史投影交给下一轮，FlashAttention式的分块优化关注一次注意力的数据搬运。}{figure.caption.65}{}}
-\newlabel{fig:p4_decode_optimization_map@cref}{{[figure][10][6]6.10}{[1][87][]87}{}{}{}}
-\def\@LN@column{1}
-\def\@LN@column{1}
-\@writefile{lof}{\contentsline {figure}{\numberline {6.11}{\ignorespaces 一条教学请求的时间分段。Prefill结束后已经选出第一个词元，后面的三个时间段各对应一次Decode。时间只用于说明两种指标如何计数。}}{89}{figure.caption.66}\protected@file@percent }
-\newlabel{fig:p4_decode_latency_phases}{{6.11}{89}{一条教学请求的时间分段。Prefill结束后已经选出第一个词元，后面的三个时间段各对应一次Decode。时间只用于说明两种指标如何计数。}{figure.caption.66}{}}
-\newlabel{fig:p4_decode_latency_phases@cref}{{[figure][11][6]6.11}{[1][88][]89}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {6.12}{\ignorespaces 两条提示长度不同的请求在同一批次生成。每个格子列出本轮处理位置和处理后的有效长度，红色标出乙选中结束标记，下一轮只处理甲。}}{89}{figure.caption.67}\protected@file@percent }
-\newlabel{fig:p4_decode_batch_lifecycle}{{6.12}{89}{两条提示长度不同的请求在同一批次生成。每个格子列出本轮处理位置和处理后的有效长度，红色标出乙选中结束标记，下一轮只处理甲。}{figure.caption.67}{}}
-\newlabel{fig:p4_decode_batch_lifecycle@cref}{{[figure][12][6]6.12}{[1][89][]89}{}{}{}}
-\def\@LN@column{1}
-\@writefile{lof}{\contentsline {figure}{\numberline {6.13}{\ignorespaces 两个Query头访问同一组KV。上、下两行分别计算各自的Softmax权重，并对相同Value做加权。标出的$e$与1是Softmax分子。}}{90}{figure.caption.68}\protected@file@percent }
-\newlabel{fig:p4_decode_gqa_weights}{{6.13}{90}{两个Query头访问同一组KV。上、下两行分别计算各自的Softmax权重，并对相同Value做加权。标出的$e$与1是Softmax分子。}{figure.caption.68}{}}
-\newlabel{fig:p4_decode_gqa_weights@cref}{{[figure][13][6]6.13}{[1][90][]90}{}{}{}}
-\@setckpt{chapters/part_04/p4_ch06}{
-\setcounter{page}{91}
+\@setckpt{./chapters/part_04/p4_ch06}{
+\setcounter{page}{332}
 \setcounter{equation}{0}
-\setcounter{enumi}{0}
+\setcounter{enumi}{11}
 \setcounter{enumii}{0}
 \setcounter{enumiii}{0}
 \setcounter{enumiv}{0}
-\setcounter{footnote}{3}
+\setcounter{footnote}{2}
 \setcounter{mpfootnote}{0}
-\setcounter{part}{1}
-\setcounter{chapter}{6}
-\setcounter{section}{4}
-\setcounter{subsection}{0}
+\setcounter{part}{4}
+\setcounter{chapter}{22}
+\setcounter{section}{2}
+\setcounter{subsection}{6}
 \setcounter{subsubsection}{0}
 \setcounter{paragraph}{0}
 \setcounter{subparagraph}{0}
-\setcounter{figure}{13}
+\setcounter{figure}{15}
 \setcounter{table}{0}
 \setcounter{FancyVerbLine}{0}
 \setcounter{linenumber}{1}
-\setcounter{LN@truepage}{90}
+\setcounter{LN@truepage}{341}
 \setcounter{FancyVerbWriteLine}{0}
 \setcounter{FancyVerbBufferLine}{0}
 \setcounter{FV@TrueTabGroupLevel}{0}
@@ -90,6 +108,7 @@
 \setcounter{FV@HighlightLinesStop}{0}
 \setcounter{FancyVerbLineBreakLast}{0}
 \setcounter{FV@BreakBufferDepth}{0}
+\setcounter{cp@cntr}{0}
 \setcounter{parentequation}{0}
 \setcounter{float@type}{16}
 \setcounter{caption@flags}{2}
@@ -102,16 +121,16 @@
 \setcounter{lstnumber}{1}
 \setcounter{tcbbreakpart}{1}
 \setcounter{tcblayer}{0}
-\setcounter{tcolorbox@number}{6}
+\setcounter{tcolorbox@number}{112}
 \setcounter{tcbrastercolumn}{1}
 \setcounter{tcbrasterrow}{1}
 \setcounter{tcbrasternum}{1}
 \setcounter{tcbraster}{0}
 \setcounter{tcblisting}{0}
 \setcounter{section@level}{0}
-\setcounter{Item}{0}
-\setcounter{Hfootnote}{16}
+\setcounter{Item}{47}
+\setcounter{Hfootnote}{66}
 \setcounter{Hy@AnnotLevel}{0}
-\setcounter{bookmark@seq@number}{40}
+\setcounter{bookmark@seq@number}{164}
 \setcounter{lstlisting}{0}
 }

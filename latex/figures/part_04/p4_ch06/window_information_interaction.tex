@@ -1,0 +1,160 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== 配色规范（全书严格统一）==========
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红（左上窗口）
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（中上窗口）
+\definecolor{winBlueFill}{RGB}{176,204,232}  % 浅天蓝（右上 / 中央窗口）
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（左中窗口）
+\definecolor{tealFill}{RGB}{174,216,206}     % 浅青碧绿（右中窗口）
+\definecolor{sandFill}{RGB}{228,214,182}     % 浅米黄（左下窗口）
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（中下窗口）
+\definecolor{stoneFill}{RGB}{216,210,202}    % 浅暖灰棕（右下窗口）
+
+\definecolor{selTokenFill}{RGB}{238,186,98}  % 暖金橙（选定目标 Token 填充）
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕（当前计算窗口与目标 Token 边框）
+\definecolor{neuFill}{RGB}{232,232,232}      % 浅银灰（尚未覆盖的 Token 区域）
+
+% ========== 选定目标 Token 绘制宏 (#1=单格边长 s) ==========
+\newcommand{\drawSelectedToken}[1]{%
+  % 0-indexed：左起第 6 列 (qx=5)，底起第 7 行 (qy=6)
+  \fill[selTokenFill] ({5 * #1}, {6 * #1}) rectangle ({6 * #1}, {7 * #1});
+  \draw[orLine, line width=1.45pt] ({5 * #1}, {6 * #1}) rectangle ({6 * #1}, {7 * #1});
+}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center}
+  ]
+
+  % 网格几何参数：12x12 Token，窗口大小 4x4，单格边长 0.38cm，总边长 4.56cm
+  \pgfmathsetmacro{\s}{0.38}
+  \pgfmathsetmacro{\gridW}{12 * \s}
+  \pgfmathsetmacro{\midGap}{1.24}
+  \pgfmathsetmacro{\mx}{\gridW + \midGap}
+  \pgfmathsetmacro{\rx}{2 * (\gridW + \midGap)}
+
+  % =========================================================================
+  % 【阶段 1】W-MSA：窗口内局部交互，覆盖中央 4x4 = 16 Tokens
+  % =========================================================================
+  \begin{scope}[shift={(0, 0)}]
+    % 1. 未覆盖区域底色（浅银灰）
+    \fill[neuFill!65] (0, 0) rectangle (\gridW, \gridW);
+
+    % 2. 有效信息传递区域（中央 4x4 窗口，16 Tokens）
+    \fill[winBlueFill!90] ({4 * \s}, {4 * \s}) rectangle ({8 * \s}, {8 * \s});
+
+    % 3. 12x12 Token 内部细网格线
+    \draw[step=\s, black!25, line width=0.45pt] (0, 0) grid (\gridW, \gridW);
+
+    % 4. 常规 4x4 窗口划分粗边界（分割线位于第 4、8 格处）
+    \draw[black!92, line width=1.45pt] (0, 0) rectangle (\gridW, \gridW);
+    \draw[black!92, line width=1.45pt] ({4 * \s}, 0) -- ({4 * \s}, \gridW);
+    \draw[black!92, line width=1.45pt] ({8 * \s}, 0) -- ({8 * \s}, \gridW);
+    \draw[black!92, line width=1.45pt] (0, {4 * \s}) -- (\gridW, {4 * \s});
+    \draw[black!92, line width=1.45pt] (0, {8 * \s}) -- (\gridW, {8 * \s});
+
+    % 5. 当前层激活窗口高亮框（中央 4x4 窗口）
+    \draw[orLine, line width=2.1pt] ({4 * \s}, {4 * \s}) rectangle ({8 * \s}, {8 * \s});
+
+    % 6. 高亮选定的目标 Token
+    \drawSelectedToken{\s}
+
+    % 7. 底部说明文字
+    \node[font=\normalsize\bfseries, text=black!90] at ({\gridW / 2.0}, -0.46) {W-MSA};
+    \node[font=\small, text=black!85]              at ({\gridW / 2.0}, -0.92) {16 Tokens};
+  \end{scope}
+
+  % =========================================================================
+  % 【箭头 1】
+  % =========================================================================
+  \draw[-{Stealth[length=2.4mm, width=1.9mm]}, line width=1.4pt, draw=black!85]
+    ({\gridW + 0.24}, {\gridW / 2.0}) -- ({\mx - 0.24}, {\gridW / 2.0});
+
+  % =========================================================================
+  % 【阶段 2】SW-MSA：移位窗口桥接相邻 4 个 4x4 窗口，覆盖 64 Tokens
+  % =========================================================================
+  \begin{scope}[shift={(\mx, 0)}]
+    % 1. 未覆盖区域底色（浅银灰）
+    \fill[neuFill!65] (0, 0) rectangle (\gridW, \gridW);
+
+    % 2. 有效信息来源的 4 个原始 4x4 窗口（共 64 Tokens）
+    \fill[outFill!90]     (0, {8 * \s}) rectangle ({4 * \s}, {12 * \s}); % 左上 4x4（淡粉红）
+    \fill[inFill!90]      ({4 * \s}, {8 * \s}) rectangle ({8 * \s}, {12 * \s}); % 中上 4x4（浅豆绿）
+    \fill[orFillDark!90]  (0, {4 * \s}) rectangle ({4 * \s}, {8 * \s});  % 左中 4x4（柔杏暖橙）
+    \fill[winBlueFill!90] ({4 * \s}, {4 * \s}) rectangle ({8 * \s}, {8 * \s});  % 中央 4x4（浅天蓝）
+
+    % 3. 12x12 Token 内部细网格线
+    \draw[step=\s, black!25, line width=0.45pt] (0, 0) grid (\gridW, \gridW);
+
+    % 4. 移位窗口划分粗边界（分割线位于第 2、6、10 格处）
+    \draw[black!92, line width=1.45pt] (0, 0) rectangle (\gridW, \gridW);
+    \draw[black!92, line width=1.45pt] ({2 * \s}, 0) -- ({2 * \s}, \gridW);
+    \draw[black!92, line width=1.45pt] ({6 * \s}, 0) -- ({6 * \s}, \gridW);
+    \draw[black!92, line width=1.45pt] ({10 * \s}, 0) -- ({10 * \s}, \gridW);
+    \draw[black!92, line width=1.45pt] (0, {2 * \s}) -- (\gridW, {2 * \s});
+    \draw[black!92, line width=1.45pt] (0, {6 * \s}) -- (\gridW, {6 * \s});
+    \draw[black!92, line width=1.45pt] (0, {10 * \s}) -- (\gridW, {10 * \s});
+
+    % 5. 当前层激活的移位窗口高亮框（[2s, 6s] x [6s, 10s]，同时覆盖上述 4 个区域）
+    \draw[orLine, line width=2.1pt] ({2 * \s}, {6 * \s}) rectangle ({6 * \s}, {10 * \s});
+
+    % 6. 高亮选定的目标 Token
+    \drawSelectedToken{\s}
+
+    % 7. 底部说明文字
+    \node[font=\normalsize\bfseries, text=black!90] at ({\gridW / 2.0}, -0.46) {SW-MSA};
+    \node[font=\small, text=black!85]              at ({\gridW / 2.0}, -0.92) {64 Tokens};
+  \end{scope}
+
+  % =========================================================================
+  % 【箭头 2】
+  % =========================================================================
+  \draw[-{Stealth[length=2.4mm, width=1.9mm]}, line width=1.4pt, draw=black!85]
+    ({\mx + \gridW + 0.24}, {\gridW / 2.0}) -- ({\rx - 0.24}, {\gridW / 2.0});
+
+  % =========================================================================
+  % 【阶段 3】W-MSA：再次常规窗口交互，覆盖全图 9 个窗口共 144 Tokens
+  % =========================================================================
+  \begin{scope}[shift={(\rx, 0)}]
+    % 1. 有效信息覆盖全图 9 个 4x4 窗口（共 144 Tokens）
+    % 顶行（左上淡粉红，右上浅天蓝）
+    \fill[outFill!90]     (0, {8 * \s}) rectangle ({4 * \s}, {12 * \s});
+    \fill[inFill!90]      ({4 * \s}, {8 * \s}) rectangle ({8 * \s}, {12 * \s});
+    \fill[winBlueFill!90] ({8 * \s}, {8 * \s}) rectangle ({12 * \s}, {12 * \s});
+    % 中行
+    \fill[orFillDark!90]  (0, {4 * \s}) rectangle ({4 * \s}, {8 * \s});
+    \fill[winBlueFill!90] ({4 * \s}, {4 * \s}) rectangle ({8 * \s}, {8 * \s});
+    \fill[tealFill!90]    ({8 * \s}, {4 * \s}) rectangle ({12 * \s}, {8 * \s});
+    % 底行
+    \fill[sandFill!90]    (0, 0) rectangle ({4 * \s}, {4 * \s});
+    \fill[hidFill!90]     ({4 * \s}, 0) rectangle ({8 * \s}, {4 * \s});
+    \fill[stoneFill!90]   ({8 * \s}, 0) rectangle ({12 * \s}, {4 * \s});
+
+    % 2. 12x12 Token 内部细网格线
+    \draw[step=\s, black!25, line width=0.45pt] (0, 0) grid (\gridW, \gridW);
+
+    % 3. 常规 4x4 窗口划分粗边界（分割线位于第 4、8 格处）
+    \draw[black!92, line width=1.45pt] (0, 0) rectangle (\gridW, \gridW);
+    \draw[black!92, line width=1.45pt] ({4 * \s}, 0) -- ({4 * \s}, \gridW);
+    \draw[black!92, line width=1.45pt] ({8 * \s}, 0) -- ({8 * \s}, \gridW);
+    \draw[black!92, line width=1.45pt] (0, {4 * \s}) -- (\gridW, {4 * \s});
+    \draw[black!92, line width=1.45pt] (0, {8 * \s}) -- (\gridW, {8 * \s});
+
+    % 4. 当前层激活窗口高亮框（中央 4x4 窗口）
+    \draw[orLine, line width=2.1pt] ({4 * \s}, {4 * \s}) rectangle ({8 * \s}, {8 * \s});
+
+    % 5. 高亮选定的目标 Token
+    \drawSelectedToken{\s}
+
+    % 6. 底部说明文字
+    \node[font=\normalsize\bfseries, text=black!90] at ({\gridW / 2.0}, -0.46) {W-MSA};
+    \node[font=\small, text=black!85]              at ({\gridW / 2.0}, -0.92) {144 Tokens};
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

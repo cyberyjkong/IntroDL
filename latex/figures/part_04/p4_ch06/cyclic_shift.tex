@@ -1,0 +1,134 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== Unified Color Palette ==========
+\definecolor{regTL}{RGB}{246,211,164}        % Warm apricot (top-left 2x2)
+\definecolor{regTC}{RGB}{176,204,232}        % Soft sky blue (top-center 2x4)
+\definecolor{regTR}{RGB}{199,203,243}        % Lavender purple (top-right 2x2)
+\definecolor{regML}{RGB}{183,224,177}        % Soft sage green (middle-left 4x2)
+\definecolor{regMC}{RGB}{174,216,206}        % Soft teal (center 4x4)
+\definecolor{regMR}{RGB}{243,199,199}        % Soft blush pink (middle-right 4x2)
+\definecolor{regBL}{RGB}{228,214,182}        % Warm sand (bottom-left 2x2)
+\definecolor{regBC}{RGB}{186,192,230}        % Periwinkle blue (bottom-center 2x4)
+\definecolor{regBR}{RGB}{214,205,194}        % Warm stone grey (bottom-right 2x2)
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    stagearr/.style={-{Stealth[length=2.4mm, width=1.9mm]}, line width=1.35pt, draw=black!85}
+  ]
+
+  % Grid geometry: 8x8 tokens, cell size 0.46cm, total width 3.68cm
+  \pgfmathsetmacro{\s}{0.46}
+  \pgfmathsetmacro{\gridW}{8 * \s}
+  \pgfmathsetmacro{\midGap}{1.28}
+  \pgfmathsetmacro{\mx}{\gridW + \midGap}
+  \pgfmathsetmacro{\rx}{2 * (\gridW + \midGap)}
+
+  % =========================================================================
+  % [Step 1] Original Feature Map
+  % =========================================================================
+  \begin{scope}[shift={(0, 0)}]
+    % Top row (y: 6s ~ 8s)
+    \fill[regTL] (0, {6 * \s}) rectangle ({2 * \s}, {8 * \s});
+    \fill[regTC] ({2 * \s}, {6 * \s}) rectangle ({6 * \s}, {8 * \s});
+    \fill[regTR] ({6 * \s}, {6 * \s}) rectangle ({8 * \s}, {8 * \s});
+    % Middle row (y: 2s ~ 6s)
+    \fill[regML] (0, {2 * \s}) rectangle ({2 * \s}, {6 * \s});
+    \fill[regMC] ({2 * \s}, {2 * \s}) rectangle ({6 * \s}, {6 * \s});
+    \fill[regMR] ({6 * \s}, {2 * \s}) rectangle ({8 * \s}, {6 * \s});
+    % Bottom row (y: 0 ~ 2s)
+    \fill[regBL] (0, 0) rectangle ({2 * \s}, {2 * \s});
+    \fill[regBC] ({2 * \s}, 0) rectangle ({6 * \s}, {2 * \s});
+    \fill[regBR] ({6 * \s}, 0) rectangle ({8 * \s}, {2 * \s});
+
+    % Fine token grid lines
+    \draw[step=\s, black!26, line width=0.45pt] (0, 0) grid (\gridW, \gridW);
+
+    % 9-region thick borders
+    \draw[black!92, line width=1.45pt] (0, 0) rectangle (\gridW, \gridW);
+    \draw[black!92, line width=1.45pt] ({2 * \s}, 0) -- ({2 * \s}, \gridW);
+    \draw[black!92, line width=1.45pt] ({6 * \s}, 0) -- ({6 * \s}, \gridW);
+    \draw[black!92, line width=1.45pt] (0, {2 * \s}) -- (\gridW, {2 * \s});
+    \draw[black!92, line width=1.45pt] (0, {6 * \s}) -- (\gridW, {6 * \s});
+
+    % Single-line bottom label
+    \node[font=\small\bfseries, text=black!90] at ({\gridW / 2.0}, -0.48) {Original Feature Map};
+  \end{scope}
+
+  % =========================================================================
+  % [Arrow 1]
+  % =========================================================================
+  \draw[stagearr] ({\gridW + 0.24}, {\gridW / 2.0}) -- ({\mx - 0.24}, {\gridW / 2.0});
+
+  % =========================================================================
+  % [Step 2] Shift Left 2 Tokens
+  % =========================================================================
+  \begin{scope}[shift={(\mx, 0)}]
+    % Top row (y: 6s ~ 8s)
+    \fill[regTC] (0, {6 * \s}) rectangle ({4 * \s}, {8 * \s});
+    \fill[regTR] ({4 * \s}, {6 * \s}) rectangle ({6 * \s}, {8 * \s});
+    \fill[regTL] ({6 * \s}, {6 * \s}) rectangle ({8 * \s}, {8 * \s});
+    % Middle row (y: 2s ~ 6s)
+    \fill[regMC] (0, {2 * \s}) rectangle ({4 * \s}, {6 * \s});
+    \fill[regMR] ({4 * \s}, {2 * \s}) rectangle ({6 * \s}, {6 * \s});
+    \fill[regML] ({6 * \s}, {2 * \s}) rectangle ({8 * \s}, {6 * \s});
+    % Bottom row (y: 0 ~ 2s)
+    \fill[regBC] (0, 0) rectangle ({4 * \s}, {2 * \s});
+    \fill[regBR] ({4 * \s}, 0) rectangle ({6 * \s}, {2 * \s});
+    \fill[regBL] ({6 * \s}, 0) rectangle ({8 * \s}, {2 * \s});
+
+    % Fine token grid lines
+    \draw[step=\s, black!26, line width=0.45pt] (0, 0) grid (\gridW, \gridW);
+
+    % Thick borders after horizontal cyclic shift
+    \draw[black!92, line width=1.45pt] (0, 0) rectangle (\gridW, \gridW);
+    \draw[black!92, line width=1.45pt] ({4 * \s}, 0) -- ({4 * \s}, \gridW);
+    \draw[black!92, line width=1.45pt] (0, {2 * \s}) -- (\gridW, {2 * \s});
+    \draw[black!92, line width=1.45pt] (0, {6 * \s}) -- (\gridW, {6 * \s});
+
+    % Single-line bottom label
+    \node[font=\small\bfseries, text=black!90] at ({\gridW / 2.0}, -0.48) {Shift Left 2 Tokens};
+  \end{scope}
+
+  % =========================================================================
+  % [Arrow 2]
+  % =========================================================================
+  \draw[stagearr] ({\mx + \gridW + 0.24}, {\gridW / 2.0}) -- ({\rx - 0.24}, {\gridW / 2.0});
+
+  % =========================================================================
+  % [Step 3] Shift Up 2 Tokens
+  % =========================================================================
+  \begin{scope}[shift={(\rx, 0)}]
+    % Top-left 4x4 window
+    \fill[regMC] (0, {4 * \s}) rectangle ({4 * \s}, {8 * \s});
+    % Top-right 4x4 window
+    \fill[regMR] ({4 * \s}, {4 * \s}) rectangle ({6 * \s}, {8 * \s});
+    \fill[regML] ({6 * \s}, {4 * \s}) rectangle ({8 * \s}, {8 * \s});
+    % Bottom-left 4x4 window
+    \fill[regBC] (0, {2 * \s}) rectangle ({4 * \s}, {4 * \s});
+    \fill[regTC] (0, 0) rectangle ({4 * \s}, {2 * \s});
+    % Bottom-right 4x4 window
+    \fill[regBR] ({4 * \s}, {2 * \s}) rectangle ({6 * \s}, {4 * \s});
+    \fill[regBL] ({6 * \s}, {2 * \s}) rectangle ({8 * \s}, {4 * \s});
+    \fill[regTR] ({4 * \s}, 0) rectangle ({6 * \s}, {2 * \s});
+    \fill[regTL] ({6 * \s}, 0) rectangle ({8 * \s}, {2 * \s});
+
+    % Fine token grid lines
+    \draw[step=\s, black!26, line width=0.45pt] (0, 0) grid (\gridW, \gridW);
+
+    % Standard 4x4 window thick borders
+    \draw[black!92, line width=1.45pt] (0, 0) rectangle (\gridW, \gridW);
+    \draw[black!92, line width=1.45pt] ({4 * \s}, 0) -- ({4 * \s}, \gridW);
+    \draw[black!92, line width=1.45pt] (0, {4 * \s}) -- (\gridW, {4 * \s});
+
+    % Single-line bottom label
+    \node[font=\small\bfseries, text=black!90] at ({\gridW / 2.0}, -0.48) {Shift Up 2 Tokens};
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

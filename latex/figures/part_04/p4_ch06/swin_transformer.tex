@@ -1,0 +1,308 @@
+\documentclass[border={18pt 12pt 18pt 12pt}]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== Unified Color Palette (Consistent Across Book) ==========
+\definecolor{inFill}{RGB}{183,224,177}       % Soft sage green (Global Average Pooling)
+\definecolor{inLine}{RGB}{32,102,32}         % Deep forest green
+\definecolor{orFillDark}{RGB}{246,211,164}   % Warm apricot (Patch Merging / W-MSA / SW-MSA / Classification Head)
+\definecolor{orFillLight}{RGB}{253,240,224}  % Soft cream apricot (LayerNorm)
+\definecolor{orLine}{RGB}{185,115,35}        % Deep amber brown (orange borders & + nodes)
+\definecolor{hidFill}{RGB}{199,203,243}      % Lavender purple (Stage Blocks / MLP)
+\definecolor{hidLine}{RGB}{52,58,143}        % Deep indigo
+\definecolor{outFill}{RGB}{243,199,199}      % Soft blush pink (Patch Embedding)
+\definecolor{outLine}{RGB}{143,52,52}        % Deep brick red
+\definecolor{neuFill}{RGB}{230,230,230}      % Light neutral grey
+\definecolor{neuLine}{RGB}{90,90,90}         % Medium grey
+
+% ========== Input Landscape Palette ==========
+\definecolor{skyTop}{RGB}{118, 178, 232}
+\definecolor{skyBot}{RGB}{214, 238, 252}
+\definecolor{sunFill}{RGB}{255, 224, 118}
+\definecolor{sunGlow}{RGB}{255, 241, 184}
+\definecolor{mtnFar}{RGB}{116, 144, 178}
+\definecolor{mtnNear}{RGB}{86, 116, 154}
+\definecolor{snowCap}{RGB}{246, 250, 255}
+\definecolor{lakeTop}{RGB}{110, 174, 214}
+\definecolor{lakeBot}{RGB}{74, 142, 188}
+\definecolor{hillBack}{RGB}{134, 194, 118}
+\definecolor{hillFront}{RGB}{98, 168, 92}
+\definecolor{treeDark}{RGB}{52, 114, 64}
+\definecolor{treeMid}{RGB}{68, 136, 78}
+\definecolor{trunkCol}{RGB}{112, 82, 58}
+
+% ========== Pine Tree & 6x6 Landscape Macros ==========
+\newcommand{\pineTree}[3]{%
+  \begin{scope}[shift={(#1, #2)}, scale=#3]
+    \fill[trunkCol] (-0.06, 0) rectangle (0.06, 0.28);
+    \fill[treeDark] (-0.34, 0.24) -- (0, 0.74) -- (0.34, 0.24) -- cycle;
+    \fill[treeMid]  (-0.27, 0.52) -- (0, 0.98) -- (0.27, 0.52) -- cycle;
+    \fill[treeDark] (-0.20, 0.78) -- (0, 1.20) -- (0.20, 0.78) -- cycle;
+  \end{scope}
+}
+
+\newcommand{\drawLandscape}{%
+  \shade[top color=skyTop, bottom color=skyBot] (0, 2.30) rectangle (6, 6);
+  \fill[sunGlow, opacity=0.55] (4.65, 4.85) circle (0.62);
+  \fill[sunFill] (4.65, 4.85) circle (0.40);
+  \begin{scope}[fill=white, opacity=0.88]
+    \fill (1.05, 4.85) circle (0.22);
+    \fill (1.32, 4.92) circle (0.28);
+    \fill (1.62, 4.86) circle (0.21);
+    \fill (1.05, 4.64) rectangle (1.62, 4.86);
+    \fill (2.75, 5.25) circle (0.17);
+    \fill (2.98, 5.30) circle (0.22);
+    \fill (3.20, 5.24) circle (0.16);
+    \fill (2.75, 5.08) rectangle (3.20, 5.24);
+  \end{scope}
+  \fill[mtnFar] (2.90, 2.35) -- (4.65, 3.85) -- (6.30, 2.35) -- cycle;
+  \fill[snowCap] (4.65, 3.85) -- (4.07, 3.35) -- (4.35, 3.22) -- (4.65, 3.36) -- (4.95, 3.23) -- (5.20, 3.35) -- cycle;
+  \fill[mtnNear] (0.60, 2.35) -- (2.60, 4.30) -- (4.50, 2.35) -- cycle;
+  \fill[snowCap] (2.60, 4.30) -- (1.98, 3.70) -- (2.25, 3.55) -- (2.55, 3.72) -- (2.88, 3.56) -- (3.18, 3.70) -- cycle;
+  \shade[top color=lakeTop, bottom color=lakeBot] (0, 1.05) rectangle (6, 2.35);
+  \fill[sunFill, opacity=0.32] (4.65, 1.85) ellipse (0.55 and 0.14);
+  \fill[sunFill, opacity=0.22] (4.65, 1.55) ellipse (0.38 and 0.09);
+  \draw[white, opacity=0.45, line width=0.65pt] (0.75, 2.02) -- (1.85, 2.02);
+  \draw[white, opacity=0.40, line width=0.65pt] (2.40, 1.78) -- (3.65, 1.78);
+  \draw[white, opacity=0.35, line width=0.65pt] (1.30, 1.48) -- (2.55, 1.48);
+  \fill[hillBack] (0, 0) -- (0, 1.25) .. controls (1.8, 1.55) and (3.6, 1.15) .. (6, 1.42) -- (6, 0) -- cycle;
+  \fill[hillFront] (0, 0) -- (0, 0.92) .. controls (2.2, 0.72) and (4.1, 1.22) .. (6, 0.98) -- (6, 0) -- cycle;
+  \pineTree{0.68}{0.78}{0.95}
+  \pineTree{1.28}{0.72}{0.75}
+  \pineTree{5.22}{0.86}{0.88}
+}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.0mm, width=1.6mm]}, line width=.75pt, draw=neuLine},
+    arrOr/.style={-{Stealth[length=2.1mm, width=1.65mm]}, line width=.85pt, draw=orLine},
+    ln/.style={line width=.75pt, draw=neuLine},
+    box/.style={rounded corners=2.8pt, line width=.8pt},
+    stagelbl/.style={font=\footnotesize\bfseries, text=hidLine, anchor=east},
+    shapelbl/.style={font=\scriptsize, text=neuLine, anchor=west}
+  ]
+
+  % =========================================================================
+  % [Left Main Pipeline] Hierarchical Feature Extraction & Classification
+  % =========================================================================
+  \pgfmathsetmacro{\midX}{3.50}
+  \pgfmathsetmacro{\shapeX}{6.02}
+
+  % 1. Input Image: H x W x 3 (1.56 cm square)
+  \pgfmathsetmacro{\imgW}{1.56}
+  \pgfmathsetmacro{\imgX}{\midX - \imgW/2.0}
+  \pgfmathsetmacro{\imgY}{0.00}
+  \pgfmathsetmacro{\imgS}{\imgW / 6.0}
+
+  \begin{scope}
+    \clip (\imgX, \imgY) rectangle ++(\imgW, \imgW);
+    \begin{scope}[shift={(\imgX, \imgY)}, scale=\imgS]
+      \drawLandscape
+    \end{scope}
+    \foreach \i in {1, 2, 3} {
+      \pgfmathsetmacro{\gpos}{\i * (\imgW / 4.0)}
+      \draw[white, line width=0.7pt] ({\imgX + \gpos}, \imgY) -- ({\imgX + \gpos}, {\imgY + \imgW});
+      \draw[white, line width=0.7pt] (\imgX, {\imgY + \gpos}) -- ({\imgX + \imgW}, {\imgY + \gpos});
+    }
+  \end{scope}
+  \draw[line width=.75pt, draw=neuLine!85] (\imgX, \imgY) rectangle ++(\imgW, \imgW);
+  \node[shapelbl] at ({\imgX + \imgW + 0.20}, {\imgW / 2.0}) {$H \times W \times 3$};
+
+  \draw[arr] (\midX, 1.56) -- (\midX, 2.02);
+
+  % 2. Patch Embedding (width 3.90cm: x = 1.55 .. 5.45)
+  \draw[box, draw=outLine, fill=outFill!75] (1.55, 2.02) rectangle (5.45, 2.50);
+  \node[font=\footnotesize\bfseries, text=outLine!95!black] at (\midX, 2.26) {Patch Embedding};
+  \node[shapelbl] at (\shapeX, 2.26) {$\frac{H}{4} \times \frac{W}{4} \times D$};
+
+  \draw[arr] (\midX, 2.50) -- (\midX, 2.94);
+
+  % 3. Stage 1 (width 4.60cm: x = 1.20 .. 5.80)
+  \node[stagelbl] at (0.92, 3.20) {Stage 1};
+  \draw[box, draw=hidLine, fill=hidFill!65] (1.20, 2.94) rectangle (5.80, 3.46);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (\midX, 3.20) {Swin Transformer Blocks};
+  \node[shapelbl] at (\shapeX, 3.20) {$\frac{H}{4} \times \frac{W}{4} \times D$};
+
+  \draw[arr] (\midX, 3.46) -- (\midX, 3.90);
+
+  % 4. Patch Merging (Stage 1 -> Stage 2, width 3.60cm: x = 1.70 .. 5.30)
+  \draw[box, draw=orLine, fill=orFillDark!70] (1.70, 3.90) rectangle (5.30, 4.36);
+  \node[font=\footnotesize\bfseries, text=orLine!95!black] at (\midX, 4.13) {Patch Merging};
+  \node[shapelbl] at (\shapeX, 4.13) {$\frac{H}{8} \times \frac{W}{8} \times 2D$};
+
+  \draw[arr] (\midX, 4.36) -- (\midX, 4.80);
+
+  % 5. Stage 2
+  \node[stagelbl] at (0.92, 5.06) {Stage 2};
+  \draw[box, draw=hidLine, fill=hidFill!65] (1.20, 4.80) rectangle (5.80, 5.32);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (\midX, 5.06) {Swin Transformer Blocks};
+  \node[shapelbl] at (\shapeX, 5.06) {$\frac{H}{8} \times \frac{W}{8} \times 2D$};
+
+  \draw[arr] (\midX, 5.32) -- (\midX, 5.76);
+
+  % 6. Patch Merging (Stage 2 -> Stage 3)
+  \draw[box, draw=orLine, fill=orFillDark!70] (1.70, 5.76) rectangle (5.30, 6.22);
+  \node[font=\footnotesize\bfseries, text=orLine!95!black] at (\midX, 5.99) {Patch Merging};
+  \node[shapelbl] at (\shapeX, 5.99) {$\frac{H}{16} \times \frac{W}{16} \times 4D$};
+
+  \draw[arr] (\midX, 6.22) -- (\midX, 6.66);
+
+  % 7. Stage 3 (Zoom-in source block: y = 6.66 .. 7.18)
+  \node[stagelbl] at (0.92, 6.92) {Stage 3};
+  \draw[box, draw=hidLine, fill=hidFill!65] (1.20, 6.66) rectangle (5.80, 7.18);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (\midX, 6.92) {Swin Transformer Blocks};
+  \node[shapelbl] at (\shapeX, 6.92) {$\frac{H}{16} \times \frac{W}{16} \times 4D$};
+
+  \draw[arr] (\midX, 7.18) -- (\midX, 7.62);
+
+  % 8. Patch Merging (Stage 3 -> Stage 4)
+  \draw[box, draw=orLine, fill=orFillDark!70] (1.70, 7.62) rectangle (5.30, 8.08);
+  \node[font=\footnotesize\bfseries, text=orLine!95!black] at (\midX, 7.85) {Patch Merging};
+  \node[shapelbl] at (\shapeX, 7.85) {$\frac{H}{32} \times \frac{W}{32} \times 8D$};
+
+  \draw[arr] (\midX, 8.08) -- (\midX, 8.52);
+
+  % 9. Stage 4
+  \node[stagelbl] at (0.92, 8.78) {Stage 4};
+  \draw[box, draw=hidLine, fill=hidFill!65] (1.20, 8.52) rectangle (5.80, 9.04);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (\midX, 8.78) {Swin Transformer Blocks};
+  \node[shapelbl] at (\shapeX, 8.78) {$\frac{H}{32} \times \frac{W}{32} \times 8D$};
+
+  \draw[arr] (\midX, 9.04) -- (\midX, 9.48);
+
+  % 10. Classification Head Pipeline (Unified width 4.30cm: x = 1.35 .. 5.65)
+  \draw[box, draw=orLine, fill=orFillLight] (1.35, 9.48) rectangle (5.65, 9.94);
+  \node[font=\footnotesize\bfseries, text=orLine!95!black] at (\midX, 9.71) {LayerNorm};
+
+  \draw[arr] (\midX, 9.94) -- (\midX, 10.36);
+
+  \draw[box, draw=inLine, fill=inFill!80] (1.35, 10.36) rectangle (5.65, 10.84);
+  \node[font=\footnotesize\bfseries, text=inLine!95!black] at (\midX, 10.60) {Global Average Pooling};
+  \node[shapelbl] at (\shapeX, 10.60) {$1 \times 8D$};
+
+  \draw[arrOr] (\midX, 10.84) -- (\midX, 11.28);
+
+  \draw[box, draw=orLine, fill=orFillDark!85, line width=.85pt]
+    (1.35, 11.28) rectangle (5.65, 11.76);
+  \node[font=\footnotesize\bfseries, text=orLine!95!black] at (\midX, 11.52) {Classification Head};
+
+  \draw[arrOr] (\midX, 11.76) -- (\midX, 12.22);
+  \node[font=\footnotesize\bfseries, text=orLine!95!black, anchor=south] at (\midX, 12.28) {Class Prediction};
+
+  % =========================================================================
+  % [Right Zoom-In Callout] Two Successive Swin Transformer Blocks
+  % =========================================================================
+  % Stepped callout lines clear all dimension labels before fanning out
+  \draw[dashed, line width=.65pt, draw=hidLine!70] (5.80, 7.18) -- (7.68, 7.18) -- (8.45, 12.45);
+  \draw[dashed, line width=.65pt, draw=hidLine!70] (5.80, 6.66) -- (7.68, 6.66) -- (8.45, 0.05);
+
+  \draw[rounded corners=8pt, dashed, line width=.8pt, draw=hidLine!65, fill=hidFill, fill opacity=.08]
+    (8.45, 0.05) rectangle (12.65, 12.45);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (10.55, 12.16)
+    {Swin Transformer Blocks};
+
+  % Main vertical axis inside zoom-in box: zx = 10.22, residual rail: rx = 12.12
+  \pgfmathsetmacro{\zx}{10.22}
+  \pgfmathsetmacro{\rx}{12.12}
+
+  % -------------------- Block l: W-MSA --------------------
+  \node[font=\scriptsize, text=neuLine] at (\zx, 0.36) {$\mathbf{Z}^{(l-1)}$};
+  \draw[ln] (\zx, 0.54) -- (\zx, 1.02);
+
+  % LayerNorm 1
+  \draw[box, draw=orLine, fill=orFillLight] (8.92, 1.02) rectangle (11.52, 1.44);
+  \node[font=\footnotesize\bfseries, text=orLine!95!black] at (\zx, 1.23) {LayerNorm};
+  \draw[ln] (\zx, 1.44) -- (\zx, 1.68);
+
+  % Q / K / V Split
+  \draw[arr, rounded corners=2.5pt] (\zx, 1.68) -- (9.66, 1.68) -- (9.66, 1.96);
+  \draw[arr] (\zx, 1.68) -- (\zx, 1.96);
+  \draw[arr, rounded corners=2.5pt] (\zx, 1.68) -- (10.78, 1.68) -- (10.78, 1.96);
+
+  % W-MSA
+  \draw[box, draw=orLine, fill=orFillDark] (8.92, 1.96) rectangle (11.52, 2.50);
+  \node[font=\footnotesize\bfseries, text=orLine!95!black] at (\zx, 2.23) {W-MSA};
+  \draw[arr] (\zx, 2.50) -- (\zx, 2.86);
+
+  % Residual Add 1 (+)
+  \draw[box, draw=orLine, fill=white] (\zx, 3.04) circle (0.18);
+  \node[font=\footnotesize\bfseries, text=orLine] at (\zx, 3.04) {$+$};
+  \draw[ln] (\zx, 3.22) -- (\zx, 3.70);
+
+  % LayerNorm 2
+  \draw[box, draw=orLine, fill=orFillLight] (8.92, 3.70) rectangle (11.52, 4.12);
+  \node[font=\footnotesize\bfseries, text=orLine!95!black] at (\zx, 3.91) {LayerNorm};
+  \draw[arr] (\zx, 4.12) -- (\zx, 4.48);
+
+  % MLP 1
+  \draw[box, draw=hidLine, fill=hidFill] (8.92, 4.48) rectangle (11.52, 5.02);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (\zx, 4.75) {MLP {\scriptsize\normalfont(GELU)}};
+  \draw[arr] (\zx, 5.02) -- (\zx, 5.38);
+
+  % Residual Add 2 (+)
+  \draw[box, draw=orLine, fill=white] (\zx, 5.56) circle (0.18);
+  \node[font=\footnotesize\bfseries, text=orLine] at (\zx, 5.56) {$+$};
+
+  % Block l Residual Connections
+  \fill[neuLine] (\zx, 0.78) circle (1.3pt);
+  \draw[arr, rounded corners=3pt] (\zx, 0.78) -- (\rx, 0.78) -- (\rx, 3.04) -- ({\zx + 0.18}, 3.04);
+
+  \fill[neuLine] (\zx, 3.46) circle (1.3pt);
+  \draw[arr, rounded corners=3pt] (\zx, 3.46) -- (\rx, 3.46) -- (\rx, 5.56) -- ({\zx + 0.18}, 5.56);
+
+  % -------------------- Intermediate Feature Z^(l) --------------------
+  \draw[ln] (\zx, 5.74) -- (\zx, 6.46);
+  \node[font=\scriptsize, text=neuLine, anchor=east] at ({\zx - 0.16}, 6.02) {$\mathbf{Z}^{(l)}$};
+
+  % -------------------- Block l+1: SW-MSA --------------------
+  % LayerNorm 3
+  \draw[box, draw=orLine, fill=orFillLight] (8.92, 6.46) rectangle (11.52, 6.88);
+  \node[font=\footnotesize\bfseries, text=orLine!95!black] at (\zx, 6.67) {LayerNorm};
+  \draw[ln] (\zx, 6.88) -- (\zx, 7.12);
+
+  % Q / K / V Split
+  \draw[arr, rounded corners=2.5pt] (\zx, 7.12) -- (9.66, 7.12) -- (9.66, 7.40);
+  \draw[arr] (\zx, 7.12) -- (\zx, 7.40);
+  \draw[arr, rounded corners=2.5pt] (\zx, 7.12) -- (10.78, 7.12) -- (10.78, 7.40);
+
+  % SW-MSA
+  \draw[box, draw=orLine, fill=orFillDark] (8.92, 7.40) rectangle (11.52, 7.94);
+  \node[font=\footnotesize\bfseries, text=orLine!95!black] at (\zx, 7.67) {SW-MSA};
+  \draw[arr] (\zx, 7.94) -- (\zx, 8.30);
+
+  % Residual Add 3 (+)
+  \draw[box, draw=orLine, fill=white] (\zx, 8.48) circle (0.18);
+  \node[font=\footnotesize\bfseries, text=orLine] at (\zx, 8.48) {$+$};
+  \draw[ln] (\zx, 8.66) -- (\zx, 9.14);
+
+  % LayerNorm 4
+  \draw[box, draw=orLine, fill=orFillLight] (8.92, 9.14) rectangle (11.52, 9.56);
+  \node[font=\footnotesize\bfseries, text=orLine!95!black] at (\zx, 9.35) {LayerNorm};
+  \draw[arr] (\zx, 9.56) -- (\zx, 9.92);
+
+  % MLP 2
+  \draw[box, draw=hidLine, fill=hidFill] (8.92, 9.92) rectangle (11.52, 10.46);
+  \node[font=\footnotesize\bfseries, text=hidLine] at (\zx, 10.19) {MLP {\scriptsize\normalfont(GELU)}};
+  \draw[arr] (\zx, 10.46) -- (\zx, 10.82);
+
+  % Residual Add 4 (+)
+  \draw[box, draw=orLine, fill=white] (\zx, 11.00) circle (0.18);
+  \node[font=\footnotesize\bfseries, text=orLine] at (\zx, 11.00) {$+$};
+
+  % Block l+1 Residual Connections
+  \fill[neuLine] (\zx, 6.22) circle (1.3pt);
+  \draw[arr, rounded corners=3pt] (\zx, 6.22) -- (\rx, 6.22) -- (\rx, 8.48) -- ({\zx + 0.18}, 8.48);
+
+  \fill[neuLine] (\zx, 8.90) circle (1.3pt);
+  \draw[arr, rounded corners=3pt] (\zx, 8.90) -- (\rx, 8.90) -- (\rx, 11.00) -- ({\zx + 0.18}, 11.00);
+
+  % Output Z^(l+1)
+  \draw[arr] (\zx, 11.18) -- (\zx, 11.66);
+  \node[font=\scriptsize, text=neuLine, anchor=west] at ({\zx + 0.16}, 11.42) {$\mathbf{Z}^{(l+1)}$};
+
+\end{tikzpicture}
+\end{document}

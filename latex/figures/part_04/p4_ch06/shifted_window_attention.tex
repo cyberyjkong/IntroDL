@@ -1,0 +1,242 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== Unified Color Palette ==========
+\definecolor{regTL}{RGB}{246,211,164}        % Warm apricot (top-left 2x2)
+\definecolor{regTC}{RGB}{176,204,232}        % Soft sky blue (top-center 2x4)
+\definecolor{regTR}{RGB}{199,203,243}        % Lavender purple (top-right 2x2)
+\definecolor{regML}{RGB}{183,224,177}        % Soft sage green (middle-left 4x2)
+\definecolor{regMC}{RGB}{174,216,206}        % Soft teal (center 4x4)
+\definecolor{regMR}{RGB}{243,199,199}        % Soft blush pink (middle-right 4x2)
+\definecolor{regBL}{RGB}{228,214,182}        % Warm sand (bottom-left 2x2)
+\definecolor{regBC}{RGB}{186,192,230}        % Periwinkle blue (bottom-center 2x4)
+\definecolor{regBR}{RGB}{214,205,194}        % Warm stone grey (bottom-right 2x2)
+
+\definecolor{orFillDark}{RGB}{246,211,164}   % MSA block fill
+\definecolor{orLine}{RGB}{185,115,35}        % MSA block & Shared Weights dashed border
+\definecolor{maskZeroFill}{RGB}{245,246,248} % Attention mask 0 (allow)
+\definecolor{maskNeg}{RGB}{86,94,106}        % Attention mask -\infty (disallow)
+\definecolor{neuLine}{RGB}{90,90,90}         % Connecting arrows
+
+% ========== Macro 1: 8x8 Feature Map with 9 Regions (Input / Reverse Shift) ==========
+\newcommand{\drawNineRegionGrid}[1]{%
+  % Top row (y: 6s ~ 8s)
+  \fill[regTL] (0, {6 * #1}) rectangle ({2 * #1}, {8 * #1});
+  \fill[regTC] ({2 * #1}, {6 * #1}) rectangle ({6 * #1}, {8 * #1});
+  \fill[regTR] ({6 * #1}, {6 * #1}) rectangle ({8 * #1}, {8 * #1});
+  % Middle row (y: 2s ~ 6s)
+  \fill[regML] (0, {2 * #1}) rectangle ({2 * #1}, {6 * #1});
+  \fill[regMC] ({2 * #1}, {2 * #1}) rectangle ({6 * #1}, {6 * #1});
+  \fill[regMR] ({6 * #1}, {2 * #1}) rectangle ({8 * #1}, {6 * #1});
+  % Bottom row (y: 0 ~ 2s)
+  \fill[regBL] (0, 0) rectangle ({2 * #1}, {2 * #1});
+  \fill[regBC] ({2 * #1}, 0) rectangle ({6 * #1}, {2 * #1});
+  \fill[regBR] ({6 * #1}, 0) rectangle ({8 * #1}, {2 * #1});
+  % Fine grid & outer border
+  \draw[step=#1, black!26, line width=0.4pt] (0, 0) grid ({8 * #1}, {8 * #1});
+  \draw[black!92, line width=1.35pt] (0, 0) rectangle ({8 * #1}, {8 * #1});
+}
+
+% ========== Macro 2: 8x8 Feature Map after Cyclic Shift (4 Windows) ==========
+\newcommand{\drawShiftedWindowGrid}[1]{%
+  % Top-left 4x4 window
+  \fill[regMC] (0, {4 * #1}) rectangle ({4 * #1}, {8 * #1});
+  % Top-right 4x4 window
+  \fill[regMR] ({4 * #1}, {4 * #1}) rectangle ({6 * #1}, {8 * #1});
+  \fill[regML] ({6 * #1}, {4 * #1}) rectangle ({8 * #1}, {8 * #1});
+  % Bottom-left 4x4 window
+  \fill[regBC] (0, {2 * #1}) rectangle ({4 * #1}, {4 * #1});
+  \fill[regTC] (0, 0) rectangle ({4 * #1}, {2 * #1});
+  % Bottom-right 4x4 window
+  \fill[regBR] ({4 * #1}, {2 * #1}) rectangle ({6 * #1}, {4 * #1});
+  \fill[regBL] ({6 * #1}, {2 * #1}) rectangle ({8 * #1}, {4 * #1});
+  \fill[regTR] ({4 * #1}, 0) rectangle ({6 * #1}, {2 * #1});
+  \fill[regTL] ({6 * #1}, 0) rectangle ({8 * #1}, {2 * #1});
+  % Fine grid & 4x4 window thick borders
+  \draw[step=#1, black!26, line width=0.4pt] (0, 0) grid ({8 * #1}, {8 * #1});
+  \draw[black!92, line width=1.35pt] (0, 0) rectangle ({8 * #1}, {8 * #1});
+  \draw[black!92, line width=1.35pt] ({4 * #1}, 0) -- ({4 * #1}, {8 * #1});
+  \draw[black!92, line width=1.35pt] (0, {4 * #1}) -- ({8 * #1}, {4 * #1});
+}
+
+% ========== Macro 3: Four Flattened 2x8 Window Token Strips (#1=left x, #2=cell size) ==========
+\newcommand{\drawSeqStrips}[2]{%
+  % Strip 1 (y = +1.35): Window 1 (all regMC)
+  \begin{scope}[shift={(#1, {1.35 - #2})}]
+    \fill[regMC] (0, 0) rectangle ({8 * #2}, {2 * #2});
+    \draw[step=#2, black!28, line width=0.35pt] (0, 0) grid ({8 * #2}, {2 * #2});
+    \draw[black!60, line width=0.65pt] (0, 0) rectangle ({8 * #2}, {2 * #2});
+  \end{scope}
+  % Strip 2 (y = +0.45): Window 2 (alternating 2-col regMR / regML)
+  \begin{scope}[shift={(#1, {0.45 - #2})}]
+    \fill[regMR] (0, 0) rectangle ({2 * #2}, {2 * #2});
+    \fill[regML] ({2 * #2}, 0) rectangle ({4 * #2}, {2 * #2});
+    \fill[regMR] ({4 * #2}, 0) rectangle ({6 * #2}, {2 * #2});
+    \fill[regML] ({6 * #2}, 0) rectangle ({8 * #2}, {2 * #2});
+    \draw[step=#2, black!28, line width=0.35pt] (0, 0) grid ({8 * #2}, {2 * #2});
+    \draw[black!60, line width=0.65pt] (0, 0) rectangle ({8 * #2}, {2 * #2});
+  \end{scope}
+  % Strip 3 (y = -0.45): Window 3 (top row regBC, bottom row regTC)
+  \begin{scope}[shift={(#1, {-0.45 - #2})}]
+    \fill[regBC] (0, #2) rectangle ({8 * #2}, {2 * #2});
+    \fill[regTC] (0, 0) rectangle ({8 * #2}, #2);
+    \draw[step=#2, black!28, line width=0.35pt] (0, 0) grid ({8 * #2}, {2 * #2});
+    \draw[black!60, line width=0.65pt] (0, 0) rectangle ({8 * #2}, {2 * #2});
+  \end{scope}
+  % Strip 4 (y = -1.35): Window 4 (4 sub-regions: regBR, regBL, regTR, regTL)
+  \begin{scope}[shift={(#1, {-1.35 - #2})}]
+    \fill[regBR] (0, #2) rectangle ({4 * #2}, {2 * #2});
+    \fill[regBL] ({4 * #2}, #2) rectangle ({8 * #2}, {2 * #2});
+    \fill[regTR] (0, 0) rectangle ({4 * #2}, #2);
+    \fill[regTL] ({4 * #2}, 0) rectangle ({8 * #2}, #2);
+    \draw[step=#2, black!28, line width=0.35pt] (0, 0) grid ({8 * #2}, {2 * #2});
+    \draw[black!60, line width=0.65pt] (0, 0) rectangle ({8 * #2}, {2 * #2});
+  \end{scope}
+}
+
+% ========== Macro 4: Mini 4x4 Attention Mask Icon (#1=x, #2=y, #3=type 1..4) ==========
+\newcommand{\drawMiniMask}[3]{%
+  \pgfmathsetmacro{\mc}{0.08}%
+  \begin{scope}[shift={(#1, #2)}]
+    \ifnum#3=1
+      \fill[maskZeroFill] (0, 0) rectangle ({4 * \mc}, {4 * \mc});
+    \fi
+    \ifnum#3=2
+      \fill[maskZeroFill] (0, 0) rectangle ({4 * \mc}, {4 * \mc});
+      \fill[maskNeg] (0, {2 * \mc}) rectangle ({2 * \mc}, {4 * \mc});
+      \fill[maskNeg] ({2 * \mc}, 0) rectangle ({4 * \mc}, {2 * \mc});
+    \fi
+    \ifnum#3=3
+      \fill[maskZeroFill] (0, 0) rectangle ({4 * \mc}, {4 * \mc});
+      \fill[maskNeg] (0, {2 * \mc}) rectangle ({2 * \mc}, {4 * \mc});
+      \fill[maskNeg] ({2 * \mc}, 0) rectangle ({4 * \mc}, {2 * \mc});
+    \fi
+    \ifnum#3=4
+      \fill[maskNeg] (0, 0) rectangle ({4 * \mc}, {4 * \mc});
+      \fill[maskZeroFill] (0, {3 * \mc}) rectangle (\mc, {4 * \mc});
+      \fill[maskZeroFill] (\mc, {2 * \mc}) rectangle ({2 * \mc}, {3 * \mc});
+      \fill[maskZeroFill] ({2 * \mc}, \mc) rectangle ({3 * \mc}, {2 * \mc});
+      \fill[maskZeroFill] ({3 * \mc}, 0) rectangle ({4 * \mc}, \mc);
+    \fi
+    \draw[step=\mc, black!35, line width=0.3pt] (0, 0) grid ({4 * \mc}, {4 * \mc});
+    \draw[black!65, line width=0.5pt] (0, 0) rectangle ({4 * \mc}, {4 * \mc});
+  \end{scope}
+}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    stagearr/.style={-{Stealth[length=2.2mm, width=1.8mm]}, line width=1.15pt, draw=neuLine},
+    seqarr/.style={-{Stealth[length=1.8mm, width=1.5mm]}, line width=0.75pt, draw=neuLine},
+    maskarr/.style={-{Stealth[length=1.4mm, width=1.2mm]}, line width=0.65pt, draw=orLine},
+    msabox/.style={rounded corners=3pt, draw=orLine, fill=orFillDark, line width=0.85pt, minimum width=1.44cm, minimum height=0.42cm, font=\footnotesize\bfseries, text=orLine!95!black}
+  ]
+
+  % Geometry parameters (8x8 feature map: s = 0.38cm -> width = 3.04cm, vertically centered at y = 0)
+  \pgfmathsetmacro{\s}{0.38}
+  \pgfmathsetmacro{\gridW}{8 * \s}          % 3.04 cm
+  \pgfmathsetmacro{\halfW}{\gridW / 2.0}   % 1.52 cm
+  \pgfmathsetmacro{\sc}{0.20}              % Cell size of 2x8 sequence strips (1.60cm x 0.40cm)
+
+  % Horizontal stage positions
+  \pgfmathsetmacro{\xMapOne}{0.00}
+  \pgfmathsetmacro{\xMapTwo}{4.24}
+  \pgfmathsetmacro{\xSeqIn}{8.48}
+  \pgfmathsetmacro{\xMsaMid}{11.86}
+  \pgfmathsetmacro{\xSeqOut}{13.64}
+  \pgfmathsetmacro{\xMapThree}{16.44}
+  \pgfmathsetmacro{\xMapFour}{20.68}
+
+  % =========================================================================
+  % [Stage 1] Input Feature Map
+  % =========================================================================
+  \begin{scope}[shift={(\xMapOne, -\halfW)}]
+    \drawNineRegionGrid{\s}
+  \end{scope}
+  \node[font=\footnotesize\bfseries, text=black!88] at ({\xMapOne + \halfW}, -1.96) {Input};
+  \node[font=\footnotesize\bfseries, text=black!88] at ({\xMapOne + \halfW}, -2.32) {Feature Map};
+
+  % Transition Arrow 1
+  \draw[stagearr] ({\xMapOne + \gridW + 0.20}, 0) -- ({\xMapTwo - 0.20}, 0);
+
+  % =========================================================================
+  % [Stage 2] Cyclic Shift (8 x 8 x D)
+  % =========================================================================
+  \begin{scope}[shift={(\xMapTwo, -\halfW)}]
+    \drawShiftedWindowGrid{\s}
+  \end{scope}
+  \node[font=\footnotesize\bfseries, text=black!88] at ({\xMapTwo + \halfW}, -1.96) {Cyclic Shift};
+  \node[font=\footnotesize, text=neuLine]           at ({\xMapTwo + \halfW}, -2.32) {$8 \times 8 \times D$};
+
+  % Transition Arrow 2
+  \draw[stagearr] ({\xMapTwo + \gridW + 0.20}, 0) -- ({\xSeqIn - 0.20}, 0);
+
+  % =========================================================================
+  % [Stage 3] Window Partition (Four 2x8 Token Strips)
+  % =========================================================================
+  \drawSeqStrips{\xSeqIn}{\sc}
+  \node[font=\footnotesize\bfseries, text=black!88] at ({\xSeqIn + 4 * \sc}, -1.96) {Window};
+  \node[font=\footnotesize\bfseries, text=black!88] at ({\xSeqIn + 4 * \sc}, -2.32) {Partition};
+
+  % =========================================================================
+  % [Stage 4] Masked Window Attention (Shared Weights + Mini Attention Masks)
+  % =========================================================================
+  \draw[rounded corners=6pt, dashed, line width=0.8pt, draw=orLine!80, fill=orFillDark, fill opacity=0.12]
+    ({\xMsaMid - 0.88}, -1.72) rectangle ({\xMsaMid + 0.94}, 2.02);
+  \node[font=\footnotesize\bfseries, text=black!88, anchor=south] at (\xMsaMid, 2.16) {Shared Weights};
+
+  \foreach \idx/\ypos in {1/1.35, 2/0.45, 3/-0.45, 4/-1.35} {
+    % Input arrow: Window Partition -> MSA
+    \draw[seqarr] ({\xSeqIn + 8 * \sc + 0.12}, \ypos) -- ({\xMsaMid - 0.74}, \ypos);
+
+    % MSA block
+    \node[msabox] (msa\idx) at (\xMsaMid, \ypos) {MSA};
+
+    % Mini 4x4 Attention Mask & L-shaped connector
+    \drawMiniMask{\xMsaMid + 0.52}{\ypos + 0.26}{\idx}
+    \draw[maskarr] ({\xMsaMid + 0.52}, {\ypos + 0.42}) -| ({\xMsaMid + 0.24}, {\ypos + 0.22});
+
+    % Output arrow: MSA -> Output Sequences
+    \draw[seqarr] ({\xMsaMid + 0.74}, \ypos) -- ({\xSeqOut - 0.12}, \ypos);
+  }
+
+  \node[font=\footnotesize\bfseries, text=black!88] at (\xMsaMid, -1.96) {Masked};
+  \node[font=\footnotesize\bfseries, text=black!88] at (\xMsaMid, -2.32) {Window Attention};
+
+  % =========================================================================
+  % [Stage 5] Output Sequences
+  % =========================================================================
+  \drawSeqStrips{\xSeqOut}{\sc}
+  \node[font=\footnotesize\bfseries, text=black!88] at ({\xSeqOut + 4 * \sc}, -1.96) {Output};
+  \node[font=\footnotesize\bfseries, text=black!88] at ({\xSeqOut + 4 * \sc}, -2.32) {Sequences};
+
+  % Transition Arrow 3
+  \draw[stagearr] ({\xSeqOut + 8 * \sc + 0.20}, 0) -- ({\xMapThree - 0.20}, 0);
+
+  % =========================================================================
+  % [Stage 6] Window Merge (8 x 8 x D)
+  % =========================================================================
+  \begin{scope}[shift={(\xMapThree, -\halfW)}]
+    \drawShiftedWindowGrid{\s}
+  \end{scope}
+  \node[font=\footnotesize\bfseries, text=black!88] at ({\xMapThree + \halfW}, -1.96) {Window Merge};
+  \node[font=\footnotesize, text=neuLine]           at ({\xMapThree + \halfW}, -2.32) {$8 \times 8 \times D$};
+
+  % Transition Arrow 4
+  \draw[stagearr] ({\xMapThree + \gridW + 0.20}, 0) -- ({\xMapFour - 0.20}, 0);
+
+  % =========================================================================
+  % [Stage 7] Reverse Shift (8 x 8 x D)
+  % =========================================================================
+  \begin{scope}[shift={(\xMapFour, -\halfW)}]
+    \drawNineRegionGrid{\s}
+  \end{scope}
+  \node[font=\footnotesize\bfseries, text=black!88] at ({\xMapFour + \halfW}, -1.96) {Reverse Shift};
+  \node[font=\footnotesize, text=neuLine]           at ({\xMapFour + \halfW}, -2.32) {$8 \times 8 \times D$};
+
+\end{tikzpicture}
+\end{document}

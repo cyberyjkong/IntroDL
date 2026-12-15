@@ -1,0 +1,83 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% ========== 配色规范（全书严格统一）==========
+\definecolor{inFill}{RGB}{183,224,177}       % 浅豆绿（Patch Embeddings）
+\definecolor{inLine}{RGB}{32,102,32}         % 深墨绿
+\definecolor{orFillDark}{RGB}{246,211,164}   % 柔杏暖橙（Class Token）
+\definecolor{orLine}{RGB}{185,115,35}        % 沉金棕
+\definecolor{outFill}{RGB}{243,199,199}      % 淡粉红（Position Embedding）
+\definecolor{outLine}{RGB}{143,52,52}        % 深砖红
+\definecolor{hidFill}{RGB}{199,203,243}      % 淡薰衣草紫（Encoder Input）
+\definecolor{hidLine}{RGB}{52,58,143}        % 深靛蓝
+\definecolor{neuFill}{RGB}{232,232,232}      % 浅银灰色（背景虚线框）
+\definecolor{neuLine}{RGB}{90,90,90}         % 中灰色
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    arr/.style={-{Stealth[length=2.1mm, width=1.65mm]}, line width=0.8pt, draw=neuLine},
+    % 第 1 行：Token Embedding 节点（Class Token 与 Patch Embeddings）
+    tokCls/.style={rounded corners=3pt, draw=orLine, fill=orFillDark, line width=0.85pt, minimum height=0.56cm, minimum width=1.24cm, font=\footnotesize\bfseries, text=orLine!95!black},
+    tokPatch/.style={rounded corners=3pt, draw=inLine, fill=inFill, line width=0.75pt, minimum height=0.56cm, minimum width=1.24cm, font=\footnotesize, text=inLine!95!black},
+    % 第 2 行：Position Embedding 节点
+    embPos/.style={rounded corners=3pt, draw=outLine, fill=outFill!80, line width=0.75pt, minimum height=0.56cm, minimum width=1.24cm, font=\footnotesize, text=outLine!95!black},
+    % 逐元素相加符号圆圈
+    plusnode/.style={circle, draw=orLine, fill=white, line width=0.75pt, minimum size=0.34cm, font=\scriptsize\bfseries, text=orLine},
+    % 第 3 行：相加后的 Encoder Input 节点
+    vecOut/.style={rounded corners=3pt, draw=hidLine, fill=hidFill!80, line width=0.8pt, minimum height=0.56cm, minimum width=1.24cm, font=\footnotesize\bfseries, text=hidLine!95!black},
+    % 左侧单行层级标签
+    rowlbl/.style={font=\footnotesize\bfseries, anchor=east}
+  ]
+
+  % =========================================================================
+  % 【左侧层级导航标签】单行显示，严格右对齐于 x = -1.16
+  % =========================================================================
+  \node[rowlbl, text=black!85] at (-1.16, 3.20) {Token Embedding};
+  \node[rowlbl, text=outLine]  at (-1.16, 1.96) {Position Embedding};
+  \node[rowlbl, text=hidLine]  at (-1.16, 0.72) {Encoder Input};
+
+  % =========================================================================
+  % 【第 1 层：Token Embedding 序列】y = 3.20，水平步长 1.65cm
+  % =========================================================================
+  \node[tokCls]   (e0) at (0*1.65, 3.20) {$\mathbf{e}_{\mathrm{cls}}$};
+  \node[tokPatch] (e1) at (1*1.65, 3.20) {$\mathbf{e}_1$};
+  \node[tokPatch] (e2) at (2*1.65, 3.20) {$\mathbf{e}_2$};
+  \node[tokPatch] (e3) at (3*1.65, 3.20) {$\cdots$};
+  \node[tokPatch] (e4) at (4*1.65, 3.20) {$\mathbf{e}_N$};
+
+  % =========================================================================
+  % 【第 2 层：可学习 Position Embedding 序列】y = 1.96（中间以 + 号连接）
+  % =========================================================================
+  \foreach \i in {0,...,4} {
+    \node[plusnode] at (\i*1.65, 2.58) {$+$};
+  }
+
+  \node[embPos] (p0) at (0*1.65, 1.96) {$\mathbf{p}_0$};
+  \node[embPos] (p1) at (1*1.65, 1.96) {$\mathbf{p}_1$};
+  \node[embPos] (p2) at (2*1.65, 1.96) {$\mathbf{p}_2$};
+  \node[embPos] (p3) at (3*1.65, 1.96) {$\cdots$};
+  \node[embPos] (p4) at (4*1.65, 1.96) {$\mathbf{p}_N$};
+
+  % =========================================================================
+  % 【第 3 层：相加后送入编码器的输入序列】y = 0.72
+  % =========================================================================
+  \draw[rounded corners=5pt, draw=hidLine!45, fill=hidFill!15, dashed, line width=0.65pt]
+    (-0.82, 0.28) rectangle (7.42, 1.16);
+
+  \node[vecOut] (z0) at (0*1.65, 0.72) {$\mathbf{z}_0$};
+  \node[vecOut] (z1) at (1*1.65, 0.72) {$\mathbf{z}_1$};
+  \node[vecOut] (z2) at (2*1.65, 0.72) {$\mathbf{z}_2$};
+  \node[vecOut] (z3) at (3*1.65, 0.72) {$\cdots$};
+  \node[vecOut] (z4) at (4*1.65, 0.72) {$\mathbf{z}_N$};
+
+  \foreach \i in {0,...,4} {
+    \draw[arr] (p\i.south) -- (z\i.north);
+  }
+
+\end{tikzpicture}
+\end{document}

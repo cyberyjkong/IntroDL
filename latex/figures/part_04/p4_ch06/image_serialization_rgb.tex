@@ -1,0 +1,198 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz, xcolor}
+\usetikzlibrary{arrows.meta, calc}
+
+% ========== 真实 RGB 三通道分量配色（严格对应原图各元素 R/G/B 强度）==========
+% 1. 红色通道 R = (R, 0, 0)
+\definecolor{rSkyTop}{RGB}{118, 0, 0}
+\definecolor{rSkyBot}{RGB}{214, 0, 0}
+\definecolor{rSunFill}{RGB}{255, 0, 0}
+\definecolor{rSunGlow}{RGB}{255, 0, 0}
+\definecolor{rCloud}{RGB}{255, 0, 0}
+\definecolor{rMtnFar}{RGB}{116, 0, 0}
+\definecolor{rMtnNear}{RGB}{86, 0, 0}
+\definecolor{rSnowCap}{RGB}{246, 0, 0}
+\definecolor{rLakeTop}{RGB}{110, 0, 0}
+\definecolor{rLakeBot}{RGB}{74, 0, 0}
+\definecolor{rHillBack}{RGB}{134, 0, 0}
+\definecolor{rHillFront}{RGB}{98, 0, 0}
+\definecolor{rTreeDark}{RGB}{52, 0, 0}
+\definecolor{rTreeMid}{RGB}{68, 0, 0}
+\definecolor{rTrunkCol}{RGB}{112, 0, 0}
+\definecolor{rWave}{RGB}{255, 0, 0}
+
+% 2. 绿色通道 G = (0, G, 0)
+\definecolor{gSkyTop}{RGB}{0, 178, 0}
+\definecolor{gSkyBot}{RGB}{0, 238, 0}
+\definecolor{gSunFill}{RGB}{0, 224, 0}
+\definecolor{gSunGlow}{RGB}{0, 241, 0}
+\definecolor{gCloud}{RGB}{0, 255, 0}
+\definecolor{gMtnFar}{RGB}{0, 144, 0}
+\definecolor{gMtnNear}{RGB}{0, 116, 0}
+\definecolor{gSnowCap}{RGB}{0, 250, 0}
+\definecolor{gLakeTop}{RGB}{0, 174, 0}
+\definecolor{gLakeBot}{RGB}{0, 142, 0}
+\definecolor{gHillBack}{RGB}{0, 194, 0}
+\definecolor{gHillFront}{RGB}{0, 168, 0}
+\definecolor{gTreeDark}{RGB}{0, 114, 0}
+\definecolor{gTreeMid}{RGB}{0, 136, 0}
+\definecolor{gTrunkCol}{RGB}{0, 82, 0}
+\definecolor{gWave}{RGB}{0, 255, 0}
+
+% 3. 蓝色通道 B = (0, 0, B)
+\definecolor{bSkyTop}{RGB}{0, 0, 232}
+\definecolor{bSkyBot}{RGB}{0, 0, 252}
+\definecolor{bSunFill}{RGB}{0, 0, 118}
+\definecolor{bSunGlow}{RGB}{0, 0, 184}
+\definecolor{bCloud}{RGB}{0, 0, 255}
+\definecolor{bMtnFar}{RGB}{0, 0, 178}
+\definecolor{bMtnNear}{RGB}{0, 0, 154}
+\definecolor{bSnowCap}{RGB}{0, 0, 255}
+\definecolor{bLakeTop}{RGB}{0, 0, 214}
+\definecolor{bLakeBot}{RGB}{0, 0, 188}
+\definecolor{bHillBack}{RGB}{0, 0, 118}
+\definecolor{bHillFront}{RGB}{0, 0, 92}
+\definecolor{bTreeDark}{RGB}{0, 0, 64}
+\definecolor{bTreeMid}{RGB}{0, 0, 78}
+\definecolor{bTrunkCol}{RGB}{0, 0, 58}
+\definecolor{bWave}{RGB}{0, 0, 255}
+
+% 边框与箭头辅助色
+\definecolor{rBorder}{RGB}{155, 32, 32}
+\definecolor{gBorder}{RGB}{32, 118, 32}
+\definecolor{bBorder}{RGB}{32, 58, 155}
+\definecolor{hidLine}{RGB}{52, 58, 143}
+
+% ========== 单通道松树宏 (#1=r/g/b, #2=x, #3=y, #4=缩放比例) ==========
+\newcommand{\pineTreeCh}[4]{%
+  \begin{scope}[shift={(#2, #3)}, scale=#4]
+    \fill[#1TrunkCol] (-0.06, 0) rectangle (0.06, 0.28);
+    \fill[#1TreeDark] (-0.34, 0.24) -- (0, 0.74) -- (0.34, 0.24) -- cycle;
+    \fill[#1TreeMid]  (-0.27, 0.52) -- (0, 0.98) -- (0.27, 0.52) -- cycle;
+    \fill[#1TreeDark] (-0.20, 0.78) -- (0, 1.20) -- (0.20, 0.78) -- cycle;
+  \end{scope}
+}
+
+% ========== 基准 6x6 单通道风景绘制宏 (#1 = r, g 或 b) ==========
+\newcommand{\drawLandscapeCh}[1]{%
+  % 1. 天空渐变背景
+  \shade[top color=#1SkyTop, bottom color=#1SkyBot] (0, 2.30) rectangle (6, 6);
+  % 2. 太阳与光晕
+  \fill[#1SunGlow, opacity=0.55] (4.65, 4.85) circle (0.62);
+  \fill[#1SunFill] (4.65, 4.85) circle (0.40);
+  % 3. 简洁白云
+  \begin{scope}[fill=#1Cloud, opacity=0.88]
+    \fill (1.05, 4.85) circle (0.22);
+    \fill (1.32, 4.92) circle (0.28);
+    \fill (1.62, 4.86) circle (0.21);
+    \fill (1.05, 4.64) rectangle (1.62, 4.86);
+    \fill (2.75, 5.25) circle (0.17);
+    \fill (2.98, 5.30) circle (0.22);
+    \fill (3.20, 5.24) circle (0.16);
+    \fill (2.75, 5.08) rectangle (3.20, 5.24);
+  \end{scope}
+  % 4. 双峰雪山
+  \fill[#1MtnFar] (2.90, 2.35) -- (4.65, 3.85) -- (6.30, 2.35) -- cycle;
+  \fill[#1SnowCap] (4.65, 3.85) -- (4.07, 3.35) -- (4.35, 3.22) -- (4.65, 3.36) -- (4.95, 3.23) -- (5.20, 3.35) -- cycle;
+  \fill[#1MtnNear] (0.60, 2.35) -- (2.60, 4.30) -- (4.50, 2.35) -- cycle;
+  \fill[#1SnowCap] (2.60, 4.30) -- (1.98, 3.70) -- (2.25, 3.55) -- (2.55, 3.72) -- (2.88, 3.56) -- (3.18, 3.70) -- cycle;
+  % 5. 湖面与波纹
+  \shade[top color=#1LakeTop, bottom color=#1LakeBot] (0, 1.05) rectangle (6, 2.35);
+  \fill[#1SunFill, opacity=0.32] (4.65, 1.85) ellipse (0.55 and 0.14);
+  \fill[#1SunFill, opacity=0.22] (4.65, 1.55) ellipse (0.38 and 0.09);
+  \draw[#1Wave, opacity=0.45, line width=0.65pt] (0.75, 2.02) -- (1.85, 2.02);
+  \draw[#1Wave, opacity=0.40, line width=0.65pt] (2.40, 1.78) -- (3.65, 1.78);
+  \draw[#1Wave, opacity=0.35, line width=0.65pt] (1.30, 1.48) -- (2.55, 1.48);
+  % 6. 前后草坡
+  \fill[#1HillBack] (0, 0) -- (0, 1.25) .. controls (1.8, 1.55) and (3.6, 1.15) .. (6, 1.42) -- (6, 0) -- cycle;
+  \fill[#1HillFront] (0, 0) -- (0, 0.92) .. controls (2.2, 0.72) and (4.1, 1.22) .. (6, 0.98) -- (6, 0) -- cycle;
+  % 7. 岸边松树
+  \pineTreeCh{#1}{0.68}{0.78}{0.95}
+  \pineTreeCh{#1}{1.28}{0.72}{0.75}
+  \pineTreeCh{#1}{5.22}{0.86}{0.88}
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm, line join=round, line cap=round]
+
+  % =========================================================================
+  % 1. 左侧：4 x 4 网格化的 RGB 三通道重叠图像 (由后至前: B -> G -> R)
+  % =========================================================================
+  \pgfmathsetmacro{\imgSize}{4.00}
+  \pgfmathsetmacro{\imgScale}{\imgSize / 6.0}
+  \pgfmathsetmacro{\dx}{0.30}
+  \pgfmathsetmacro{\dy}{0.28}
+
+  \foreach \idx/\ch in {2/b, 1/g, 0/r} {
+    \pgfmathsetmacro{\ox}{\idx * \dx}
+    \pgfmathsetmacro{\oy}{\idx * \dy}
+    \begin{scope}
+      \clip (\ox, \oy) rectangle ++(\imgSize, \imgSize);
+      \begin{scope}[shift={(\ox, \oy)}, scale=\imgScale]
+        \drawLandscapeCh{\ch}
+      \end{scope}
+      % 4 x 4 内部分割网格线
+      \foreach \i in {1, 2, 3} {
+        \pgfmathsetmacro{\pos}{\i * (\imgSize / 4.0)}
+        \draw[white, opacity=0.85, line width=0.85pt] ({\ox + \pos}, \oy) -- ({\ox + \pos}, {\oy + \imgSize});
+        \draw[white, opacity=0.85, line width=0.85pt] (\ox, {\oy + \pos}) -- ({\ox + \imgSize}, {\oy + \pos});
+      }
+    \end{scope}
+    % 通道外边框
+    \draw[line width=0.8pt, draw=\ch Border] (\ox, \oy) rectangle ++(\imgSize, \imgSize);
+  }
+
+  % 左上阶梯处通道标识 R / G / B
+  \node[font=\scriptsize\bfseries, text=rBorder, anchor=east] at (-0.10, {\imgSize - 0.08}) {R};
+  \node[font=\scriptsize\bfseries, text=gBorder, anchor=east] at ({\dx - 0.10}, {\imgSize + \dy - 0.08}) {G};
+  \node[font=\scriptsize\bfseries, text=bBorder, anchor=east] at ({2*\dx - 0.10}, {\imgSize + 2*\dy - 0.08}) {B};
+
+  % =========================================================================
+  % 2. 中部：Serialization 序列化过渡箭头（垂直居中于 y = 2.28）
+  % =========================================================================
+  \draw[-{Stealth[length=2.4mm, width=1.9mm]}, line width=1.05pt, draw=hidLine]
+    (4.96, 2.28) -- (6.72, 2.28)
+    node[midway, above=5pt, font=\small\bfseries, text=hidLine] {Serialization};
+
+  % =========================================================================
+  % 3. 右侧：按从左往右、从上到下排列的 16 个三通道图块序列
+  % =========================================================================
+  \pgfmathsetmacro{\patchW}{0.72}      % 单个图块正面边长
+  \pgfmathsetmacro{\pdx}{0.085}        % 图块三通道水平错位
+  \pgfmathsetmacro{\pdy}{0.085}        % 图块三通道垂直错位
+  \pgfmathsetmacro{\patchFullW}{\patchW + 2*\pdx}
+  \pgfmathsetmacro{\patchGap}{0.14}    % 相邻三通道图块之间的空白间隔
+  \pgfmathsetmacro{\patchStep}{\patchFullW + \patchGap}
+  \pgfmathsetmacro{\seqX}{7.10}        % 序列起始 x 坐标
+  \pgfmathsetmacro{\seqY}{2.28 - \patchFullW/2.0} % 垂直居中于 y = 2.28
+  \pgfmathsetmacro{\patchScale}{\patchW / 1.5}
+
+  \foreach \r in {0, 1, 2, 3} {
+    \foreach \c in {0, 1, 2, 3} {
+      \pgfmathtruncatemacro{\k}{\r * 4 + \c}
+      \pgfmathtruncatemacro{\lbl}{\k + 1}
+      \pgfmathsetmacro{\xk}{\seqX + \k * \patchStep}
+      % 对应基准 6x6 画布中的裁剪左下角坐标（从上到下、从左到右）
+      \pgfmathsetmacro{\origX}{\c * 1.5}
+      \pgfmathsetmacro{\origY}{(3 - \r) * 1.5}
+
+      % 由后至前绘制 B -> G -> R 三个真实通道切片
+      \foreach \idx/\ch in {2/b, 1/g, 0/r} {
+        \pgfmathsetmacro{\px}{\xk + \idx * \pdx}
+        \pgfmathsetmacro{\py}{\seqY + \idx * \pdy}
+        \begin{scope}
+          \clip (\px, \py) rectangle ++(\patchW, \patchW);
+          \begin{scope}[shift={({\px - \patchScale * \origX}, {\py - \patchScale * \origY})}, scale=\patchScale]
+            \drawLandscapeCh{\ch}
+          \end{scope}
+        \end{scope}
+        \draw[line width=0.5pt, draw=\ch Border] (\px, \py) rectangle ++(\patchW, \patchW);
+      }
+
+      % 图块序列编号
+      \node[font=\scriptsize, text=black!70] at ({\xk + \patchW/2.0}, {\seqY - 0.24}) {\lbl};
+    }
+  }
+
+\end{tikzpicture}
+\end{document}

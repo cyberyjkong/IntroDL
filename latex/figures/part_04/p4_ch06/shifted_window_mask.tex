@@ -1,0 +1,131 @@
+\documentclass[border=12pt]{standalone}
+\usepackage{tikz,amsmath,amssymb,xcolor}
+\usetikzlibrary{arrows.meta}
+
+% ========== Unified Color Palette ==========
+\definecolor{regBR}{RGB}{214,205,194}        % Region 1: Warm stone grey
+\definecolor{regBL}{RGB}{228,214,182}        % Region 2: Warm sand
+\definecolor{regTR}{RGB}{199,203,243}        % Region 3: Lavender purple
+\definecolor{regTL}{RGB}{246,211,164}        % Region 4: Warm apricot
+\definecolor{maskZeroFill}{RGB}{245,246,248} % Mask value 0 (allow interaction)
+\definecolor{maskNeg}{RGB}{86,94,106}        % Mask value -\infty (disallow interaction)
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    line join=round,
+    line cap=round,
+    every node/.style={inner sep=0pt, outer sep=0pt, align=center},
+    stagearr/.style={-{Stealth[length=2.4mm, width=1.9mm]}, line width=1.35pt, draw=black!85}
+  ]
+
+  % Geometry parameters
+  \pgfmathsetmacro{\mCell}{0.46}             % Cell size of 16x16 Attention Mask & Region ID squares
+  \pgfmathsetmacro{\matW}{16 * \mCell}       % 7.36 cm (height of Region IDs & Mask)
+  \pgfmathsetmacro{\midY}{\matW / 2.0}       % 3.68 cm (vertical center)
+
+  \pgfmathsetmacro{\wCell}{0.88}             % Cell size of 4x4 Window
+  \pgfmathsetmacro{\winW}{4 * \wCell}        % 3.52 cm
+  \pgfmathsetmacro{\winY}{\midY - \winW / 2.0} % 1.92 cm
+
+  \pgfmathsetmacro{\seqW}{\mCell}            % 0.46 cm (square cells for Region IDs)
+  \pgfmathsetmacro{\seqX}{5.22}              % Left x of Region IDs column
+  \pgfmathsetmacro{\matX}{\seqX + \seqW + 2.18} % 7.86 cm (Left x of 16x16 Attention Mask)
+
+  % =========================================================================
+  % [Stage 1] Window (4 x 4)
+  % =========================================================================
+  \begin{scope}[shift={(0, \winY)}]
+    % 1. Four 2x2 sub-regions
+    \fill[regBR] (0, {2 * \wCell}) rectangle ({2 * \wCell}, \winW);
+    \fill[regBL] ({2 * \wCell}, {2 * \wCell}) rectangle (\winW, \winW);
+    \fill[regTR] (0, 0) rectangle ({2 * \wCell}, {2 * \wCell});
+    \fill[regTL] ({2 * \wCell}, 0) rectangle (\winW, {2 * \wCell});
+
+    % 2. Region IDs inside each token cell
+    \foreach \r/\idA/\idB in {0/1/2, 1/1/2, 2/3/4, 3/3/4} {
+      \pgfmathsetmacro{\cy}{(3.5 - \r) * \wCell}
+      \node[font=\normalsize, text=black!85] at ({0.5 * \wCell}, \cy) {\idA};
+      \node[font=\normalsize, text=black!85] at ({1.5 * \wCell}, \cy) {\idA};
+      \node[font=\normalsize, text=black!85] at ({2.5 * \wCell}, \cy) {\idB};
+      \node[font=\normalsize, text=black!85] at ({3.5 * \wCell}, \cy) {\idB};
+    }
+
+    % 3. Fine token grid & thick sub-region borders
+    \draw[step=\wCell, black!30, line width=0.45pt] (0, 0) grid (\winW, \winW);
+    \draw[black!92, line width=1.45pt] (0, 0) rectangle (\winW, \winW);
+    \draw[black!92, line width=1.45pt] ({2 * \wCell}, 0) -- ({2 * \wCell}, \winW);
+    \draw[black!92, line width=1.45pt] (0, {2 * \wCell}) -- (\winW, {2 * \wCell});
+  \end{scope}
+
+  % Bottom labels for Stage 1
+  \node[font=\normalsize\bfseries, text=black!90] at ({\winW / 2.0}, -0.52) {Window};
+  \node[font=\small, text=black!85]              at ({\winW / 2.0}, -0.98) {$4 \times 4$};
+
+  % =========================================================================
+  % [Arrow 1] Window -> Region IDs
+  % =========================================================================
+  \draw[stagearr] ({\winW + 0.30}, \midY) -- ({\seqX - 0.30}, \midY);
+
+  % =========================================================================
+  % [Stage 2] Region IDs (16 Tokens, Square Cells)
+  % =========================================================================
+  \begin{scope}[shift={(\seqX, 0)}]
+    \foreach \id [count=\r from 0] in {1,1,2,2,1,1,2,2,3,3,4,4,3,3,4,4} {
+      \ifcase\id
+        \or \def\cellCol{regBR}%
+        \or \def\cellCol{regBL}%
+        \or \def\cellCol{regTR}%
+        \or \def\cellCol{regTL}%
+      \fi
+      \pgfmathsetmacro{\yBot}{(15 - \r) * \mCell}
+      \fill[\cellCol] (0, \yBot) rectangle (\seqW, {\yBot + \mCell});
+      \draw[black!35, line width=0.45pt] (0, \yBot) rectangle (\seqW, {\yBot + \mCell});
+      \node[font=\footnotesize, text=black!85] at ({\seqW / 2.0}, {\yBot + 0.5 * \mCell}) {\id};
+    }
+    \draw[black!55, line width=0.7pt] (0, 0) rectangle (\seqW, \matW);
+  \end{scope}
+
+  % Bottom labels for Stage 2
+  \node[font=\normalsize\bfseries, text=black!90] at ({\seqX + \seqW / 2.0}, -0.52) {Region IDs};
+  \node[font=\small, text=black!85]              at ({\seqX + \seqW / 2.0}, -0.98) {16 Tokens};
+
+  % =========================================================================
+  % [Arrow 2] Region IDs -> Attention Mask
+  % =========================================================================
+  \draw[stagearr] ({\seqX + \seqW + 0.30}, \midY) -- ({\matX - 0.86}, \midY);
+
+  % =========================================================================
+  % [Stage 3] Attention Mask (16 x 16)
+  % =========================================================================
+  \begin{scope}[shift={(\matX, 0)}]
+    % 1. Row & Column Region ID headers
+    \foreach \id [count=\k from 0] in {1,1,2,2,1,1,2,2,3,3,4,4,3,3,4,4} {
+      \node[font=\scriptsize, text=black!80] at ({(\k + 0.5) * \mCell}, {\matW + 0.25}) {\id};
+      \node[font=\scriptsize, text=black!80] at (-0.26, {(15.5 - \k) * \mCell}) {\id};
+    }
+
+    % 2. 16x16 Mask cells (0 if same region ID, -\infty otherwise)
+    \foreach \id [count=\r from 0] in {1,1,2,2,1,1,2,2,3,3,4,4,3,3,4,4} {
+      \foreach \jd [count=\c from 0] in {1,1,2,2,1,1,2,2,3,3,4,4,3,3,4,4} {
+        \ifnum\id=\jd
+          \fill[maskZeroFill] ({\c * \mCell}, {(15 - \r) * \mCell}) rectangle ++(\mCell, \mCell);
+          \node[font=\tiny, text=black!85] at ({(\c + 0.5) * \mCell}, {(15.5 - \r) * \mCell}) {$0$};
+        \else
+          \fill[maskNeg] ({\c * \mCell}, {(15 - \r) * \mCell}) rectangle ++(\mCell, \mCell);
+          \node[font=\tiny, text=white] at ({(\c + 0.5) * \mCell}, {(15.5 - \r) * \mCell}) {$-\infty$};
+        \fi
+      }
+    }
+
+    % 3. Matrix grid lines & outer border
+    \draw[step=\mCell, black!35, line width=0.4pt] (0, 0) grid (\matW, \matW);
+    \draw[black!90, line width=1.25pt] (0, 0) rectangle (\matW, \matW);
+  \end{scope}
+
+  % Bottom labels for Stage 3
+  \node[font=\normalsize\bfseries, text=black!90] at ({\matX + \matW / 2.0}, -0.52) {Attention Mask};
+  \node[font=\small, text=black!85]              at ({\matX + \matW / 2.0}, -0.98) {$16 \times 16$};
+
+\end{tikzpicture}
+\end{document}

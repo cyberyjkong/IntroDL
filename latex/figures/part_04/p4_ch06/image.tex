@@ -1,0 +1,89 @@
+\documentclass[tikz, border=0pt]{standalone}
+\usepackage{tikz, xcolor}
+
+% ========== 柔和自然风景配色 ==========
+\definecolor{skyTop}{RGB}{118, 178, 232}     % 晴空顶部蔚蓝
+\definecolor{skyBot}{RGB}{214, 238, 252}     % 地平线浅天蓝
+\definecolor{sunFill}{RGB}{255, 224, 118}    % 暖阳金黄
+\definecolor{sunGlow}{RGB}{255, 241, 184}    % 太阳光晕
+\definecolor{mtnFar}{RGB}{116, 144, 178}     % 远山青灰蓝
+\definecolor{mtnNear}{RGB}{86, 116, 154}     % 近山深黛蓝
+\definecolor{snowCap}{RGB}{246, 250, 255}    % 山顶积雪白
+\definecolor{lakeTop}{RGB}{110, 174, 214}    % 湖水远端浅蓝
+\definecolor{lakeBot}{RGB}{74, 142, 188}     % 湖水近端深蓝
+\definecolor{hillBack}{RGB}{134, 194, 118}   % 远端草坡浅绿
+\definecolor{hillFront}{RGB}{98, 168, 92}    % 近景草坡翠绿
+\definecolor{treeDark}{RGB}{52, 114, 64}     % 松树深绿
+\definecolor{treeMid}{RGB}{68, 136, 78}      % 松树中绿
+\definecolor{trunkCol}{RGB}{112, 82, 58}     % 树干棕褐
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm, line join=round, line cap=round]
+
+  % 严格锁定 1:1 正方形画布 (6cm x 6cm)
+  \clip (0, 0) rectangle (6, 6);
+
+  % 1. 天空渐变背景
+  \shade[top color=skyTop, bottom color=skyBot] (0, 2.30) rectangle (6, 6);
+
+  % 2. 太阳与光晕
+  \fill[sunGlow, opacity=0.55] (4.65, 4.85) circle (0.62);
+  \fill[sunFill] (4.65, 4.85) circle (0.40);
+
+  % 3. 简洁白云
+  \begin{scope}[fill=white, opacity=0.88]
+    % 左侧云朵
+    \fill (1.05, 4.85) circle (0.22);
+    \fill (1.32, 4.92) circle (0.28);
+    \fill (1.62, 4.86) circle (0.21);
+    \fill (1.05, 4.64) rectangle (1.62, 4.86);
+    % 中上云朵
+    \fill (2.75, 5.25) circle (0.17);
+    \fill (2.98, 5.30) circle (0.22);
+    \fill (3.20, 5.24) circle (0.16);
+    \fill (2.75, 5.08) rectangle (3.20, 5.24);
+  \end{scope}
+
+  % 4. 远山与积雪（左侧主峰 + 右侧次峰）
+  % 右侧次峰
+  \fill[mtnFar] (2.90, 2.35) -- (4.65, 3.85) -- (6.30, 2.35) -- cycle;
+  \fill[snowCap] (4.65, 3.85) -- (4.07, 3.35) -- (4.35, 3.22) -- (4.65, 3.36) -- (4.95, 3.23) -- (5.20, 3.35) -- cycle;
+
+  % 左侧主峰
+  \fill[mtnNear] (0.60, 2.35) -- (2.60, 4.30) -- (4.50, 2.35) -- cycle;
+  \fill[snowCap] (2.60, 4.30) -- (1.98, 3.70) -- (2.25, 3.55) -- (2.55, 3.72) -- (2.88, 3.56) -- (3.18, 3.70) -- cycle;
+
+  % 5. 平静湖面与水波纹
+  \shade[top color=lakeTop, bottom color=lakeBot] (0, 1.05) rectangle (6, 2.35);
+  % 太阳湖面倒影
+  \fill[sunFill, opacity=0.32] (4.65, 1.85) ellipse (0.55 and 0.14);
+  \fill[sunFill, opacity=0.22] (4.65, 1.55) ellipse (0.38 and 0.09);
+  % 简洁水平波纹
+  \draw[white, opacity=0.45, line width=0.65pt] (0.75, 2.02) -- (1.85, 2.02);
+  \draw[white, opacity=0.40, line width=0.65pt] (2.40, 1.78) -- (3.65, 1.78);
+  \draw[white, opacity=0.35, line width=0.65pt] (1.30, 1.48) -- (2.55, 1.48);
+
+  % 6. 前后两层起伏草坡
+  % 中景远坡
+  \fill[hillBack] (0, 0) -- (0, 1.25) .. controls (1.8, 1.55) and (3.6, 1.15) .. (6, 1.42) -- (6, 0) -- cycle;
+  % 近景主坡
+  \fill[hillFront] (0, 0) -- (0, 0.92) .. controls (2.2, 0.72) and (4.1, 1.22) .. (6, 0.98) -- (6, 0) -- cycle;
+
+  % 7. 岸边松树点缀（宏定义）
+  \newcommand{\pineTree}[3]{% #1=x, #2=y, #3=缩放比例
+    \begin{scope}[shift={(#1, #2)}, scale=#3]
+      \fill[trunkCol] (-0.06, 0) rectangle (0.06, 0.28);
+      \fill[treeDark] (-0.34, 0.24) -- (0, 0.74) -- (0.34, 0.24) -- cycle;
+      \fill[treeMid]  (-0.27, 0.52) -- (0, 0.98) -- (0.27, 0.52) -- cycle;
+      \fill[treeDark] (-0.20, 0.78) -- (0, 1.20) -- (0.20, 0.78) -- cycle;
+    \end{scope}
+  }
+  \pineTree{0.68}{0.78}{0.95}
+  \pineTree{1.28}{0.72}{0.75}
+  \pineTree{5.22}{0.86}{0.88}
+
+  % 8. 细腻外边框（嵌入白底文档时边界清晰）
+  \draw[line width=0.6pt, draw=black!25] (0, 0) rectangle (6, 6);
+
+\end{tikzpicture}
+\end{document}
